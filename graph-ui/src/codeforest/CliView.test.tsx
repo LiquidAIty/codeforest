@@ -2,7 +2,7 @@
 // Relationship: Verifies the dedicated Inspector CLI tab renders actual commands and output without edit, rail or claim affordances.
 import {describe,expect,it} from 'vitest';
 import {renderToStaticMarkup} from 'react-dom/server';
-import CliView,{tokenizeCommand} from './CliView';
+import CliView,{normalizeActivityText,tokenizeCode,tokenizeCommand} from './CliView';
 
 describe('Inspector CLI surface',()=>{
   it('shows the real command and its output in a dedicated clean tab',()=>{
@@ -91,5 +91,29 @@ describe('Inspector CLI surface',()=>{
     expect(summary.some(line=>line.includes('npm test'))).toBe(false);
     expect(html).toContain('aria-label="Tool arguments"');
     expect(html).toContain('green');
+  });
+
+  it('automatically syntax-colors fenced code and inline code in visible progress',()=>{
+    const html=renderToStaticMarkup(<CliView live={{available:true,active:0,commands:[],messages:[
+      {id:'code',kind:'reasoning',title:'Checking the fixture',text:'```typescript\nconst answer = "ok"; // done\n```\nRun `npm test` next.',at:1000},
+    ]}}/>);
+    expect(html).toContain('data-language="typescript"');
+    expect(html).toContain('cf-code-token is-keyword">const<');
+    expect(html).toContain('cf-code-token is-string">&quot;ok&quot;<');
+    expect(html).toContain('cf-code-token is-comment">// done<');
+    expect(html).toContain('cf-cli-inline-code">npm test<');
+    expect(tokenizeCode('const n = 42; // answer').map(token=>token.text).join('')).toBe('const n = 42; // answer');
+  });
+
+  it('wraps un-fenced JSON-like progress blocks so they are colored too',()=>{
+    const source='Handoff:\n{\n  "version": 1,\n  "coderId": "deepseek"\n}\nThen continue.';
+    const html=renderToStaticMarkup(<CliView live={{available:true,active:0,commands:[],messages:[
+      {id:'json',kind:'reasoning',title:'',text:source,at:1000},
+    ]}}/>);
+    expect(normalizeActivityText(source)).toContain('```json');
+    expect(html).toContain('data-language="json"');
+    expect(html).toContain('cf-code-token is-string">&quot;version&quot;<');
+    expect(html).toContain('cf-code-token is-number">1<');
+    expect(html).toContain('Then continue.');
   });
 });

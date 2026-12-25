@@ -32,6 +32,12 @@ Apply the codegraphing skill to every new or edited first-party source in scope.
 
 Use `focus_files` with `action: "focus"`, the selected `file` or `anchors`, `rangeMode` (depth, strength, impact, full), `lower`, `upper` or `all`. Direction is incoming, outgoing or both. Impact follows consumers. Strength uses a normalized 0–1 interval. For multiple failures select `anchorGroup: "failures"`. To select verified regression candidates, set `checkAffected: true` in impact mode. Read `get_selection` with `navigation: true` for the actual paths, candidates and active explanation. Wait for the matching view to report readiness. Respect manual navigation and the user's Follow agent choice.
 
-## Shared ChatGPT connection
+## Picking up a Codex review
 
-The existing LiquidAIty connection provides project tools. Use Main for project questions. For software engineering, use connection_status and the exact CodeForest repository and dedicated Codex thread. An ordinary LiquidAIty login grants no repository rights. Never route a platform request to the Trading team. Only submit an explicitly approved prompt to the selected repository. Preserve its request ID and check the recorded outcome before any retry. See the Agent Integration Wiki for scopes and evidence.
+Codex owns its own conversation; CodeForest never resumes or interrupts it. When the user asks you to review the latest completed Goal for this repository:
+
+1. Pass the exact worktree root as `repo` and call `review_assignment`. Omit `assignmentId` for the newest handoff. If no handoff is available, say so instead of inventing a task.
+2. Use the returned frozen `baseline.head`, `final.head`, `goal` PromptSpec, `scope` and `verification` as the review boundary. Later commits or another session do not move that baseline. Read the actual changes with `git_diff`, `git_status`, `read_source` and CodeGraph evidence; run relevant tests with `run_tests` when needed.
+3. Report findings in this Codex conversation, prioritized by severity, with file and line evidence. Separate confirmed failures from unverified areas, and state when `verification.state` is `not_recorded` rather than claiming tests passed.
+
+The ChatGPT connector can author and execute a native Goal only on the exact deepseek session whose CodeForest panel is open. Codex does not accept remote messages or Goals from that connector. Use `connection_status` only for project context; an ordinary LiquidAIty login grants no repository rights. Never route a platform request to the Trading team.

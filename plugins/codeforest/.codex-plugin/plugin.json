@@ -1,6 +1,6 @@
 {
   "name": "codeforest",
-  "version": "1.2.2",
+  "version": "1.2.3",
   "description": "Explore a local repository, propose implementation targets, inspect Git changes and review test evidence with the coding agent.",
   "skills": "./skills/",
   "mcpServers": "./.mcp.json",

@@ -11,9 +11,9 @@ The graph, editor, Git review, verification, and MCP contract are shared. Host-s
 
 ## Live activity and saves
 
-The **Activity** tab displays the progress and tool activity supplied by the working coder. DeepSeek Harness supplies its visible trajectory. For Codex work launched through CodeForest's connected-coder adapter, CodeForest uses native App Server notifications, including published reasoning summaries. For ordinary Codex sessions that load this plugin, the `PreToolUse`/`PostToolUse` hooks report shell commands and `apply_patch` file paths. Those hooks report no reasoning summaries or command output. Codex may ask you to trust the plugin hooks once after install or update; restart the session to load them.
+The **Activity** tab displays the progress and tool activity supplied by the working coder in a translucent glass-film surface. Markdown and code fences are rendered automatically, with syntax coloring for fenced code and JSON-like blocks; inline commands and identifiers keep a highlighted chip. DeepSeek Harness supplies its visible trajectory. For Codex sessions that load this plugin, the `PreToolUse`/`PostToolUse` hooks report shell commands and `apply_patch` file paths. Those hooks report no reasoning summaries or command output. Codex may ask you to trust the plugin hooks once after install or update; restart the session to load them.
 
-The companion does not read Codex's private transcript or attach to an already-running Codex Desktop thread. Codex activity is kept in memory. Its public commands, worktree paths and published reasoning or assistant summaries are available through the authenticated `connected_coder` read as well as the local Inspector. Stored coding receipts retain request state and final responses, not command output.
+Codex owns its own conversation. CodeForest never spawns a Codex App Server, resumes a Desktop thread, or takes over its writer lock. Codex activity from plugin hooks is kept in memory and shown in the local Inspector; durable coding receipts and frozen review handoffs belong to DeepSeek tasks.
 
 An adapter can associate a tool event with exact worktree file paths. Those paths light existing graph nodes, and **Follow agent** can center the view on the current visible file. Shell operations without structured file actions have no reliable node target. A saved file has a separate path to the graph. The filesystem watcher delivers verified inventory changes to the view and the existing Python rail derives source facts in the background. Codebase Memory remains responsible for indexed symbols and relationships.
 
@@ -65,7 +65,13 @@ codex plugin add codeforest@codeforest-local
 
 Start a new Codex session and open the printed URL in Codex Preview. The Codex plugin loads its stdio bridge (`scripts/mcp.mjs`), which targets the same local HTTP endpoint and can launch the shared service if it is not running.
 
-CodeForest does not create a Codex conversation for discovery. Until an existing idle native conversation is explicitly selected from the Inspector's conversation list, Codex reports `unbound` with no session ID and cannot receive messages or Goals. Changing the selected conversation keeps older receipts readable by their original `threadId`; a new task is pinned to the conversation selected when it was submitted.
+Codex is not remotely controlled. It participates in the shared workflow by pulling a review from CodeForest. When a DeepSeek Goal finishes, CodeForest freezes a review handoff containing the Goal PromptSpec, starting and final Git revisions, selected scope and recorded test evidence. In a Codex session opened in that repository, ask:
+
+```text
+Use CodeForest MCP. Pick up the latest completed Goal review for this repository.
+```
+
+Codex calls the read-only `review_assignment` tool and reports findings in its own conversation. No conversation picker, trust toggle or App Server process is part of the normal workflow.
 
 Without the plugin, Codex can connect directly to the HTTP MCP endpoint:
 
@@ -86,7 +92,7 @@ The DeepSeek adapter is provided by:
 
 The host profile links those directories to the CodeForest workspace. Both adapters point at the same server and endpoints as Codex. The DSH adapter keeps a legacy `deepgraph` MCP registration for already-installed skills while publishing the new `codeforest` registration.
 
-The DSH adapter also exposes an authenticated loopback bridge to DSH's native `sessionController`. While a CodeForest surface is open in a DeepSeek session, it publishes an expiring local presence signal for the session and its verified repository. Discovery targets only that exact open session; it never reads a stored session ID, creates a background session, or selects among same-repository sessions when more than one CodeForest surface is open. Sessions without an open CodeForest surface remain `candidates`, not connected coders. The Settings tab shows the active session title; switching sessions in DSH changes the target. The provider uses the bridge to send approved `submit_prompt` messages and read real session Activity and the completed reply through `work_status` and `recent_requests`. DSH owns sessions, Goals and the native queue; CodeForest keeps its per-worktree receipt store and does not copy DSH transcripts or create a second Goal database. Receipts stay pinned to their original session ID after a switch. `connected_coder` returns both the Codex selection and the DeepSeek session in `coders`, including repository, session, harness, title, model, permissions, native Goal capability and TODOs where supported, task status, public Activity and completed response. Codex remains available when the DSH window is closed; DeepSeek reports `unavailable` when its open surface cannot be verified.
+The DSH adapter also exposes an authenticated loopback bridge to DSH's native `sessionController`. While a CodeForest surface is open in a DeepSeek session, it publishes an expiring local presence signal for the session and its verified repository. Discovery targets only that exact open session; it never reads a stored session ID, creates a background session, or selects among same-repository sessions when more than one CodeForest surface is open. Sessions without an open CodeForest surface remain `candidates`, not connected coders. The Settings tab shows the active session title and review handoff; switching sessions in DSH changes the target. The provider uses the bridge to send approved `submit_prompt` tasks and read real session Activity and the completed reply through `work_status` and `recent_requests`. Read-only message mode is rejected for DeepSeek. DSH owns sessions, Goals and the native queue; CodeForest keeps its per-worktree receipt store and does not copy DSH transcripts or create a second Goal database. Receipts stay pinned to their original session ID after a switch. Completed DeepSeek tasks freeze a review handoff for Codex. `connected_coder` returns the DeepSeek session in `coders`, including repository, session, title, model, permissions, native Goal capability and TODOs, task status, public Activity and completed response, plus the latest `reviewAssignment`.
 
 The reusable DeepSeek PromptSpec skill is `.agents/skills/promptspec/SKILL.md`. It covers reading a Goal's PromptSpec, authoring a right-sized one from the human's request and CodeForest selection, and placing the full text in the native Goal for execution. It leaves the native DSH Goal loop in charge and never writes a separate specification file.
 
@@ -96,7 +102,7 @@ The reusable DeepSeek PromptSpec skill is `.agents/skills/promptspec/SKILL.md`. 
 cd C:\Projects\CodeForest\graph-ui
 npm run check
 npm run test:unit
-node --test tests/scaffold/codex-policy.test.mjs tests/scaffold/comparison.test.mjs tests/scaffold/connected-coder.test.mjs tests/scaffold/deepseek-binding.test.mjs tests/scaffold/dsh-workspace-origin.test.mjs tests/scaffold/entity-discovery.test.mjs tests/scaffold/graph-rail.test.mjs tests/scaffold/graph-store.test.mjs tests/scaffold/repo-watch.test.mjs tests/scaffold/repository-editor.test.mjs tests/scaffold/review-policy.test.mjs
+node --test tests/scaffold/codex-activity.test.mjs tests/scaffold/comparison.test.mjs tests/scaffold/connected-coder.test.mjs tests/scaffold/deepseek-binding.test.mjs tests/scaffold/dsh-workspace-origin.test.mjs tests/scaffold/entity-discovery.test.mjs tests/scaffold/graph-rail.test.mjs tests/scaffold/graph-store.test.mjs tests/scaffold/repo-watch.test.mjs tests/scaffold/repository-editor.test.mjs tests/scaffold/review-assignment.test.mjs tests/scaffold/review-handoffs.test.mjs tests/scaffold/review-policy.test.mjs
 ```
 
 `npm run build` runs the TypeScript check and the production Vite build. Generated `dist/`, `node_modules/`, `.vite/`, and the built DSH surface are intentionally ignored by Git.
@@ -117,5 +123,5 @@ node --test tests/scaffold/codex-policy.test.mjs tests/scaffold/comparison.test.
 
 - CodeForest's semantic candidate retrieval is not wired to CBM's semantic query yet; current CodeForest search remains structural/textual.
 - The standalone React surface is shared with DeepSeek. Codex has the companion window and MCP tools, not a native sidebar slot. Custom in-conversation UI would use MCP Apps, which the installed Codex CLI currently exposes as an under-development feature.
-- The loopback MCP catalog distinguishes read-only queries, investigation events and operations that can replace a proposal or execute tests. The host controls when to prompt, and CodeForest still checks local approval for connected coding tasks.
+- The loopback MCP catalog distinguishes read-only queries, investigation events and operations that can replace a proposal or execute tests. The host controls when to prompt. DeepSeek requires an approved task; Codex participates by pulling `review_assignment` and reviewing in its own conversation.
 - The CodeForest application is ready for development from this checkout; public redistribution still requires the owner's final license review.

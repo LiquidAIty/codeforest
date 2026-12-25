@@ -14,8 +14,14 @@ fs.mkdirSync(connections,{recursive:true});
 process.env.CODEFOREST_CONNECTION_DIR=connections;
 fs.writeFileSync(path.join(connections,'dsh-bridge.json'),JSON.stringify({version:1,port:1,token:'x'.repeat(40),pid:1}));
 const {DeepSeekCoder,rememberOpenDshSurface}=await import('../../server/deepseek-coder.mjs');
+const {ReviewHandoffs}=await import('../../server/review-handoffs.mjs');
+const {recordTestEvidence}=await import('../../server/test-evidence.mjs');
 const root=fs.mkdtempSync(path.join(os.tmpdir(),'cf-dsh-repo-'));
 execFileSync('git',['init','-q',root],{windowsHide:true});
+const git=(...args)=>execFileSync('git',['-C',root,'-c','user.name=Fixtures','-c','user.email=fixture@localhost','-c','commit.gpgsign=false',...args],{encoding:'utf8',windowsHide:true}).trim();
+fs.writeFileSync(path.join(root,'file.ts'),'export const n=1;\n');
+git('add','file.ts');git('commit','-qm','Start');
+const baseHead=git('rev-parse','HEAD');
 const realRoot=fs.realpathSync.native(root);
 const repositoryId=randomUUID();
 const sessionA=randomUUID().replace(/^/,'session-');
@@ -66,7 +72,7 @@ test('DeepSeek binds only to the open CodeForest surface for this repository and
 
     const requestId=randomUUID();
     const job={repositoryId,coderId:'deepseek',threadId:sessionA,requestId,approved:true,prompt:'Read the fixture',
-      expectedHead:'a'.repeat(40),expectedBranch:'main'};
+      expectedHead:baseHead,expectedBranch:'main',files:['file.ts'],tests:['file.test.ts']};
     const submitted=await coder.submit(job,'test-sender');
     assert.equal(submitted.state,'running');
     assert.equal(JSON.parse(calls.filter(call=>call.route==='/prompt').at(-1).body).sessionId,sessionA);
@@ -90,6 +96,12 @@ test('DeepSeek binds only to the open CodeForest surface for this repository and
       objective:'Wrong session',approved:true}),/target_mismatch/);
     assert.equal(calls.filter(call=>call.route==='/goal').length,1);
 
+    fs.writeFileSync(path.join(root,'file.ts'),'export const n=2;\n');
+    git('add','file.ts');git('commit','-qm','DeepSeek work');
+    const finalHead=git('rev-parse','HEAD');
+    states[sessionA]={title:'First open session',goal:{goal:{id:'goal-live',revision:2,objective:'Finish the fixture',phase:'complete',roundsStarted:1,maxGoalRounds:3}}};
+    recordTestEvidence(realRoot,repositoryId,{state:'completed',head:finalHead,branch:'main',paths:['file.test.ts'],
+      summary:{total:2,passed:2,failed:0,skipped:0},cases:[],incomplete:false,completedAt:new Date().toISOString()});
     events.set(sessionA,[
       {seq:1,event:{type:'user/message',data:{content:[{type:'text',text:'[CodeForest request '+requestId+']\n\nRead the fixture'}]}}},
       {seq:2,event:{type:'assistant/message',data:{message:{content:[{type:'text',text:'Old session final answer'}]}}}},
@@ -98,6 +110,22 @@ test('DeepSeek binds only to the open CodeForest surface for this repository and
     assert.equal(completed.state,'completed');
     assert.equal(completed.threadId,sessionA);
     assert.equal(completed.finalResponse,'Old session final answer');
+    const handoff=new ReviewHandoffs(realRoot,repositoryId).get(requestId);
+    assert.equal(handoff.requestId,requestId);
+    assert.equal(handoff.goal.id,'goal-live');
+    assert.equal(handoff.goal.revision,2);
+    assert.equal(handoff.goal.phase,'complete');
+    assert.equal(handoff.baseline.head,baseHead);
+    assert.equal(handoff.final.head,finalHead);
+    assert.equal(handoff.final.headChanged,true);
+    assert.deepEqual(handoff.scope.files,['file.ts']);
+    assert.deepEqual(handoff.scope.tests,['file.test.ts']);
+    assert.equal(handoff.verification.state,'recorded');
+    assert.equal(handoff.verification.summary.passed,2);
+    assert.equal(handoff.finalResponse,'Old session final answer');
+    const cancelled=await coder.cancel({...job,approved:true});
+    assert.equal(cancelled.state,'completed');
+    assert.equal(calls.filter(call=>call.route==='/cancel').length,0);
 
     await assert.rejects(coder.submit({...job,requestId:randomUUID(),prompt:'Wrong session'}),/target_mismatch/);
     assert.equal(calls.filter(call=>call.route==='/prompt').length,1);

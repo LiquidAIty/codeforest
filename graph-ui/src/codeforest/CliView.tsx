@@ -1,6 +1,8 @@
 // Entity: Agent Integration
 // Relationship: Renders public host progress and command activity with shared syntax colors.
 import {useEffect,useMemo,useRef,type CSSProperties} from 'react';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import {MONACO_SYNTAX as C} from './editorPalette';
 
 export type LiveWorkEntry={id:string;name:string;command:string;summary?:string;state:'running'|'complete'|'failed';
@@ -9,6 +11,7 @@ export type LiveWorkMessageKind='reasoning'|'assistant'|'user'|'steering'|'conte
 export type LiveWorkMessage={id:string;kind:LiveWorkMessageKind;title:string;text:string;at:number|null;streaming?:boolean;source?:string};
 export type LiveWorkSnapshot={available:boolean;commands:LiveWorkEntry[];messages?:LiveWorkMessage[];active:number};
 export type CommandToken={text:string;kind:'command'|'flag'|'path'|'string'|'number'|'operator'|'plain'};
+export type CodeToken={text:string;kind:'plain'|'comment'|'string'|'keyword'|'number'|'type'};
 
 const MESSAGE_LABEL:Record<LiveWorkMessageKind,string>={
   reasoning:'Reasoning summary',assistant:'Agent update',user:'Your message',steering:'Incoming instruction',context:'Context',
@@ -64,6 +67,64 @@ function CommandText({command}:{command:string}){
     <span key={index} className={'cf-cli-token is-'+token.kind}>{token.text}</span>)}</span>;
 }
 
+const CODE_TOKEN=/(\/\/[^\n]*|(?:^|(?<=\s))#[^\n]*|\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`)|(\b(?:const|let|var|function|return|if|else|for|while|do|switch|case|break|continue|new|class|extends|import|export|from|default|async|await|try|catch|finally|throw|typeof|instanceof|in|of|interface|type|enum|implements|public|private|protected|readonly|static|as|void|yield|delete|def|lambda|pass|elif|except|raise|match|select|then|fi|done|echo|set|param|foreach|begin|end|using|namespace|struct|record|module|require|include|true|false|null|undefined|None|True|False)\b)|(\b(?:0x[\da-fA-F]+|\d+(?:\.\d+)?)\b)|(\b[A-Z][A-Za-z0-9_]*\b)/g;
+
+/** Presentation-only syntax classes for code blocks in activity messages. */
+export function tokenizeCode(code:string):CodeToken[]{
+  const tokens:CodeToken[]=[];let cursor=0;
+  for(const match of code.matchAll(CODE_TOKEN)){
+    const index=match.index??0;
+    if(index>cursor)tokens.push({text:code.slice(cursor,index),kind:'plain'});
+    const kind:CodeToken['kind']=match[1]?'comment':match[2]?'string':match[3]?'keyword':match[4]?'number':'type';
+    tokens.push({text:match[0],kind});cursor=index+match[0].length;
+  }
+  if(cursor<code.length)tokens.push({text:code.slice(cursor),kind:'plain'});
+  return tokens;
+}
+export function detectCodeLanguage(code:string){
+  const value=code.trim();
+  if(/^[\[{]/.test(value)&&/"[^"\n]+"\s*:/.test(value))return 'json';
+  if(/\b(?:def|elif|None|True|False)\b/.test(value))return 'python';
+  if(/\b(?:const|let|function|interface|type|import|export)\b/.test(value))return 'typescript';
+  if(/^\s*(?:Get|Set|New|Write|Invoke|Select)-[A-Z]/m.test(value))return 'powershell';
+  return 'text';
+}
+/** Wraps an un-fenced JSON-like object or array so model progress is readable without editing its text. */
+export function normalizeActivityText(text:string){
+  const source=text.replace(/\r\n?/g,'\n');
+  if(source.includes('```'))return source;
+  const lines=source.split('\n'),out:string[]=[];
+  for(let i=0;i<lines.length;i++){
+    const trimmed=lines[i].trim();
+    if(trimmed==='{'||trimmed==='['){
+      const close=trimmed==='{'?'}':']';
+      let end=i+1;
+      while(end<lines.length&&lines[end].trim()!==close&&!lines[end].trim().startsWith(close+',')&&!lines[end].trim().startsWith(close+';'))end++;
+      if(end<lines.length&&end-i>=2&&lines.slice(i+1,end).some(line=>/["':]|=>/.test(line))){
+        out.push('```json',...lines.slice(i,end+1),'```');i=end;continue;
+      }
+    }
+    out.push(lines[i]);
+  }
+  return out.join('\n');
+}
+function CodeBlock({code,language}:{code:string;language:string}){
+  const tokens=useMemo(()=>tokenizeCode(code),[code]);
+  return <code className="cf-cli-code" data-language={language}>{tokens.map((token,index)=>
+    <span key={index} className={'cf-code-token is-'+token.kind}>{token.text}</span>)}</code>;
+}
+function MessageBody({text}:{text:string}){
+  const markdown=useMemo(()=>normalizeActivityText(text),[text]);
+  return <div className="cf-cli-message-body"><ReactMarkdown remarkPlugins={[remarkGfm]} components={{
+    code:({className,children})=>{
+      const raw=String(children).replace(/\n$/,'');
+      const language=/^language-([\w+#.-]+)$/.exec(className||'')?.[1];
+      if(!language&&!raw.includes('\n'))return <code className="cf-cli-inline-code">{raw}</code>;
+      return <CodeBlock code={raw} language={language||detectCodeLanguage(raw)}/>;
+    },
+  }}>{markdown}</ReactMarkdown></div>;
+}
+
 export default function CliView({live,goal}:{live?:LiveWorkSnapshot|null;goal?:{objective:string;phase:string}|null}){
   const commands=live?.commands||[];
   const messages=live?.messages||[];
@@ -93,7 +154,7 @@ export default function CliView({live,goal}:{live?:LiveWorkSnapshot|null;goal?:{
       {goal&&<p className="cf-cli-goal">{goal.objective} <small>{goal.phase}</small></p>}
       {prompts.map(message=><article key={message.id} className={'cf-cli-message is-'+message.kind}>
         <header><span>{message.source||MESSAGE_LABEL[message.kind]}</span>{message.at&&<small>{time(message.at)}</small>}</header>
-        {message.title&&<h4>{message.title}</h4>}{message.text&&<p>{message.text}</p>}
+        {message.title&&<h4>{message.title}</h4>}{message.text&&<MessageBody text={message.text}/>}
       </article>)}
     </details>}
     <div ref={scroller} className="cf-cli-trajectory" aria-label="Coder activity" onScroll={event=>{
@@ -110,7 +171,7 @@ export default function CliView({live,goal}:{live?:LiveWorkSnapshot|null;goal?:{
               {message.at&&<small>{time(message.at)}</small>}
             </header>
             {message.title&&<h4>{message.title}</h4>}
-            {message.text&&<p>{message.text}</p>}
+            {message.text&&<MessageBody text={message.text}/>}
           </article>;
         }
         const command=row.command!;

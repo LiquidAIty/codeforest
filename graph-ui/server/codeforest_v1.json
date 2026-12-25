@@ -25,7 +25,7 @@
       "metadata.read",
       "coding.read"
     ],
-    "description": "Discover connected coders for this repository. DeepSeek is ready only for the actual session whose CodeForest panel is open; candidates lists same-repository sessions without choosing one. Codex exposes its explicitly selected idle conversation and never creates one for discovery. Includes repository, session ID, title, harness, model, permissions, native Goal capability, task status and public Activity. Check branch and HEAD before sending.",
+    "description": "Discover the connected DeepSeek Harness session for this repository. DeepSeek is ready only for the actual session whose CodeForest panel is open; candidates lists same-repository sessions without choosing one. Includes repository, session ID, title, model, permissions, native Goal capability, task status, public Activity, completed response and the latest frozen reviewAssignment for Codex to pick up through the repository MCP. Check branch and HEAD before sending.",
     "write": false,
     "inputSchema": {
       "type": "object",
@@ -472,7 +472,7 @@
       "coding.submit",
       "coding.read"
     ],
-    "description": "Send the user's requested text once to the exact repository and currently connected coder (Codex thread or DeepSeek Harness session). Only the session selected for this repository is accepted; switching sessions never redirects an accepted request. Use message for an ordinary question or conversational follow-up. Tasks still require local approval. A receipt is not an answer. Use coder_work_status. Never retry an uncertain delivery.",
+    "description": "Send the user's requested task once to the exact repository and currently connected DeepSeek Harness session. Only the session selected for this repository is accepted; switching sessions never redirects an accepted request. Tasks require local approval. A receipt is not an answer. Use coder_work_status. Never retry an uncertain delivery. Codex is not remotely controlled: it reads the reviewAssignment from the repository MCP instead.",
     "write": true,
     "inputSchema": {
       "type": "object",
@@ -485,7 +485,6 @@
         "coderId": {
           "type": "string",
           "enum": [
-            "codex",
             "deepseek"
           ]
         },
@@ -550,7 +549,7 @@
             "message",
             "task"
           ],
-          "description": "message requests a read-only conversation and takes no file, test or preservation lists. task requires local review and is the default."
+          "description": "DeepSeek executes tasks only. Read-only message mode is not supported and is rejected."
         }
       },
       "required": [
@@ -570,7 +569,7 @@
     "scope": [
       "coding.read"
     ],
-    "description": "Read the correlated request and its original native coder turn or session, including after the connected session changes. Only a completed finalResponse is an assistant reply. Report blocked, pending and uncertain states accurately. Do not resend.",
+    "description": "Read the correlated DeepSeek request and its original native session, including after the connected session changes. Only a completed finalResponse is an assistant reply. Report blocked, pending and uncertain states accurately. Do not resend.",
     "write": false,
     "inputSchema": {
       "type": "object",
@@ -583,7 +582,6 @@
         "coderId": {
           "type": "string",
           "enum": [
-            "codex",
             "deepseek"
           ]
         },
@@ -611,7 +609,7 @@
       "coding.submit",
       "coding.read"
     ],
-    "description": "Interrupt the exact active Codex turn or DeepSeek Harness session with user confirmation.",
+    "description": "Interrupt the exact active DeepSeek Harness request with user confirmation.",
     "write": true,
     "inputSchema": {
       "type": "object",
@@ -624,7 +622,6 @@
         "coderId": {
           "type": "string",
           "enum": [
-            "codex",
             "deepseek"
           ]
         },
@@ -687,7 +684,7 @@
       "coding.submit",
       "coding.read"
     ],
-    "description": "Create or revise the native Goal on a supported connected coder session. Send the complete PromptSpec as objective; there is no separate specification file. For an existing active Goal pass expectedGoalId and expectedRevision; an omitted reference may replace a completed Goal with a new one. Codex does not support this operation. approved must be true.",
+    "description": "Create or revise the native Goal on the connected DeepSeek Harness session. Send the complete PromptSpec as objective; there is no separate specification file. For an existing active Goal pass expectedGoalId and expectedRevision; an omitted reference may replace a completed Goal with a new one. approved must be true.",
     "write": true,
     "inputSchema": {
       "type": "object",

@@ -1,5 +1,5 @@
 // Entity: Agent Integration
-// Relationship: Checks worktree grants and the authenticated connector identity before forwarding trusted messages or requesting local task consent.
+// Relationship: Checks worktree grants and the authenticated connector identity before forwarding an approved task to the connected DeepSeek session.
 // Entity: Change Review
 // Relationship: Compares authorized work with its starting Git revision and returns independent verification evidence.
 import {createServer} from 'node:http';
@@ -8,7 +8,9 @@ import os from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {randomUUID,randomBytes,timingSafeEqual,createHmac,createHash} from 'node:crypto';
-import {Coding,repositoryIdentity,verifyRoot} from './coding.mjs';
+import {repositoryIdentity,stateRoot,verifyRoot} from './coding.mjs';
+import {Receipts} from './receipts.mjs';
+import {ReviewHandoffs} from './review-handoffs.mjs';
 import {prepareInventory,privatePath,getFileContext,listEntities} from './knowledge.mjs';
 import {Worker} from 'node:worker_threads';
 import {execFile} from 'node:child_process';
@@ -30,6 +32,10 @@ export const contract=JSON.parse(fs.readFileSync(new URL('./codeforest_v1.json',
 export const home=process.env.CODEFOREST_CONNECTION_DIR||path.join(process.env.LOCALAPPDATA||path.join(os.homedir(),'.local','share'),'CodeForest','connections');
 const settings=path.join(home,'repositories.json');
 const read=()=>fs.existsSync(settings)?JSON.parse(fs.readFileSync(settings,'utf8')):[];
+export function connectionFor(root){
+  const real=fs.realpathSync.native(root);
+  return read().find(b=>b.enabled&&b.root===real)||null;
+}
 const required=(ok,message)=>{if(!ok)throw Error(message);};
 const limit=(rows,offset=0)=>({total:rows.length,items:rows.slice(offset,offset+50)});
 const match=(value,expected)=>{const a=Buffer.from(value||''),b=Buffer.from(expected);return a.length===b.length&&timingSafeEqual(a,b);};
@@ -110,12 +116,11 @@ export async function localConnection(root,body){
   const res=await fetch('http://127.0.0.1:5292/local',{method:'POST',redirect:'error',
     headers:{'Content-Type':'application/json','Authorization':'Bearer '+fs.readFileSync(row.tokenFile,'utf8').trim(),
       'x-local-control':fs.readFileSync(path.join(home,'control.key'),'utf8')},
-    signal:AbortSignal.timeout(body.action==='status'?5000:30000),body:JSON.stringify(body)});
+    signal:AbortSignal.timeout(body.action==='status'?15000:30000),body:JSON.stringify(body)});
   const payload=await res.json();
   if(!res.ok)throw Error(payload.error||'connection_failed');
   return payload;
 }
-function approval(a){return {id:a.requestId,mode:a.mode||'task',threadId:a.threadId,prompt:a.prompt,files:a.files,tests:a.tests,preserve:a.preserve,branch:a.expectedBranch,head:a.expectedHead};}
 // The public tool never accepts caller identity or a trust flag as an argument.
 function verifiedCaller(row,headers,body){
   const scope=headers['x-codeforest-scope'],signature=headers['x-codeforest-proof'];
@@ -127,16 +132,6 @@ function verifiedCaller(row,headers,body){
   const [account,connector,grant]=scope.split(':');
   return {account,connector,grant};
 }
-function messagingGrant(row,scope){
-  if(!scope||!row.write||row.managed||!permitted(row,'submit_prompt'))return false;
-  try{
-    const access=JSON.parse(fs.readFileSync(path.join(home,'access.json'),'utf8'));
-    const grants=access.accounts?.[scope.account]?.filter(a=>a.repositoryId===row.repositoryId&&a.enabled===true);
-    const g=grants?.[0];
-    return access.enabled===true&&access.version===1&&grants?.length===1&&g.management==='independent'&&
-      String(g.validAfter||0)===scope.grant&&contract.submit_prompt.scope.every(s=>g.permissions.includes(s));
-  }catch{return false;}
-}
 const senderKey=scope=>scope?createHash('sha256').update(scope.account+':'+scope.connector).digest('hex'):undefined;
 function safeText(e){
   const s=String(e?.message||'');
@@ -145,97 +140,44 @@ function safeText(e){
 export class Destination {
   constructor(binding){
     this.b=binding;this.root=binding.root;this.tests=new Map();
-    this.coder=new Coding(binding,event=>{
-      if(terminalState(event.state))this.finish(event).catch(()=>{});
-    });
-    this.deepseek=new DeepSeekCoder(binding,this.coder.store);
+    this.directory=stateRoot(this.root,binding.repositoryId);
+    this.store=new Receipts(this.directory);
+    this.deepseek=new DeepSeekCoder(binding,this.store);
   }
-  get pending(){
-    if(!this.coder.threadId)return null;
-    const pending=this.coder.store.pending(this.coder.threadId);
-    if(pending&&!pending.explicitParent)delete pending.parentRequestId;
-    return pending;
+  async refreshDeepseek(){
+    let info=await this.deepseek.discover();
+    if(info.state==='ready'&&info.taskStatus==='idle'){
+      const pending=this.store.list(info.threadId,0).find(item=>item.coderId==='deepseek'&&!terminalState(item.state));
+      if(pending){
+        try{await this.deepseek.status({repositoryId:this.b.repositoryId,coderId:'deepseek',threadId:info.threadId,requestId:pending.requestId});}
+        catch{/* A failed completion check must not hide the live session. */}
+        info=await this.deepseek.discover();
+      }
+    }
+    return info;
   }
-  start(){
-    if(this.b.write&&!this.b.managed)void this.coder.connect().catch(()=>{});
+  review(handoff){
+    return handoff?{id:handoff.id,requestId:handoff.requestId,goal:handoff.goal,baseline:handoff.baseline,
+      final:handoff.final,scope:handoff.scope,verification:handoff.verification,completedAt:handoff.completedAt}:null;
   }
-  async finish(event){
-    const job=this.coder.recent.get(event.requestId);
-    if(!job?.view)return;
-    const selected=await view(this.root);
-    if(job.view&&selected.view===job.view&&selected.follow)await graph(this.root,'focus_files',{view:selected.view,action:'review'});
+  async localState(){
+    const deepseek=await this.refreshDeepseek();
+    const handoff=new ReviewHandoffs(this.root,this.b.repositoryId).latest();
+    return {repositoryId:this.b.repositoryId,label:this.b.label,...deepseek,
+      completedResponse:lastCompleted(this.store,deepseek.sessionId),review:this.review(handoff)};
   }
-  localState(){
-    const job=this.coder.current;
-    const scope=this.caller||this.coder.trust;
-    const canTrust=messagingGrant(this.b,scope);
-    const messaging=scope?{account:scope.account.slice(0,16),connector:scope.connector.slice(0,12),
-      key:senderKey(scope)+':'+scope.grant,canTrust,enabled:canTrust&&this.coder.trusted(scope),canRevoke:!!this.coder.trust}:undefined;
-    return {repositoryId:this.b.repositoryId,label:this.b.label,...this.coder.info(),messaging,incoming:this.pending?approval(this.pending):undefined,
-      liveWork:this.coder.liveActivity.snapshot(this.coder.connection==='ready',!!job),
-      waiting:job?.question?{requestId:job.requestId,question:job.question}:undefined};
-  }
-  async local(action,id,answer){
-    const c=this.coder;
+  async local(action){
     if(action==='status')return this.localState();
-    if(action==='session-status')return {deepseek:await this.deepseek.discover()};
-    if(action==='threads'||action==='select-thread'){
-      required(this.b.write&&!this.b.managed&&(c.connection==='ready'||c.connection==='unbound')&&!c.current&&!this.pending,'thread_busy');
-      c.check();
-      if(action==='threads')return {...this.localState(),threads:await c.session.conversations()};
-      await c.selectThread(answer);
-      return this.localState();
-    }
-    if(['trust','revoke-trust'].includes(action)){
-      required(id&&id===c.threadId,'target_mismatch');
-      c.check();
-      if(action==='revoke-trust')c.setTrust(null);
-      else if(action==='trust'){
-        const m=this.localState().messaging;
-        required(m?.canTrust&&answer===m.key&&this.caller&&c.connection==='ready','invalid_identity');
-        c.setTrust(this.caller);
-      }
-      return this.localState();
-    }
-    if(action==='connect'){await c.connect();return this.localState();}
-    if(action==='accept'||action==='decline'){
-      const a=this.pending;required(a&&id===a.requestId,'stale_request');
-      if(action==='decline'){this.reject(a);return this.localState();}
-      const {status}=await readChanges(this.root,undefined,undefined,true);
-      const result=c.submit(a,true,status);
-      const job=c.recent.get(id);
-      if(job){
-        job.view=a.view;
-        if(a.view&&(job.files.length||job.tests.length)){
-          void graph(this.root,'focus_files',{view:a.view,action:'propose',files:job.files,tests:job.tests,startCommit:job.head,preexisting:job.preexisting}).catch(()=>{});
-        }
-      }
-      return result;
-    }
-    if(action==='cancel')return c.cancel({repositoryId:this.b.repositoryId,threadId:c.threadId,requestId:id,approved:true});
-    const j=c.current;
-    required(j&&j.requestId===id&&j.rpcId!=null,'stale_approval');
-    const q=j.question;
-    if(q.kind==='item/tool/requestUserInput'){
-      required(action==='answer'&&typeof answer==='string'&&answer.trim()&&q.questions.length===1,'one_answer_required');
-      c.session.send({id:j.rpcId,result:{answers:{[j.questionId]:{answers:[answer]}}}});
-    }else{
-      required(['item/commandExecution/requestApproval','item/fileChange/requestApproval'].includes(q.kind)&&['allow','deny'].includes(action),'unsupported_approval');
-      if(action==='allow'&&q.kind==='item/fileChange/requestApproval')required(q.paths?.length,'missing_file_list');
-      if(action==='allow'&&q.kind==='item/commandExecution/requestApproval')required(q.command&&q.cwd,'missing_command');
-      c.session.send({id:j.rpcId,result:{decision:action==='allow'?'accept':'decline'}});
-    }
-    delete j.question;delete j.rpcId;j.state='running';
-    return this.localState();
+    if(action==='session-status')return {deepseek:await this.refreshDeepseek()};
+    throw Error('unsupported_action');
   }
-  reject(a){this.coder.decline(a.requestId);}
+  close(){this.store.close();}
   async invoke(name,a,scope=null){
-    const {b,root,coder}=this;
+    const {b,root,store}=this;
     check(b,name,a);
     const sender=senderKey(scope);
-    if(scope&&['connected_coder','submit_prompt'].includes(name)&&messagingGrant(b,scope))this.caller=scope;
     if(['submit_prompt','work_status','cancel_work'].includes(name)){
-      const prior=coder.store.get(a.requestId);
+      const prior=store.get(a.requestId);
       required(!prior?.sender||prior.sender===sender,'target_mismatch');
     }
     if(name==='repository_status'){
@@ -245,23 +187,15 @@ export class Destination {
       return {repositoryId:b.repositoryId,label:b.label,head:head.replace('# branch.oid ',''),branch:branch==='(detached)'?'HEAD (no branch)':branch,managed:b.managed};
     }
     if(name==='connected_coder'){
-      const codexInfo=coder.info(),codexActivity=coder.liveActivity.snapshot(coder.connection==='ready',!!coder.current);
-      const deepseek=await this.deepseek.discover();
-      const codex={...codexInfo,coderId:'codex',harness:'codex',repository:root,sessionId:codexInfo.threadId,
-        title:codexInfo.title||null,permission:codexInfo.permission||null,nativeGoal:false,goal:null,
-        taskStatus:coder.current?.state||(coder.connection==='ready'?'idle':coder.connection),
-        completedResponse:lastCompleted(coder.store,coder.threadId),activity:codexActivity};
-      const deepseekCoder={...deepseek,
-        completedResponse:lastCompleted(coder.store,this.deepseek.sessionId)};
-      return {...codexInfo,messagePolicy:coder.trusted(scope)&&messagingGrant(b,scope)?'trusted':'ask',
-        activity:codexActivity,coders:[codex,deepseekCoder]};
+      const deepseek=await this.refreshDeepseek();
+      const deepseekCoder={...deepseek,completedResponse:lastCompleted(store,this.deepseek.sessionId)};
+      const handoff=new ReviewHandoffs(root,b.repositoryId).latest();
+      return {...deepseek,completedResponse:deepseekCoder.completedResponse,
+        reviewAssignment:this.review(handoff),coders:[deepseekCoder]};
     }
     if(name==='recent_requests'){
-      required(a.threadId===coder.threadId||a.threadId===this.deepseek.sessionId||coder.store.list(a.threadId,0,sender).length>0,'target_mismatch');
-      const selected=coder.store.list(a.threadId,a.offset,sender);
-      for(const item of selected)if(item.coderId==='codex'&&item.threadId!==coder.threadId&&!terminalState(item.state)&&
-        item.approval!=='pending'&&item.requestId!==coder.current?.requestId)item.state='outcome_unknown';
-      return {repositoryId:b.repositoryId,threadId:a.threadId,items:selected};
+      required(a.threadId===this.deepseek.sessionId||store.list(a.threadId,0,sender).length>0,'target_mismatch');
+      return {repositoryId:b.repositoryId,threadId:a.threadId,items:store.list(a.threadId,a.offset,sender)};
     }
     if(name==='author_goal'){
       required(a.approved===true,'execution_not_authorized');
@@ -271,55 +205,32 @@ export class Destination {
       return this.deepseek.authorGoal(a);
     }
     if(name==='submit_prompt'){
-      if(a.coderId==='deepseek'){
-        required(a.approved===true,'execution_not_authorized');
-        const current=await this.invoke('repository_status',{repositoryId:b.repositoryId});
-        required(current.branch===a.expectedBranch&&current.head===a.expectedHead&&current.head,'stale_revision');
-        const info=await this.deepseek.discover();
-        required(info.state==='ready'&&info.threadId===a.threadId,'coder_unavailable');
-        return this.deepseek.submit(a,senderKey(scope));
-      }
-      coder.assertTarget(a);
-      if(coder.store.get(a.requestId))return coder.offer(a);
-      required(a.approved===true&&coder.connection==='ready','coder_unavailable');
-      required(!coder.current&&!this.pending,'thread_busy');
-      const r=await this.invoke('repository_status',{repositoryId:b.repositoryId});
-      required(r.branch===a.expectedBranch&&r.head===a.expectedHead&&r.head,'stale_revision');
-      if(a.mode==='message'){
-        required(!a.files?.length&&!a.tests?.length&&!a.preserve?.length,'invalid_arguments');
-        // Check again after the asynchronous Git read. Never promote an older pending record.
-        if(coder.store.get(a.requestId))return coder.offer(a);
-        required(!coder.current&&!this.pending,'thread_busy');
-        if(coder.trusted(scope)&&messagingGrant(b,scope)){
-          required(read().some(entry=>entry.enabled&&JSON.stringify(entry)===JSON.stringify(b)),'access_revoked');
-          return coder.submit({...a,sender},false,{...r,entries:[]},scope);
-        }
-        return coder.offer({...a,sender});
-      }
+      required(a.coderId==='deepseek','coder_unavailable');
+      required(a.approved===true,'execution_not_authorized');
+      required(a.mode!=='message','read_only_message_unsupported');
+      const current=await this.invoke('repository_status',{repositoryId:b.repositoryId});
+      required(current.branch===a.expectedBranch&&current.head===a.expectedHead&&current.head,'stale_revision');
+      const info=await this.deepseek.discover();
+      required(info.state==='ready'&&info.threadId===a.threadId,'coder_unavailable');
       if(a.files?.length||a.tests?.length){
         const inventory=(await prepareInventory(root)).inventory;
         required([...(a.files||[]),...(a.tests||[])].every(f=>eligible(root,f,inventory)),'path_unavailable');
         required((a.tests||[]).every(f=>inventory.some(e=>e.kind==='test'&&e.file===f)),'test_required');
       }
-      required(!this.pending&&!coder.current,'thread_busy');
-      try{a={...a,view:(await view(root)).view};}catch{/* The owner can open the Inspector later. */}
-      return coder.offer({...a,sender});
+      return this.deepseek.submit(a,senderKey(scope));
     }
     if(name==='work_status'){
-      const result=a.coderId==='deepseek'?await this.deepseek.status(a):await coder.status(a);
-      if(result.question)result.question={kind:result.question.kind,questions:result.question.questions,localDecisionRequired:true};
-      return result;
+      required(a.coderId==='deepseek','coder_unavailable');
+      return this.deepseek.status(a);
     }
     if(name==='cancel_work'){
-      if(a.coderId==='deepseek')return this.deepseek.cancel(a);
-      coder.assertTarget(a);
-      if(this.pending?.requestId===a.requestId)this.reject(this.pending);
-      return coder.current?.requestId===a.requestId?await coder.cancel(a):await coder.status(a);
+      required(a.coderId==='deepseek','coder_unavailable');
+      return this.deepseek.cancel(a);
     }
     if(name==='verification_results'){
       if(a.requestId&&this.tests.has(a.requestId))return this.tests.get(a.requestId);
       if(a.requestId){
-        const recorded=coder.store.test(a.requestId);
+        const recorded=store.test(a.requestId);
         if(recorded)return recorded;
         throw Error('verification_unavailable');
       }
@@ -328,24 +239,24 @@ export class Destination {
         const active=verificationFromViews(views);
         if(active)return active;
       }catch{/* A closed view leaves durable verification available. */}
-      return coder.store.latestTest()||{state:'unavailable',reason:'no_recorded_verification'};
+      return store.latestTest()||{state:'unavailable',reason:'no_recorded_verification'};
     }
     if(name==='run_verification'){
       if(this.tests.has(a.requestId))return this.tests.get(a.requestId);
-      if(coder.store.test(a.requestId))return coder.store.test(a.requestId);
+      if(store.test(a.requestId))return store.test(a.requestId);
       const inventory=(await prepareInventory(root)).inventory;
       required(a.tests.length&&a.tests.every(f=>eligible(root,f,inventory)&&inventory.some(e=>e.kind==='test'&&e.file===f)),'test_required');
       const {status:git}=await readChanges(root,undefined,undefined,true);
       required(git.head===a.expectedHead&&git.branch===a.expectedBranch,'stale_revision');
-      const key=path.join(coder.directory,'verify-'+a.requestId+'.json');
+      const key=path.join(this.directory,'verify-'+a.requestId+'.json');
       required(!fs.existsSync(key),'outcome_unknown');
       const report={state:'running',requestId:a.requestId,tests:a.tests,head:git.head};
-      coder.store.recordTest(a.requestId,report,true);
+      store.recordTest(a.requestId,report,true);
       this.tests.set(a.requestId,report);
       void runTests(root,{paths:a.tests,timeoutMs:180000}).then(r=>{
         report.state='completed';report.summary=r.summary;report.cases=r.tests.slice(0,100).map(({file,name,status})=>({file,name,status}));
         report.incomplete=r.runs.some(t=>t.timedOut||!t.passed&&!t.results.some(test=>test.status==='failed'));
-      },()=>{report.state='failed';}).finally(()=>coder.store.recordTest(a.requestId,report));
+      },()=>{report.state='failed';}).finally(()=>store.recordTest(a.requestId,report));
       return report;
     }
     if(['show_files','get_selection','propose'].includes(name)){
@@ -359,7 +270,7 @@ export class Destination {
       return {delivered:r.delivered?.length===1,following:selected.follow,plan:r.plan};
     }
     if(name==='review_changes'||name==='git_diff'){
-      let job=a.requestId?coder.recent.get(a.requestId)||coder.store.get(a.requestId):null;
+      let job=a.requestId?store.get(a.requestId):null;
       if(job&&!job.files)job=null;
       if(a.requestId&&!job)throw Error('baseline_unavailable');
       if(!job)try{const p=(await view(root)).plan;if(p)job={...p,head:p.startCommit};}catch{/* Git evidence exists independently. */}
@@ -404,8 +315,8 @@ export function provider({port=5292}={}){
   function dest(b){
     const key=b.repositoryId;
     let d=connected.get(key);
-    if(d&&JSON.stringify(d.b)!==JSON.stringify(b)){d.coder.session.close();connected.delete(key);d=null;}
-    if(!d){d=new Destination(b);connected.set(key,d);d.start();}
+    if(d&&JSON.stringify(d.b)!==JSON.stringify(b)){d.close();connected.delete(key);d=null;}
+    if(!d){d=new Destination(b);connected.set(key,d);}
     return d;
   }
   const server=createServer({requestTimeout:15000},async(req,res)=>{
@@ -421,7 +332,7 @@ export function provider({port=5292}={}){
       const d=dest(row);
       if(req.url==='/local'){
         required(match(req.headers['x-local-control'],fs.readFileSync(path.join(home,'control.key'),'utf8')),'local_only');
-        return reply(res,200,await d.local(m.action,m.requestId,m.answer));
+        return reply(res,200,await d.local(m.action));
       }
       const send=result=>reply(res,200,{jsonrpc:'2.0',id,result});
       if(m.method==='initialize')return send({protocolVersion:'2025-03-26',serverInfo:{name:'codeforest',version:'1.2.0'},capabilities:{tools:{}},_meta:{repositoryId:row.repositoryId}});
@@ -443,7 +354,7 @@ export function provider({port=5292}={}){
   server.once('listening',()=>{
     for(const b of read())if(b.enabled)try{dest(b);}catch{/* A missing checkout cannot disable other bindings. */}
   });
-  server.on('close',()=>{for(const d of connected.values())d.coder.session.close();});
+  server.on('close',()=>{for(const d of connected.values())d.close();});
   return server.listen(port,'127.0.0.1');
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){

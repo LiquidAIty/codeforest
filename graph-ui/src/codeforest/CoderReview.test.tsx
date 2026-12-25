@@ -1,59 +1,66 @@
 // @vitest-environment jsdom
 // Entity: Agent Integration
-// Relationship: Exercises isolated local review, one-time trust and native permission controls without a running provider.
+// Relationship: Exercises DeepSeek connection status and the read-only Codex review handoff without a running provider.
 import {afterEach,expect,it,vi} from 'vitest';
 import {act} from 'react';
 import {createRoot,type Root} from 'react-dom/client';
 import {CoderReview,useCoder} from './CoderReview';
 
-let root:Root;
+let root:Root|undefined;
 const host=document.createElement('div');
-const coder={threadId:'thread-A',threadKind:'dedicated',state:'ready',label:'Fixture',
-  messaging:{canTrust:true,enabled:false,key:'scope-A',account:'account',connector:'test'}};
+const handoff={id:'11111111-1111-1111-1111-111111111111',requestId:'11111111-1111-1111-1111-111111111111',
+  goal:{id:'goal-1',revision:2,objective:'Finish the CodeForest bridge\nKeep the graph intact',phase:'complete'},
+  baseline:{head:'a'.repeat(40),branch:'main'},final:{head:'b'.repeat(40),branch:'main',headChanged:true},
+  scope:{files:['file.ts'],tests:['file.test.ts'],preserve:[]},
+  verification:{state:'recorded',summary:{total:2,passed:2,failed:0,skipped:0}},completedAt:'2026-12-25T11:00:00.000Z'};
+const ready={label:'CodeForest development',state:'ready',threadId:'session-fixture',title:'Finish plugin',model:'deepseek',
+  active:false,goal:{goal:{phase:'complete',revision:2,objective:'Finish the CodeForest bridge'}},review:handoff};
 function Fixture(){
   const connection=useCoder('fixture-view',true);
-  return <CoderReview connection={connection} show={()=>{}}/>;
+  return <CoderReview connection={connection}/>;
 }
 async function mount(state:unknown){
-  const actions:Record<string,string>[]=[];
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT',true);
-  vi.stubGlobal('fetch',async(_url:string,options:RequestInit)=>{
-    const payload=JSON.parse(String(options.body));
-    if(payload.action!=='status')actions.push(payload);
-    return {ok:true,json:async()=>({coder:state})};
-  });
+  vi.stubGlobal('fetch',async()=>({ok:true,json:async()=>({coder:state})}));
   root=createRoot(host);
-  await act(async()=>root.render(<Fixture/>));
-  expect(actions).toHaveLength(0);
-  return actions;
+  await act(async()=>{root!.render(<Fixture/>);await Promise.resolve();});
 }
-function button(name:string){return Array.from(host.querySelectorAll('button')).find(b=>b.textContent===name);}
-afterEach(()=>{act(()=>root.unmount());vi.unstubAllGlobals();});
-it.each([['message','Accept message','accept'],['task','Authorize task','accept'],['task','Decline','decline']])('reviews %s with %s',async(mode,label,action)=>{
-  const actions=await mount({...coder,incoming:{mode,id:'one',threadId:'thread-A',prompt:'Fixture text',branch:'main',head:'12345678'}});
-  expect(host.textContent).toContain('Waiting for review');
-  expect(host.textContent).toContain('Fixture text');
-  expect(host.querySelector('details')?.open).toBe(true);
-  await act(async()=>button(label)!.click());
-  expect(actions).toEqual([expect.objectContaining({action,requestId:'one'})]);
-});
-it('trust never accepts the displayed task',async()=>{
-  const actions=await mount({...coder,incoming:{id:'old',mode:'task',threadId:'thread-A',prompt:'Local only',head:'0'}});
-  await act(async()=>button('Trust this connection')!.click());
-  expect(actions).toEqual([{action:'trust',requestId:'thread-A',answer:'scope-A'}]);
-});
-it('revocation targets the selected conversation',async()=>{
-  const actions=await mount({...coder,messaging:{...coder.messaging,enabled:true,canRevoke:true}});
-  await act(async()=>button('Revoke trust')!.click());
-  expect(actions).toEqual([{action:'revoke-trust',requestId:'thread-A'}]);
-});
-it('does not offer approval for an unknown native target',async()=>{
-  await mount({...coder,waiting:{requestId:'pending',question:{kind:'item/commandExecution/requestApproval'}}});
-  expect(button('Allow once')).toBeUndefined();
-  expect(button('Deny')).toBeDefined();
-});
-it('keeps access discoverable when no provider is available',async()=>{
-  await mount(null);
-  expect(host.textContent).toContain('ChatGPT and Codex');
+function button(name:string){return Array.from(host.querySelectorAll('button')).find(element=>element.textContent===name);}
+afterEach(()=>{act(()=>root?.unmount());root=undefined;host.replaceChildren();vi.unstubAllGlobals();});
+
+it('shows the live DeepSeek session and a frozen Codex review handoff',async()=>{
+  await mount(ready);
+  expect(host.textContent).toContain('DeepSeek connected · Finish plugin');
+  expect(host.textContent).toContain('Codex review ready');
+  expect(host.textContent).toContain('Finish the CodeForest bridge');
+  expect(host.textContent).toContain('aaaaaaaaaa → bbbbbbbbbb');
+  expect(host.textContent).toContain('2 passed · 0 failed');
+  expect(host.textContent).toContain('Pick up the latest completed Goal review');
+  expect(host.querySelector('[aria-label="Codex conversation"]')).toBeNull();
+  expect(host.querySelector('select')).toBeNull();
   expect(button('Trust this connection')).toBeUndefined();
+  expect(button('Revoke trust')).toBeUndefined();
+});
+
+it('explains an unavailable DeepSeek bridge without offering Codex controls',async()=>{
+  await mount({label:'CodeForest development',state:'unavailable',reason:'dsh_bridge_unavailable'});
+  expect(host.textContent).toContain('Open DeepSeek Harness');
+  expect(host.textContent).toContain('No completed DeepSeek task');
+  expect(host.querySelector('select')).toBeNull();
+});
+
+it('says when a completed handoff has no recorded tests',async()=>{
+  await mount({...ready,review:{...handoff,verification:{state:'not_recorded'}}});
+  expect(host.textContent).toContain('No test evidence recorded');
+  expect(host.textContent).toContain('Codex review ready');
+});
+
+it('keeps a disconnected local provider discoverable',async()=>{
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT',true);
+  vi.stubGlobal('fetch',async()=>({ok:false,json:async()=>({error:'local_only'})}));
+  root=createRoot(host);
+  await act(async()=>{root!.render(<Fixture/>);await Promise.resolve();});
+  expect(host.textContent).toContain('DeepSeek connection unavailable');
+  expect(button('Retry')).toBeDefined();
+  expect(host.querySelector('select')).toBeNull();
 });

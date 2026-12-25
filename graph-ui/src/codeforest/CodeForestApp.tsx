@@ -9,7 +9,7 @@
 // Entity: Change Review
 // Relationship: Shares a worktree-local proposal, Git baseline and verification overlays across the graph and Diff.
 // Entity: Agent Integration
-// Relationship: Indicates an incoming coding request without moving the graph until the owner opens the local Inspector.
+// Relationship: Shows DeepSeek connection state and the frozen review handoff without controlling a Codex conversation.
 // Entity: Application Shell
 // Relationship: Keeps the file graph mounted during editing and connects host Activity to graph emphasis and camera follow.
 import {CoderReview,useCoder} from './CoderReview';
@@ -400,8 +400,8 @@ function Repository({switchFolder,sessionId,sessionTitle,nativeGoal,nativeTodos,
     setRemaining(true);setCurated(true);setShowEntities(true);
     if(mode!=='All'&&mode!=='Investigation')setMode('All');
   },[latestRail?.id,latestRail?.phase]);
-  const connection=useCoder(signals.view,signals.connected&&!window.__CODEFOREST_API_BASE__);
-  const hostWork=liveWork?.available?liveWork:combineWork(connection.coder?.liveWork,signals.activity);
+  const connection=useCoder(signals.view,signals.connected&&!window.__CODEFOREST_API_BASE__&&tab==='Project');
+  const hostWork=liveWork?.available?liveWork:combineWork(signals.activity);
   const activeWork=useMemo(()=>{
     if(!hostWork?.available||!root)return [];
     const now=Date.now(),prefix=root.replaceAll('\\','/')+'/';
@@ -429,7 +429,6 @@ function Repository({switchFolder,sessionId,sessionTitle,nativeGoal,nativeTodos,
   const activityReads=new Set(currentWork.filter(entry=>entry.fileEffect==='read'&&entry.state==='running').flatMap(entry=>entry.files));
   const activityWritten=new Set(currentWork.filter(entry=>entry.fileEffect==='edit'&&entry.state==='complete').flatMap(entry=>entry.files));
   const newFiles=useMemo(()=>new Set((signals.git?.entries||[]).filter(entry=>entry.untracked&&!entry.deleted).map(entry=>entry.path)),[signals.git]);
-  const attention=connection.coder?.incoming||connection.coder?.waiting;
   const comparison=useComparison(signals.git,baseline);
   const result=useMemo(()=>compareFiles(reviewPlan,comparison.status?.entries||[]),[reviewPlan,comparison.status]);
   useEffect(()=>{
@@ -696,12 +695,6 @@ function Repository({switchFolder,sessionId,sessionTitle,nativeGoal,nativeTodos,
     adjust({unrestricted:false});
   }
   const presenting=lastFocus?.action==='propose'&&mode==='Investigation';
-  const [attentionVisit,visit]=useState(0);
-  const openReview=()=>{
-    visit(n=>n+1);
-    if(node||link||structuralEdge)clearSelection(false);
-    setTab('Project');setOpen(true);
-  };
   const inspected=!!(node||link||structuralEdge);
   const markdown=(file:string)=>/\.(mdx?|markdown|wiki)$/i.test(file);
   const readerFile=activeFile&&fileView==='source'&&activeFile===reading?reading:'';
@@ -736,7 +729,7 @@ function Repository({switchFolder,sessionId,sessionTitle,nativeGoal,nativeTodos,
       <details><summary>Handoff prompt</summary><pre className="cf-handoff-prompt">{handoffPrompt}</pre></details>
     </section>}
     {drafts.length>0&&<div className="cf-drafts">{drafts.map(f=><button key={f} title={'Unsaved · '+f} onClick={()=>{beginEdit(f);}}>● {f.split('/').at(-1)}</button>)}</div>}
-    <div key={inspected?'file:'+(nodeId||linkId||structuralEdge)+readerFile:tab==='Project'?tab+attentionVisit:tab} id="cf-panel" role={inspected?undefined:'tabpanel'} aria-labelledby={inspected?undefined:'cf-tab-'+tab}>
+    <div key={inspected?'file:'+(nodeId||linkId||structuralEdge)+readerFile:tab} id="cf-panel" role={inspected?undefined:'tabpanel'} aria-labelledby={inspected?undefined:'cf-tab-'+tab}>
     {!projection&&tab!=='Project'&&<small>{problem||'Reading repository…'}</small>}
       {!inspected&&tab==='CLI'&&<CliView live={hostWork} goal={nativeGoal?.goal||null}/>}
     {projection&&inventory&&<>
@@ -936,10 +929,8 @@ function Repository({switchFolder,sessionId,sessionTitle,nativeGoal,nativeTodos,
       </>}
     </>}
     {!inspected&&tab==='Project'&&<>
-      <CoderReview connection={connection} show={highlight}/>
+      <CoderReview connection={connection}/>
       <SettingsView switchFolder={folder=>{if(!drafts.length||window.confirm('Discard '+drafts.length+' unsaved drafts and switch repository?'))switchFolder(folder);}} repo={repo} indexInfo={index} indexError={indexError} busy={busy} loading={loading} refresh={full=>setRequest(r=>({revision:r.revision+1,full}))} sessionId={sessionId} sessionTitle={sessionTitle}>
-      <small>Conversation · {connection.coder?.threadId||'None'}<br/>Sandbox · {connection.coder?.permission||'Unavailable'}
-      {connection.coder?.incoming&&<><br/>Request · {connection.coder.incoming.id}<br/>Revision · {connection.coder.incoming.head}</>}</small>
       {inventory&&<details><summary>CodeGraph · {missing.length} missing or malformed</summary>
         <small>Optional. Ask the coding agent to review a file, Git changes, or the whole repository. Put each feature's Entity and Relationship together before imports.</small>
         {missing.map(e=><button key={e.file} className="dg-inline-button cf-path" onClick={()=>reveal(e.file)}>{e.file}</button>)}</details>}
@@ -958,15 +949,12 @@ function Repository({switchFolder,sessionId,sessionTitle,nativeGoal,nativeTodos,
       <nav className="dg-rail" aria-label="CodeForest navigation">
         <button className={'dg-rail-repo'+(open?' is-active':'')} data-wall-grip="" aria-label="CodeForest Inspector" aria-expanded={open}
           onClick={()=>{
-            if(attention&&!open)openReview();
-            else if(node||link||structuralEdge){clearSelection(false);setOpen(true);}
+            if(node||link||structuralEdge){clearSelection(false);setOpen(true);}
             else setOpen(v=>!v);
           }} title="CodeForest Inspector"><svg viewBox="0 0 64 64" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
           <path d="M32 4.5L55.5 18V46L32 59.5L8.5 46V18Z" strokeWidth="4.75"/>
           <path d="M29 20L25 44 M39 20L35 44 M21 27H44 M20 37H43" strokeWidth="4.1"/>
         </svg></button>
-        {attention&&<button className="cf-attention" aria-label={connection.coder?.incoming?'Review incoming ChatGPT request':'Review Codex permission'}
-          title={connection.coder?.incoming?'Waiting for review':'Codex needs attention'} onClick={openReview}>!</button>}
       </nav>
       <main className="dg-main"><WorkspaceLayout inspector className="dg-graph-view" contentClassName="dg-stage" contentLabel="CodeForest graph" sideLabel="Inspector" side={panel}>
         <GraphPaperBackground background={appearance.background} intensity={appearance.paperIntensity}/>

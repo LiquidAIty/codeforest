@@ -39,4 +39,14 @@ The existing embedded adapter is in `graph-ui/integrations/dsh`; the DSH MCP reg
 
 Use the `codeforest` skill for the proposal, approval, implementation, and review loop. Use the `codegraphing` skill when editing a repository that documents Entities and Relationships. The agent itself owns implementation and verification; CodeForest provides the graph, scope, source, Git, and evidence surfaces.
 
+### Picking up a completed DeepSeek review
+
+After a DeepSeek task completes, CodeForest freezes a review handoff with the native Goal PromptSpec, starting and final Git revisions, selected scope and recorded test evidence. In any Codex session opened in that repository, ask:
+
+```text
+Use CodeForest MCP. Pick up the latest completed Goal review for this repository.
+```
+
+Codex calls the read-only `review_assignment` tool and reviews in its own thread. CodeForest never starts, resumes or interrupts a Codex conversation, and no Codex App Server is involved.
+
 Never publish ports 5288 or 5292. Local CodeForest data can contain prompts, source excerpts, Git baselines, and test output. Keep the repository-local `.codeforest` directory and the per-user connection directory private.

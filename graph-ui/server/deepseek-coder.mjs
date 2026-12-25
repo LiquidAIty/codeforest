@@ -5,6 +5,9 @@ import path from 'node:path';
 import os from 'node:os';
 import {createHash,randomUUID} from 'node:crypto';
 import {stateRoot} from './coding.mjs';
+import {ReviewHandoffs} from './review-handoffs.mjs';
+import {recordedTestEvidence} from './test-evidence.mjs';
+import {runGit} from './git-tools.mjs';
 
 const TERMINAL=new Set(['completed','failed','cancelled']);
 const bridgeFile=path.join(process.env.CODEFOREST_CONNECTION_DIR||
@@ -112,6 +115,41 @@ export class DeepSeekCoder{
     this.directory=stateRoot(binding.root,binding.repositoryId);
     this.sessionId=null;
     this.current=null;
+    this.reviews=new ReviewHandoffs(binding.root,binding.repositoryId);
+  }
+  async reviewHandoff(job){
+    if(job.state!=='completed')return null;
+    const existing=this.reviews.get(job.requestId);
+    if(existing)return existing;
+    let projection={};
+    let goalError=null;
+    try{
+      projection=(await bridge('/projections?sessionId='+encodeURIComponent(job.threadId),{timeoutMs:4000}))?.values||{};
+    }catch(error){
+      goalError=String(error?.message||error).slice(0,120);
+    }
+    const native=projection.goal?.goal||null;
+    const goal=native?{id:native.id,revision:native.revision,objective:native.objective,phase:native.phase,
+      roundsStarted:native.roundsStarted||0,maxGoalRounds:native.maxGoalRounds}:null;
+    const finalHead=runGit(this.root,['rev-parse','--verify','HEAD'],{allowFailure:true}).trim()||null;
+    const finalBranch=runGit(this.root,['branch','--show-current'],{allowFailure:true}).trim()||null;
+    const baselineHead=job.head||job.expectedHead||null;
+    const baselineBranch=job.branch||job.expectedBranch||null;
+    const evidence=recordedTestEvidence(this.root,this.binding.repositoryId,finalHead);
+    const handoff={
+      version:1,id:job.requestId,repositoryId:this.binding.repositoryId,coderId:'deepseek',requestId:job.requestId,
+      threadId:job.threadId,sessionTitle:projection.title||null,goal,prompt:job.prompt||'',finalResponse:job.finalResponse||'',
+      baseline:{head:baselineHead,branch:baselineBranch},
+      final:{head:finalHead,branch:finalBranch,headChanged:!!(baselineHead&&finalHead&&baselineHead!==finalHead)},
+      scope:{files:Array.isArray(job.files)?job.files:[],tests:Array.isArray(job.tests)?job.tests:[],
+        preserve:Array.isArray(job.preserve)?job.preserve:[]},
+      verification:evidence?{state:'recorded',outcome:evidence.state,headMatches:true,head:evidence.head,branch:evidence.branch||null,
+        paths:evidence.paths||[],summary:evidence.summary||null,cases:evidence.cases||[],incomplete:!!evidence.incomplete,
+        completedAt:evidence.completedAt||null}:{state:'not_recorded',reason:'no_matching_test_run'},
+      createdAt:job.created||job.createdAt||new Date().toISOString(),completedAt:job.completedAt||new Date().toISOString(),
+      ...(goalError?{goalError}:{}),
+    };
+    return this.reviews.create(handoff);
   }
   report(job){
     return {repositoryId:this.binding.repositoryId,coderId:'deepseek',threadId:job.threadId,requestId:job.requestId,
@@ -228,7 +266,12 @@ export class DeepSeekCoder{
     this.assertRequest(a);
     const job=this.store.get(a.requestId);
     if(!job||job.threadId!==a.threadId||job.coderId!=='deepseek')throw Error('unknown_request');
-    if(TERMINAL.has(job.state))return this.report(job);
+    if(TERMINAL.has(job.state)){
+      if(job.state==='completed'){
+        try{await this.reviewHandoff(job);}catch{/* Receipt delivery must not fail on review persistence. */}
+      }
+      return this.report(job);
+    }
     try{
       const state=await bridge('/state?sessionId='+encodeURIComponent(a.threadId));
       const events=await bridge('/events?sessionId='+encodeURIComponent(a.threadId)+'&maxMessages=120');
@@ -244,6 +287,9 @@ export class DeepSeekCoder{
       else if(busy){job.state='running';}
       if(job.state==='completed')job.updated=new Date().toISOString();
       if(job.state==='completed'||job.state==='waiting_for_input')this.store.update(job);
+      if(job.state==='completed'){
+        try{await this.reviewHandoff(job);}catch{/* Receipt delivery must not fail on review persistence. */}
+      }
       job.activity=activity;job.progress={active:!!state.running,queued:queue,pending:!!pending.length};
       return this.report(job);
     }catch{return this.report({...job,state:'outcome_unknown'});}
@@ -252,6 +298,10 @@ export class DeepSeekCoder{
     this.assertRequest(a);
     const job=this.store.get(a.requestId);
     if(!job||job.threadId!==a.threadId||job.coderId!=='deepseek')throw Error('unknown_request');
+    if(TERMINAL.has(job.state))return this.report(job);
+    if(job.threadId!==this.sessionId)throw Error('target_mismatch');
+    const active=this.store.list(job.threadId,0).find(item=>item.coderId==='deepseek'&&!TERMINAL.has(item.state));
+    if(!active||active.requestId!==job.requestId)throw Error('no_active_request');
     await bridge('/cancel',{method:'POST',body:{sessionId:a.threadId}});
     job.state='cancelled';job.completedAt=new Date().toISOString();job.updated=job.completedAt;
     this.current=null;this.store.update(job);

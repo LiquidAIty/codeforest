@@ -12,11 +12,11 @@ Use focus_files with propose to show the targets. Wait for approval in chat. Aft
 
 When DeepSeek Harness supplies its existing native Goal and TODO session projections, CodeForest shows them read-only as PLAN, GOAL and REVIEW views of the same work. The plan is the Goal: its opening proposal becomes the Goal’s objective and initial scope, is retained before the Goal exists, carried into that Goal and never overwritten by later checks. The native Goal system remains the sole lifecycle authority; CodeForest does not create, pause, resume, complete or stop it. The generic CodeForest MCP workflow is unchanged when those optional projections are absent.
 
-The Inspector's **CLI** tab mirrors the current Harness session's real tool trajectory. It reads `useTrajectory` from the native slot, keeps completed tool results and currently running calls, and shows the real command text plus stdout/stderr. It does not show hidden reasoning, create a shell, or synthesize a command. Selecting a code node opens a clean read-only source view, and selecting an Entity opens its maintained Markdown. The explicit Edit action opens the existing Monaco editor. Switching selections leaves command and rail history in the parent Inspector state.
+The Inspector's **CLI** tab, labelled Activity, mirrors the current Harness session's real tool trajectory in a layered glass-film surface. It reads `useTrajectory` from the native slot, keeps completed tool results and currently running calls, and shows the real command text plus stdout/stderr. Visible progress preserves its text and renders Markdown, automatically colors fenced code, inline code and JSON-like blocks with the shared Monaco palette, and never creates a shell or synthesizes a command. Selecting a code node opens a clean read-only source view, and selecting an Entity opens its maintained Markdown. The explicit Edit action opens the existing Monaco editor. Switching selections leaves command and rail history in the parent Inspector state.
 
 The save-triggered **Graph rail** adds its examined files to the graph working set and persists hashes, membership counts, verified imports, exports, tests, CodeGraph index state, and SQLite results. The graph HUD keeps counts only: a CodeGraph button opens its actual index counts. Graph edits come from saved files and CodeGraph evidence, never from terminal prose.
 
-Open Hex# and choose Settings, then ChatGPT and Codex. The amber badge takes you to the pending request. Accept message sends one read-only question. Authorize task starts the displayed coding task. Decline dismisses that request. Trust this connection covers future ordinary messages for this account, connector, repository and conversation. Revoke trust restores individual review. Trust does not claim an older request or grant command permissions. Codex permission requests, when present, have a separate target and action. Use Advanced Diagnostics for request and thread identifiers.
+Open Settings, then DeepSeek and Codex review, to see the live DSH session and the latest completed review handoff. The DeepSeek bridge targets only the session whose CodeForest panel is open. After a task completes, CodeForest freezes the Goal PromptSpec, starting and final Git revisions, scope and recorded test evidence for Codex. There is no Codex conversation picker, trust toggle or remote prompt control: Codex reviews in its own conversation after calling the read-only `review_assignment` MCP tool.
 
 ## Source
 
@@ -53,12 +53,16 @@ Ask for a known file and test, then confirm their checkboxes. Selecting a test a
 
 ## Shared ChatGPT connection
 
-The registered LiquidAIty MCP endpoint separately authorizes CodeForest repositories. The local provider never accepts an upstream URL or a worktree path from ChatGPT. The Codex thread belongs to a single configured worktree. Builder manages internal project requests. The local graph and coding plugin function independently.
+The registered LiquidAIty MCP endpoint separately authorizes CodeForest repositories. The local provider never accepts an upstream URL or a worktree path from ChatGPT. Builder manages internal project requests. The local graph and coding plugin function independently.
 
-- [coding.mjs](../../graph-ui/server/coding.mjs) correlates Git baselines with native turns and receipts.
-- [codex-session.mjs](../../graph-ui/server/codex-session.mjs) connects to the signed-in App Server and streams the native result.
-- [provider.mjs](../../graph-ui/server/provider.mjs) enforces repository, scope and agent selection.
+Codex does not accept pushed messages or Goals. The Codex plugin uses the repository MCP only: `review_assignment` reads the latest frozen handoff and existing source, Git and test tools support the review. CodeForest never creates or resumes a Codex App Server thread.
 
+- [coding.mjs](../../graph-ui/server/coding.mjs) validates the worktree and locates private CodeForest state under the repository's Git directory.
+- [provider.mjs](../../graph-ui/server/provider.mjs) enforces repository and scope checks for the connected DeepSeek session.
 - [receipts.mjs](../../graph-ui/server/receipts.mjs) keeps approved requests, timestamps and final results under the local Git directory. No worktree source file or unrelated chat is copied.
-- [CoderReview.tsx](../../graph-ui/src/codeforest/CoderReview.tsx) shows pending requests, local connection trust and separate native permission decisions.
-- [connected-coder.test.mjs](../../graph-ui/tests/scaffold/connected-coder.test.mjs) checks recovery, duplicate submissions, authorization and isolation.
+- [review-handoffs.mjs](../../graph-ui/server/review-handoffs.mjs) stores immutable review handoffs under the same repository-private state.
+- [test-evidence.mjs](../../graph-ui/server/test-evidence.mjs) records normal CodeForest test results with their tested revision and paths.
+- [CoderReview.tsx](../../graph-ui/src/codeforest/CoderReview.tsx) shows the DeepSeek connection and the frozen review handoff; it does not take control of Codex.
+- [connected-coder.test.mjs](../../graph-ui/tests/scaffold/connected-coder.test.mjs) checks receipts, isolation and that retired Codex controls are rejected.
+- [review-handoffs.test.mjs](../../graph-ui/tests/scaffold/review-handoffs.test.mjs) checks immutable handoffs and revision-scoped test evidence.
+- [review-assignment.test.mjs](../../graph-ui/tests/scaffold/review-assignment.test.mjs) checks that Codex can read the handoff through MCP and that normal test runs record evidence.

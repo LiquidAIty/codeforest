@@ -6,7 +6,7 @@
 // Relationship: Routes worktree-scoped MCP reads, runner requests and visual operations through the shared local service.
 // Entity: Change Review
 // Relationship: Serves Git baselines, validated comparison rows and read-only before and after text.
-import {localConnection,home as connectionHome} from './provider.mjs';
+import {localConnection,connectionFor,home as connectionHome} from './provider.mjs';
 import { scanCodeGraph } from './codegraph.mjs';
 import { fileURLToPath } from 'node:url';
 import fs from 'node:fs';
@@ -27,6 +27,8 @@ import { structuralDependencies } from './structural.mjs';
 import { loadOrBuildIndex, semanticIndexStatus, selectEntities, getFileStructuralConnections, getFileGitStatus, getAssociatedTests, getEntityAtFile } from './semantic-index.mjs';
 import { recordHookActivity, getHookActivity } from './codex-activity.mjs';
 import { rememberOpenDshSurface } from './deepseek-coder.mjs';
+import { ReviewHandoffs } from './review-handoffs.mjs';
+import { recordTestEvidence } from './test-evidence.mjs';
 
 const JSON_TYPE = 'application/json; charset=utf-8';
 const CODEGRAPH_UI_ORIGIN = process.env.CODEGRAPH_UI_ORIGIN || 'http://127.0.0.1:9749';
@@ -59,6 +61,7 @@ const tools = [
   ['run_tests', 'Run the repository’s existing test runner on optional focused paths.', { paths: { type: 'array', items: { type: 'string' } }, timeoutMs: { type: 'number' }, script: { type: 'string' }, repo: repoProperty }],
   ['list_source_files', 'List annotated source/test files, their Entity memberships, and Markdown documents.', { repo: repoProperty }],
   ['get_feature_mini_spec', 'Project a feature Mini Spec from existing Markdown, narrative Relationships, architectural constraints, tests and co-occurring Entities.', { entity: { type: 'string' }, repo: repoProperty }],
+  ['review_assignment', 'Read the latest frozen handoff from a completed DeepSeek task: original Goal PromptSpec, starting and final Git revisions, selected scope, and recorded test evidence. Omit assignmentId for the newest handoff.', { repo: repoProperty, assignmentId: { type: 'string', description: 'Optional review handoff/request UUID.' } }],
 ];
 
 const readOnlyTools = new Set([
@@ -66,7 +69,7 @@ const readOnlyTools = new Set([
   'get_category_working_set', 'get_file_context', 'get_document_context',
   'list_documents', 'get_document', 'search_knowledge', 'validate_knowledge',
   'audit_repository', 'git_status', 'git_diff', 'git_log', 'review_change',
-  'list_source_files', 'get_feature_mini_spec',
+  'list_source_files', 'get_feature_mini_spec', 'review_assignment',
 ]);
 
 function toolAnnotations(name) {
@@ -268,10 +271,34 @@ async function callTool(name, args = {}) {
     if (!args.repo || !Array.isArray(args.paths) || !args.paths.length) throw new Error('Provide the worktree and explicit test paths.');
     const files = new Set(knowledge(root).inventory.filter(item=>item.kind==='test').map(item=>item.file));
     if(args.paths.some(p=>!files.has(p))) throw new Error('Select only repository test files.');
-    return runTests(root,{paths:args.paths,timeoutMs:Number(args.timeoutMs)||120000},event=>emit(root,event));
+    const binding=connectionFor(root);
+    const head=runGit(root,['rev-parse','--verify','HEAD'],{allowFailure:true}).trim()||null;
+    const branch=runGit(root,['branch','--show-current'],{allowFailure:true}).trim()||null;
+    const record=result=>{
+      if(!binding)return;
+      try{recordTestEvidence(root,binding.repositoryId,{
+        state:result?'completed':'failed',head,branch,paths:args.paths,
+        ...(result?{summary:result.summary,cases:result.tests.slice(0,100).map(({file,name,status})=>({file,name,status})),
+          incomplete:result.runs.some(run=>run.timedOut||!run.passed&&!run.results.some(test=>test.status==='failed')),
+          script:result.script||''}:{}),
+        completedAt:new Date().toISOString(),
+      });}catch{/* Test results stay available to the caller even if evidence disk is unavailable. */}
+    };
+    try{
+      const result=await runTests(root,{paths:args.paths,timeoutMs:Number(args.timeoutMs)||120000},event=>emit(root,event));
+      record(result);
+      return result;
+    }catch(error){record(null);throw error;}
   }
   if (name === 'list_source_files') return listSourceFiles(root);
   if (name === 'get_feature_mini_spec') return await featureMiniSpec(root, String(args.entity || ''));
+  if (name === 'review_assignment') {
+    const binding=connectionFor(root);
+    if(!binding)return {available:false,reason:'repository_not_connected'};
+    const assignments=new ReviewHandoffs(root,binding.repositoryId);
+    const assignment=args.assignmentId?assignments.get(args.assignmentId):assignments.latest();
+    return assignment?{available:true,repositoryId:binding.repositoryId,assignment}:{available:false,repositoryId:binding.repositoryId,reason:'no_review_handoff'};
+  }
   throw new Error('unknown_tool:' + name);
 }
 
@@ -474,7 +501,7 @@ export function codeForestApi() {
             if(!connectedView(root,req.headers['x-codeforest-view'])){send(res,403,{error:'Reopen the graph.'});return;}
             const {action,requestId,answer}=await body(req,12000);
             try{send(res,200,{coder:await localConnection(root,{action,requestId,answer})});}
-            catch(e){send(res,503,{error:/^[a-z_]+$/.test(e.message)?e.message:'Coding connection unavailable.'});}
+            catch(e){send(res,503,{error:/^[a-z_]+$/.test(e.message)?e.message:'Agent connection unavailable.'});}
             return;
           }
           if (url.pathname === '/api/codeforest/dsh-surface' && req.method === 'POST') {
@@ -518,7 +545,7 @@ export function codeForestApi() {
             const m = await body(req);
             if(m.method==='ping'){send(res,200,{jsonrpc:'2.0',id:m.id,result:{}});return;}
             if (m.method === 'initialize') {
-              send(res, 200, { jsonrpc: '2.0', id: m.id, result: { protocolVersion: '2025-03-26', capabilities: { tools: {} }, serverInfo: { name: 'codeforest', title: 'CodeForest', version: '1.2.0' }, instructions: 'CodeForest. Pass the absolute Git root as repo on every tool call. Use get_selection and focus_files for visual checks. Use focus_files action propose before edits, wait for approval in chat, run authorized tests, then finish with focus_files action review and get_selection compare. Checkboxes do not grant permission.' } });
+              send(res, 200, { jsonrpc: '2.0', id: m.id, result: { protocolVersion: '2025-03-26', capabilities: { tools: {} }, serverInfo: { name: 'codeforest', title: 'CodeForest', version: '1.2.0' }, instructions: 'CodeForest. Pass the absolute Git root as repo on every tool call. Use get_selection and focus_files for visual checks. Use focus_files action propose before edits, wait for approval in chat, run authorized tests, then finish with focus_files action review and get_selection compare. Checkboxes do not grant permission. To pick up a Codex review, call review_assignment after a completed DeepSeek task and review its frozen baseline, final revision, Goal, scope and recorded verification.' } });
               return;
             }
             if (m.method && String(m.method).startsWith('notifications/')) { res.statusCode = 202; res.end(); return; }
