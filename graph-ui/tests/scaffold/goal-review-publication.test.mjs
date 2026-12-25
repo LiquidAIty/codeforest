@@ -226,3 +226,46 @@ test('startup reconciliation publishes an existing completed Goal from its proje
   assert.equal(handoff.finalResponse,'Existing Goal final response.');
   assert.equal(handoff.verification.state,'recorded');
 });
+
+test('startup reconciliation keeps a completed Goal pending while session state is unknown',async t=>{
+  const {root,commit}=repo(t),repositoryId=randomUUID(),sessionId='session-unknown-state-goal-review';
+  fs.writeFileSync(path.join(connections,'repositories.json'),JSON.stringify([{repositoryId,root,enabled:true}]));
+  const finalHead=commit('Completed before reconciliation');
+  await delay(1100);
+  const updatedAt=Date.now(),createdAt=updatedAt-5000;
+  const id='goal-'+randomUUID(),finished={id,revision:4,objective:'Unknown state must not freeze.',phase:'complete',
+    roundsStarted:0,maxGoalRounds:8,createdAt,updatedAt};
+  const records=goalRecords(finished,'Final response after idle confirmation.');
+  let stateMode='error',stateCalls=0;
+  const effects=[];
+  const sc={
+    list:async()=>({items:[{sessionId,cwd:root,projections:{values:{title:'Unknown state session',
+      goal:{goal:finished,roundsStarted:0,createdAt,updatedAt}}}}]}),
+    projections:async()=>({values:{title:'Unknown state session'}}),
+    events:async()=>({records}),
+    state:async()=>{
+      stateCalls++;
+      if(stateMode==='error')throw Error('state lookup timed out');
+      if(stateMode==='unknown')return {};
+      return {running:false};
+    },
+  };
+  installDshBridge({sessionController:sc,workingDirectory:{get:()=>root},goals:{},
+    on(){return ()=>{};},effect(fn){effects.push(fn());return ()=>{};}});
+  t.after(()=>{for(const cleanup of effects)if(typeof cleanup==='function')cleanup();});
+  const store=new ReviewHandoffs(root,repositoryId);
+  await delay(300);
+  assert.equal(store.get(id.slice(5)),null,'a failed state lookup must not be treated as idle');
+  assert.ok(stateCalls>=1,'the publisher attempted the state lookup');
+  stateMode='unknown';
+  await delay(1700);
+  assert.equal(store.get(id.slice(5)),null,'a malformed state result is also not idle');
+  stateMode='idle';
+  const deadline=Date.now()+4000;
+  while(!store.get(id.slice(5))&&Date.now()<deadline)await delay(20);
+  const handoff=store.get(id.slice(5));
+  assert.ok(handoff,'the retry publishes only after idle is confirmed');
+  assert.equal(handoff.finalResponse,'Final response after idle confirmation.');
+  assert.ok(stateCalls>=3,'unknown state was retried before confirmation');
+  assert.equal(handoff.final.head,finalHead);
+});

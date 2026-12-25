@@ -46,6 +46,7 @@ export function installGoalReviewPublisher(ctx: any): () => void {
   const starts = new Map<string, Start>();
   const pending = new Map<string, Pending>();
   const timers = new Set<ReturnType<typeof setTimeout>>();
+  const idleChecks = new Set<string>();
   const enqueue = (sessionId: string, root: string, repositoryId: string, goal: Goal,
     baseline: Start | null, final: Final): void => {
     const key = goal.id + '@' + goal.revision;
@@ -94,12 +95,28 @@ export function installGoalReviewPublisher(ctx: any): () => void {
       }
     }
   };
-  const checkIdle = async (sessionId: string): Promise<void> => {
+  function hasPending(sessionId: string): boolean {
+    return [...pending.values()].some(item => item.sessionId === sessionId);
+  }
+  function scheduleIdleCheck(sessionId: string): void {
+    if (closed || idleChecks.has(sessionId) || !hasPending(sessionId)) return;
+    idleChecks.add(sessionId);
+    const timer = setTimeout(() => {
+      timers.delete(timer);
+      idleChecks.delete(sessionId);
+      void checkIdle(sessionId);
+    }, 1500);
+    timer.unref?.();
+    timers.add(timer);
+  }
+  async function checkIdle(sessionId: string): Promise<void> {
+    if (closed || !hasPending(sessionId)) return;
     try {
       const state = await sc.state({ sessionId }, AbortSignal.timeout(10000));
-      if (!state?.running) await publishSession(sessionId);
-    } catch { /* The durable idle event is the primary path. */ }
-  };
+      if (state?.running === false) await publishSession(sessionId);
+      else if (state?.running !== true) scheduleIdleCheck(sessionId);
+    } catch { scheduleIdleCheck(sessionId); }
+  }
 
   const offGoal = ctx.on('goal/changed', (payload: any) => {
     const agent = payload?.agent, change = payload?.change, goal = normalizeGoalView(change?.goal);
@@ -136,18 +153,8 @@ export function installGoalReviewPublisher(ctx: any): () => void {
         const repository = bindingForRoot(root);
         if (!repository) continue;
         enqueue(item.sessionId, root, repository.repositoryId, goal, starts.get(goal.id) || null, null);
-        let running = item.running === true;
-        if (!running && item.running !== false) {
-          try { running = !!(await sc.state({ sessionId: item.sessionId }, AbortSignal.timeout(10000)))?.running; }
-          catch { running = false; }
-        }
-        if (running) {
-          // A running session may still be producing the final response for this completed Goal.
-          // Its idle event will publish the queued record; never freeze a partial response.
-          void checkIdle(item.sessionId);
-          continue;
-        }
-        await publishSession(item.sessionId);
+        if (item.running === false) await publishSession(item.sessionId);
+        else void checkIdle(item.sessionId);
       }
     } catch (error) { log(error); }
   };
@@ -157,6 +164,7 @@ export function installGoalReviewPublisher(ctx: any): () => void {
     closed = true;
     for (const timer of timers) clearTimeout(timer);
     timers.clear();
+    idleChecks.clear();
     pending.clear();
     if (typeof offGoal === 'function') offGoal();
     if (typeof offStatus === 'function') offStatus();

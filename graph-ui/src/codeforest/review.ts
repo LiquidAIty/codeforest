@@ -29,8 +29,7 @@ export function recordedTestStatuses(verification:RecordedReview|null|undefined)
     const own=cases.filter(item=>item?.file===file);
     if(own.some(item=>item.status==='failed'))statuses[file]='failed';
     else if(verification.incomplete)statuses[file]='incomplete';
-    else if(own.length&&own.every(item=>item.status==='passed'||item.status==='skipped'))statuses[file]='passed';
-    else if(verification.outcome==='completed'&&Number(verification.summary?.failed)===0&&Number(verification.summary?.passed)>0)statuses[file]='passed';
+    else if(own.some(item=>item.status==='passed'))statuses[file]='passed';
     else statuses[file]='untested';
   }
   return statuses;

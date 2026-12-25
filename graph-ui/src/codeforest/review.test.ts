@@ -19,6 +19,11 @@ it('maps frozen handoff test evidence to test-file states without guessing a fai
     state:'recorded',outcome:'completed',summary:{total:3,passed:2,failed:1,skipped:0},paths:['a.test.ts','b.test.ts'],
     cases:[{file:'a.test.ts',status:'passed'},{file:'b.test.ts',status:'failed'},{file:'b.test.ts',status:'passed'}],
   })).toEqual({'a.test.ts':'passed','b.test.ts':'failed'});
-  expect(recordedTestStatuses({state:'recorded',outcome:'completed',summary:{total:2,passed:2,failed:0,skipped:0},
-    paths:['focused.test.mjs'],cases:[]})).toEqual({'focused.test.mjs':'passed'});
+  expect(recordedTestStatuses({state:'recorded',outcome:'completed',summary:{total:3,passed:2,failed:0,skipped:1},
+    paths:['focused.test.mjs','skipped.test.ts','unverified.test.ts'],
+    cases:[{file:'focused.test.mjs',status:'passed'},{file:'skipped.test.ts',status:'skipped'}]})).toEqual({
+    'focused.test.mjs':'passed','skipped.test.ts':'untested','unverified.test.ts':'untested',
+  });
+  expect(recordedTestStatuses({state:'recorded',outcome:'completed',summary:{total:1,passed:1,failed:0,skipped:0},
+    paths:['focused.test.mjs'],cases:[]})).toEqual({'focused.test.mjs':'untested'});
 });

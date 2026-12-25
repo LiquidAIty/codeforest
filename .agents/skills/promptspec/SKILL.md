@@ -1,11 +1,20 @@
 ---
 name: promptspec
-description: Read, author and execute a PromptSpec stored directly in the host's native Goal. Use when a Goal already carries an approved specification or when the human asks the local coder to plan or implement a looping task from selected source and no Goal yet exists.
+description: Read, author and execute a PromptSpec stored directly in the host's native Goal, and carry its CodeForest review evidence through corrective verification and optional polish. Use when a Goal already carries an approved specification or when the human asks the local coder to plan or implement a looping task from selected source and no Goal yet exists.
 ---
 
 # PromptSpec in the native Goal
 
 The native Goal is the single authoritative specification. Do not create or maintain a separate `PROMPTSPEC.md` or another specification store. Do not create a Goal for a simple question or one-shot task.
+
+## Standard workflow
+
+1. ChatGPT or the local coder authors one PromptSpec as the native Goal.
+2. DeepSeek implements and tests it. Run the relevant tests through CodeForest MCP so their results are recorded against the worktree revision.
+3. Terra or Sol independently reviews that same completed Goal using its frozen review assignment, CodeGraph/CBM evidence, actual Git changes and recorded tests. Reviewers publish confirmed findings with `publish_review_findings`; when asked to fix confirmed defects, they fix and verify only those corrections.
+4. Sol or Astra may optionally perform final polish.
+
+Keep one Goal, one Goal identity/revision history and the same CodeForest review evidence throughout these stages. Do not create a second Goal or workflow for review, correction or polish. New additive instructions extend the unfinished work; do not abandon earlier requirements because another task arrived. Only a conflicting instruction explicitly overriding the current work replaces it.
 
 A looping Goal carries a complete PromptSpec in its native Goal objective. Scale the detail to the work, but every looping Goal must state:
 
