@@ -427,6 +427,9 @@ function Repository({switchFolder,sessionId,nativeGoal,nativeTodos,liveWork}:{sw
   const currentWork=activeWork.filter(entry=>!expiredWork.has(entry.id));
   const activityFiles=new Set(currentWork.flatMap(entry=>entry.files));
   const activityEdits=new Set(currentWork.filter(entry=>entry.fileEffect==='edit'&&entry.state==='running').flatMap(entry=>entry.files));
+  const activityReads=new Set(currentWork.filter(entry=>entry.fileEffect==='read'&&entry.state==='running').flatMap(entry=>entry.files));
+  const activityWritten=new Set(currentWork.filter(entry=>entry.fileEffect==='edit'&&entry.state==='complete').flatMap(entry=>entry.files));
+  const newFiles=useMemo(()=>new Set((signals.git?.entries||[]).filter(entry=>entry.untracked&&!entry.deleted).map(entry=>entry.path)),[signals.git]);
   const attention=connection.coder?.incoming||connection.coder?.waiting;
   const comparison=useComparison(signals.git,baseline);
   const result=useMemo(()=>compareFiles(reviewPlan,comparison.status?.entries||[]),[reviewPlan,comparison.status]);
@@ -973,7 +976,8 @@ function Repository({switchFolder,sessionId,nativeGoal,nativeTodos,liveWork}:{sw
           centerFile={centerFile} compass={compass} pose={pose} range={range} onGesture={remember}
           onFrame={id=>{remember();setFollow(false);focus('neighborhood',id);}}
           node={nodeId} edge={linkId} symbol={symbol} camera={camera} checked={plan?result.planned:checked} hasPlan={!!plan} inspected={signals.inspected}
-          changes={edits} fresh={new Set([...signals.fresh,...activityFiles])} writing={activityEdits} flash={signals.flash} verification={verification?.statuses}
+          changes={edits} fresh={new Set([...signals.fresh,...activityFiles])} writing={activityEdits} reading={activityReads} written={activityWritten}
+          newFiles={newFiles} flash={signals.flash} verification={verification?.statuses}
           onSelect={openNode} onLink={pickLink} onDetail={selectDetail}
           onBackground={()=>{if(!editing){remember();if(!impact)setAnchors([]);clearSelection(true);}}} onManual={()=>setFollow(false)}/>}
         {projection&&<GraphNavigation compass={compass} go={navigate} value={filters} update={adjust} maximum={walk.max} ticks={filters.mode==='strength'?new Map():walk.levels}/>}

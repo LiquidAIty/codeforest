@@ -12,6 +12,7 @@ import {fileNodeId,type CodeForest,type GraphNode} from './graphModel';
 import type {CodeForestPrefs} from './codeforestPreferences';
 import type {Lens,Projection,Detail} from './repositoryGraph';
 import type {VerificationState} from './verification';
+import {nodeIndicators,STATUS_COLORS as statusColor} from './graphIndicators';
 import type {Compass} from './GraphNavigation';
 import type {Neighborhood} from './relationships';
 import {colorForLabel} from '../codegraph-galaxy/colors';
@@ -23,7 +24,7 @@ export type CanvasProps={
   onFrame:(id:string)=>void;onGesture:(frame:CameraFrame)=>void;
   sortBy:GraphOrder;colorBy:GraphColor;root:string;pan:boolean;projection:Projection; visible:CodeForest;lens:Lens; prefs:CodeForestPrefs; freeze:boolean;
   node:string|null; edge:string|null; symbol:number|null; camera:CameraAction|null;
-  hasPlan:boolean;checked:Set<string>; inspected:Set<string>; changes:Set<string>; fresh:Set<string>; writing:Set<string>;
+  hasPlan:boolean;checked:Set<string>; inspected:Set<string>; changes:Set<string>; fresh:Set<string>; writing:Set<string>; reading:Set<string>; written:Set<string>; newFiles:Set<string>;
   verification?:Record<string,VerificationState>;flash:Set<string>;
   onSelect:(id:string)=>void;onLink:(id:string)=>void;onDetail:(item:Detail)=>void;
   onBackground:()=>void;onManual:()=>void;
@@ -31,7 +32,7 @@ export type CanvasProps={
 type Point={x:number;y:number;z:number;r:number};
 type Hit=Point&{key:string;detail?:Detail;title:string};
 type Segment={a:Point;b:Point;id:string;title:string};
-const statusColor:Record<string,string>={passed:'#81efac',failed:'#ff787c',running:'#65c5fc',stale:'#e7b063',incomplete:'#c8ad79'};
+type LabelHit={x:number;y:number;w:number;h:number;key:string;title:string};
 export type GraphColor='Role'|'Language';
 export type GraphOrder='Entity'|'Connections'|'File type';
 export function nodeColor(node:GraphNode,colors:CodeForestPrefs['colors'],by:GraphColor='Language'){
@@ -91,6 +92,7 @@ function install(canvas:HTMLCanvasElement,props:()=>CanvasProps) {
   let rippleAt=0,previousWalk:Neighborhood;
   let rippleLayer=0;
   let hits:Hit[]=[],lines:Segment[]=[];
+  let labelHits:LabelHit[]=[];
   const sprites=new Map<string,HTMLCanvasElement>();
   const request=()=>{dirty=true;if(!frame)frame=requestAnimationFrame(draw);};
   const shiftView=()=>camera.setViewOffset(width,height,width*offsetX,height*offsetY,width,height);
@@ -128,6 +130,10 @@ function install(canvas:HTMLCanvasElement,props:()=>CanvasProps) {
       if(d<Math.max(5,h.r+2)&&d<dist){dist=d;closest=h;}
     }
     if(closest)return {hit:closest,title:closest.title};
+    for(const label of labelHits){
+      if(x>=label.x&&x<=label.x+label.w&&y>=label.y&&y<=label.y+label.h)
+        return {hit:{x:label.x,y:label.y,z:0,r:0,key:label.key,title:label.title},title:label.title};
+    }
     let segment:Segment|undefined;
     for(const s of lines){
       const vx=s.b.x-s.a.x,vy=s.b.y-s.a.y;
@@ -281,7 +287,7 @@ function install(canvas:HTMLCanvasElement,props:()=>CanvasProps) {
     matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
     const nextMaterials=JSON.stringify([prefs.colors,prefs.background]);
     if(materials!==nextMaterials){materials=nextMaterials;sprites.clear();}
-    hits=[];lines=[];ctx.clearRect(0,0,width,height);
+    hits=[];lines=[];labelHits=[];ctx.clearRect(0,0,width,height);
     const points=new Map<string,Point>(),detailPoints=new Map<number,Point>();
     const onScreen=(a:Point)=>a.z<1&&a.z>-1&&a.x>=-42&&a.x<width+42&&a.y>=-42&&a.y<height+42;
     for(const n of visible.nodes){
@@ -454,11 +460,13 @@ function install(canvas:HTMLCanvasElement,props:()=>CanvasProps) {
     }
     ctx.font='700 8px system-ui';ctx.textBaseline='middle';
     for(const h of labels){
-      const f=projection.byId.get(h.key)?.file||'';
-      if(!state.writing.has(f))continue;
-      const text='writing',w=ctx.measureText(text).width;
+      const n=projection.byId.get(h.key);if(!n)continue;
+      const shown=nodeIndicators(state,n);if(!shown.length)continue;
+      const text=shown.map(item=>item.text).join(' · '),w=ctx.measureText(text).width;
       const x=Math.max(2,Math.min(width-w-2,h.x+h.r+5)),y=h.y+prefs.labelSize+6;
-      ctx.fillStyle='#ffca68';ctx.fillText(text,x,y);
+      ctx.strokeStyle='rgba(7,13,15,.92)';ctx.lineWidth=3;ctx.strokeText(text,x,y);
+      ctx.fillStyle=shown[0].color;ctx.fillText(text,x,y);
+      labelHits.push({x:x-2,y:y-7,w:w+4,h:14,key:n.id,title:(n.file||n.name)+' · '+text});
     }
     samples++;totalMs+=performance.now()-begin;
     const b=layout.bodies.get(selected||'') || layout.bodies.get(visible.nodes[0]?.id);
