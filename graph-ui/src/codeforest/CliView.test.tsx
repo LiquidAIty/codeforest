@@ -111,8 +111,11 @@ describe('Inspector CLI surface',()=>{
     expect(html).toContain('cf-code-token is-keyword">const<');
     expect(html).toContain('cf-code-token is-string">&quot;ok&quot;<');
     expect(html).toContain('cf-code-token is-comment">// done<');
+    expect(html).toContain('cf-code-token is-operator">=<');
+    expect(html).toContain('cf-code-token is-delimiter">;</span>');
     expect(html).toContain('cf-cli-inline-code"><span class="cf-code-token is-plain">npm test</span></code>');
     expect(tokenizeCode('const n = 42; // answer').map(token=>token.text).join('')).toBe('const n = 42; // answer');
+    expect(tokenizeCode('n = 1;').map(token=>token.kind)).toEqual(['plain','operator','plain','number','delimiter']);
   });
 
   it('wraps un-fenced JSON-like progress blocks so they are colored too',()=>{

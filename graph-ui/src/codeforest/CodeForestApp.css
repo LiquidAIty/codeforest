@@ -1006,33 +1006,48 @@ button.dg-chip:hover { border-color: var(--dg-line-strong); background: rgba(96,
 .cf-pie-selector g[aria-pressed="false"] text{fill:var(--dg-faint);opacity:.6}
 .cf-pie-selector .cf-pie-center{fill:var(--dg-faint);font:8px/1 var(--dg-mono);letter-spacing:.04em}
 
-/* Activity: Source-editor code typography over the Inspector's existing liquid film. */
-.cf-cli-view{isolation:isolate;gap:3px;padding:2px 0 6px;border-radius:0;overflow:hidden;
-  background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;color:var(--cf-code)}
+/* Activity: grouped cards on the Inspector's liquid film, with Source-editor typography. */
+.cf-cli-view{isolation:isolate;container-type:inline-size;container-name:cf-activity;gap:8px;padding:12px;
+  border-radius:12px;overflow:hidden;
+  background:linear-gradient(rgb(11 14 18 / .30),rgb(11 14 18 / .26)),var(--inspector-material,rgba(11,14,18,.72));
+  box-shadow:inset 0 0 0 1px rgba(166,230,193,.08),inset 0 1px 0 rgba(255,255,255,.07);
+  backdrop-filter:none;-webkit-backdrop-filter:none;
+  color:var(--dg-text)}
+/* Keep the Activity film light enough that the graph grid remains visible behind it. */
+.dg-workspace.is-inspector-surface aside[data-film-instrument]:has(.cf-cli-view){backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 .cf-cli-view::before{content:none}
 .cf-cli-view>*{position:relative;z-index:1}
-.cf-cli-context{margin:0;padding:0 0 5px;border:0;border-bottom:1px solid rgba(166,230,193,.10);border-radius:0;
-  background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
-.cf-cli-context[open]{border-color:rgba(166,230,193,.15)}
-.cf-cli-context>summary{padding:2px 1px;min-height:20px}
-.cf-cli-context>.cf-cli-message,.cf-cli-context>.cf-cli-goal{margin-top:5px}
-.cf-cli-trajectory{min-width:0;max-width:100%;padding:1px 0 4px;gap:0;overflow-y:auto;overflow-x:hidden;
-  scrollbar-color:rgba(166,230,193,.24) transparent}
-.cf-cli-message{min-width:0;max-width:100%;padding:7px 0 6px;border:0;border-top:1px solid rgba(166,230,193,.085);
-  border-radius:0;background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
-.cf-cli-trajectory>.cf-cli-message:first-child{border-top:0;padding-top:2px}
-.cf-cli-message.is-reasoning,.cf-cli-message.is-assistant{border-left:0;background:none}
-.cf-cli-message.is-failed{border-top-color:rgba(217,130,130,.3)}
-.cf-cli-message header{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin:0 0 1px;
+.cf-cli-context{flex:none;min-width:0;margin:0;padding:7px 9px;border:1px solid rgba(166,230,193,.10);border-radius:10px;
+  background:linear-gradient(135deg,rgba(255,255,255,.055),rgba(255,255,255,.014) 42%,rgba(127,201,189,.02));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.055);backdrop-filter:none;-webkit-backdrop-filter:none;color:var(--dg-muted)}
+.cf-cli-context[open]{border-color:rgba(166,230,193,.16)}
+.cf-cli-context>summary{padding:0 1px;min-height:18px;line-height:1.55}
+.cf-cli-context>summary small{font:8.5px/1.55 var(--dg-mono)}
+.cf-cli-context>.cf-cli-message,.cf-cli-context>.cf-cli-goal{margin-top:6px}
+.cf-cli-context>.cf-cli-message{padding:8px 9px;border-radius:8px;box-shadow:none;background:rgba(11,14,18,.18)}
+.cf-cli-trajectory{min-width:0;max-width:100%;padding:0 1px 2px;gap:8px;overflow-y:auto;overflow-x:hidden;
+  scrollbar-color:rgba(166,230,193,.26) transparent}
+.cf-cli-message{min-width:0;max-width:100%;padding:10px 11px 11px;border:1px solid rgba(166,230,193,.10);border-radius:11px;
+  background:linear-gradient(135deg,rgba(255,255,255,.055),rgba(255,255,255,.014) 42%,rgba(128,201,189,.025));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.065),0 4px 12px rgba(0,0,0,.08);
+  backdrop-filter:none;-webkit-backdrop-filter:none}
+.cf-cli-message.is-reasoning{border-color:rgba(166,230,193,.09);
+  background:linear-gradient(135deg,rgba(255,255,255,.050),rgba(255,255,255,.012) 44%,rgba(131,173,186,.024))}
+.cf-cli-message.is-assistant{border-color:rgba(166,230,193,.14);
+  background:linear-gradient(135deg,rgba(160,230,205,.075),rgba(255,255,255,.014) 44%,rgba(125,194,182,.026))}
+.cf-cli-message.is-failed{border-color:rgba(217,130,130,.30)}
+.cf-cli-message header{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin:0 0 3px;
   color:var(--dg-faint);font:9px/1.5 var(--dg-mono);letter-spacing:.035em;text-transform:none}
 .cf-cli-message header small{margin-left:auto;color:#95a5a1;font-size:9px;letter-spacing:0}
-.cf-cli-message h4{margin:0 0 1px;color:var(--cf-progress);font:600 11.5px/1.5 var(--dg-sans);letter-spacing:0}
+.cf-cli-message h4{margin:0 0 2px;color:var(--cf-progress);font:500 11.5px/1.5 var(--dg-sans);letter-spacing:0;overflow-wrap:anywhere}
+.cf-cli-message.is-reasoning h4{font-weight:400}
+.cf-cli-message h4:last-child{margin-bottom:0}
 .cf-cli-message-body{min-width:0;max-width:100%;color:var(--cf-progress);overflow-wrap:anywhere}
 .cf-cli-message-body p{margin:0 0 .42em;color:var(--cf-progress);white-space:pre-wrap;overflow-wrap:anywhere;
-  font:11.5px/1.62 var(--dg-sans)}
+  font:400 11.5px/1.62 var(--dg-sans)}
 .cf-cli-message-body p:last-child{margin-bottom:0}
 .cf-cli-message-body :is(ul,ol){margin:.32em 0 .42em 1.2em;padding:0}
-.cf-cli-message-body li{margin:.15em 0;font:11.5px/1.58 var(--dg-sans)}
+.cf-cli-message-body li{margin:.15em 0;font:400 11.5px/1.58 var(--dg-sans)}
 .cf-cli-message-body li::marker{color:var(--cf-tool)}
 .cf-cli-message-body :is(strong,b){color:#f4f7f5;font-weight:650}
 .cf-cli-message-body :is(em,i){color:#dbe4e1}
@@ -1040,44 +1055,56 @@ button.dg-chip:hover { border-color: var(--dg-line-strong); background: rgba(96,
 .cf-cli-message-body :is(h1,h2,h3,h4,h5,h6){margin:.45em 0 .22em;color:var(--cf-progress);font:650 11.5px/1.45 var(--dg-sans)}
 .cf-cli-message-body blockquote{margin:.42em 0;padding:1px 0 1px 8px;border-left:1px solid rgba(166,230,193,.24);color:#d5dfdc}
 .cf-cli-message-body :is(code){font-family:var(--dg-mono)}
-.cf-cli-message-body pre{margin:5px 0;padding:7px 9px;max-width:100%;max-height:300px;overflow:auto;border:0;border-radius:7px;
+.cf-cli-message-body pre{margin:6px 0;padding:8px 10px;max-width:100%;max-height:300px;overflow:auto;border:0;border-radius:7px;
   background:linear-gradient(rgb(11 14 18 / .28),rgb(11 14 18 / .28)),var(--inspector-material,rgba(11,14,18,.72));
   box-shadow:inset 0 0 0 1px rgba(166,230,193,.08);
   backdrop-filter:var(--inspector-filter,blur(8px) saturate(108%));-webkit-backdrop-filter:var(--inspector-filter,blur(8px) saturate(108%));
-  color:var(--cf-code);scrollbar-color:rgba(166,230,193,.28) transparent}
+  color:var(--dg-text);scrollbar-color:rgba(166,230,193,.28) transparent}
 .cf-cli-message-body pre:last-child{margin-bottom:0}
-.cf-cli-code{display:block;white-space:pre;tab-size:2;color:var(--cf-code);font:12px/1.6 var(--dg-mono);text-shadow:none}
-.cf-code-token.is-plain{color:var(--cf-code)}
+.cf-cli-code{display:block;white-space:pre;tab-size:2;color:var(--dg-text);font:12px/1.6 var(--dg-mono);text-shadow:none}
+.cf-code-token.is-plain{color:var(--dg-text)}
 .cf-code-token.is-comment{color:var(--cf-comment);font-style:italic}
 .cf-code-token.is-string{color:var(--cf-string)}
 .cf-code-token.is-keyword{color:var(--cf-keyword)}
 .cf-code-token.is-number{color:var(--cf-number)}
 .cf-code-token.is-type{color:var(--cf-path)}
+.cf-code-token.is-operator{color:var(--cf-operator)}
+.cf-code-token.is-delimiter{color:var(--cf-delimiter)}
 .cf-cli-inline-code{display:inline;margin:0;padding:0 3px;border:0;border-radius:3px;background:rgba(11,14,18,.4);
-  box-shadow:none;color:var(--cf-code);font:.94em/1.5 var(--dg-mono);white-space:pre-wrap;overflow-wrap:anywhere}
-.cf-cli-command{min-width:0;max-width:100%;border:0;border-left:1px solid var(--cf-tool-ink);border-radius:0;
-  padding:0 0 0 7px;margin:0;background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;
-  color:var(--cf-tool)}
+  box-shadow:none;color:var(--dg-text);font:.94em/1.5 var(--dg-mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.cf-cli-command{min-width:0;max-width:100%;border:1px solid rgba(166,230,193,.10);border-left:2px solid var(--cf-tool-ink);border-radius:10px;
+  padding:5px 9px 5px 10px;margin:0;
+  background:linear-gradient(135deg,rgba(255,255,255,.045),rgba(255,255,255,.012) 40%,rgba(127,201,186,.022));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.045);backdrop-filter:none;-webkit-backdrop-filter:none;color:var(--cf-tool)}
 .cf-cli-command.is-running{border-left-color:var(--cf-running)}
 .cf-cli-command.is-failed{border-left-color:var(--cf-error)}
-.cf-cli-command>summary{padding:0;min-height:22px;line-height:22px}
+.cf-cli-command>summary{padding:0;min-height:22px;line-height:22px;gap:0;min-width:0}
 .cf-cli-command>summary::before{font:10px/22px var(--dg-mono)}
+.cf-cli-command-sep{margin:0 6px}
 .cf-cli-command-name{font:400 11px/22px var(--dg-sans)}
 .cf-cli-command-summary{font:11px/22px var(--dg-sans)}
-.cf-cli-command>summary>small{font:9.5px/22px var(--dg-mono)}
-.cf-cli-command pre{margin:4px 0 2px;padding:6px 8px;max-width:100%;max-height:220px;overflow:auto;border:0;border-radius:6px;
+.cf-cli-command>summary>small{font:9.5px/22px var(--dg-mono);margin-left:6px}
+.cf-cli-command pre{margin:5px 0 3px;padding:7px 8px;max-width:100%;max-height:220px;overflow:auto;border:0;border-radius:7px;
   background:linear-gradient(rgb(11 14 18 / .22),rgb(11 14 18 / .22)),var(--inspector-material,rgba(11,14,18,.56));
   box-shadow:inset 0 0 0 1px rgba(166,230,193,.07);
   backdrop-filter:var(--inspector-filter,blur(8px) saturate(108%));-webkit-backdrop-filter:var(--inspector-filter,blur(8px) saturate(108%));
-  color:var(--cf-code);font:11px/1.55 var(--dg-mono);white-space:pre-wrap;overflow-wrap:anywhere;text-shadow:none;
+  color:var(--dg-text);font:11px/1.55 var(--dg-mono);white-space:pre-wrap;overflow-wrap:anywhere;text-shadow:none;
   scrollbar-color:rgba(166,230,193,.24) transparent}
 .cf-cli-command-input{white-space:pre;overflow-wrap:normal}
 .cf-cli-command .cf-cli-command-text{display:block;white-space:pre;overflow:visible;-webkit-line-clamp:unset;grid-column:auto;
-  color:var(--cf-code);font:inherit}
-.cf-cli-command-detail{margin:3px 0 0;color:var(--cf-progress);font:10.5px/1.5 var(--dg-sans);overflow-wrap:anywhere}
-.cf-cli-empty{padding:12px 4px;text-align:center}
+  color:var(--dg-text);font:inherit}
+.cf-cli-token.is-plain{color:var(--dg-text)}
+.cf-cli-command-detail{margin:4px 0 0;color:var(--cf-progress);font:10.5px/1.5 var(--dg-sans);overflow-wrap:anywhere}
+.cf-cli-empty{padding:12px 4px;text-align:center;color:var(--dg-muted)}
+@container cf-activity (max-width: 330px){
+  .cf-cli-command>summary{display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center;column-gap:0}
+  .cf-cli-command-name{grid-column:1;grid-row:1}
+  .cf-cli-command-sep{grid-column:2;grid-row:1}
+  .cf-cli-command-summary{grid-column:3;grid-row:1}
+  .cf-cli-command>summary>small{grid-column:1/-1;grid-row:2;justify-self:end;margin-left:0}
+}
 @media(prefers-reduced-transparency:reduce),(forced-colors:active){
-  .cf-cli-message-body pre,.cf-cli-command pre{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(11,14,18,.88)}
+  .cf-cli-message-body pre,.cf-cli-command pre{backdrop-filter:none;-webkit-backdrop-filter:none}
 }
 
 /* Frozen Goal evidence in the existing Review tab: the handoff stays the source, the UI only presents it. */

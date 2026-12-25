@@ -11,7 +11,7 @@ export type LiveWorkMessageKind='reasoning'|'assistant'|'user'|'steering'|'conte
 export type LiveWorkMessage={id:string;kind:LiveWorkMessageKind;title:string;text:string;at:number|null;streaming?:boolean;source?:string};
 export type LiveWorkSnapshot={available:boolean;commands:LiveWorkEntry[];messages?:LiveWorkMessage[];active:number};
 export type CommandToken={text:string;kind:'command'|'flag'|'path'|'string'|'number'|'operator'|'plain'};
-export type CodeToken={text:string;kind:'plain'|'comment'|'string'|'keyword'|'number'|'type'};
+export type CodeToken={text:string;kind:'plain'|'comment'|'string'|'keyword'|'number'|'type'|'operator'|'delimiter'};
 
 const MESSAGE_LABEL:Record<LiveWorkMessageKind,string>={
   reasoning:'',assistant:'Agent update',user:'Your message',steering:'Incoming instruction',context:'Context',
@@ -67,7 +67,7 @@ function CommandText({command}:{command:string}){
     <span key={index} className={'cf-cli-token is-'+token.kind}>{token.text}</span>)}</span>;
 }
 
-const CODE_TOKEN=/(\/\/[^\n]*|(?:^|(?<=\s))#[^\n]*|\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`)|(\b(?:const|let|var|function|return|if|else|for|while|do|switch|case|break|continue|new|class|extends|import|export|from|default|async|await|try|catch|finally|throw|typeof|instanceof|in|of|interface|type|enum|implements|public|private|protected|readonly|static|as|void|yield|delete|def|lambda|pass|elif|except|raise|match|select|then|fi|done|echo|set|param|foreach|begin|end|using|namespace|struct|record|module|require|include|true|false|null|undefined|None|True|False)\b)|(\b(?:0x[\da-fA-F]+|\d+(?:\.\d+)?)\b)|(\b[A-Z][A-Za-z0-9_]*\b)/g;
+const CODE_TOKEN=/(\/\/[^\n]*|(?:^|(?<=\s))#[^\n]*|\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`)|(\b(?:const|let|var|function|return|if|else|for|while|do|switch|case|break|continue|new|class|extends|import|export|from|default|async|await|try|catch|finally|throw|typeof|instanceof|in|of|interface|type|enum|implements|public|private|protected|readonly|static|as|void|yield|delete|def|lambda|pass|elif|except|raise|match|select|then|fi|done|echo|set|param|foreach|begin|end|using|namespace|struct|record|module|require|include|true|false|null|undefined|None|True|False)\b)|(\b(?:0x[\da-fA-F]+|\d+(?:\.\d+)?)\b)|(\b[A-Z][A-Za-z0-9_]*\b)|(=>|===|!==|==|!=|<=|>=|\?\?|&&|\|\||\+=|-=|\*=|\/=|[+\-*\/%=<>!&|?])|([{}()[\];,.])/g;
 
 /** Presentation-only syntax classes for code blocks in activity messages. */
 export function tokenizeCode(code:string):CodeToken[]{
@@ -75,7 +75,7 @@ export function tokenizeCode(code:string):CodeToken[]{
   for(const match of code.matchAll(CODE_TOKEN)){
     const index=match.index??0;
     if(index>cursor)tokens.push({text:code.slice(cursor,index),kind:'plain'});
-    const kind:CodeToken['kind']=match[1]?'comment':match[2]?'string':match[3]?'keyword':match[4]?'number':'type';
+    const kind:CodeToken['kind']=match[1]?'comment':match[2]?'string':match[3]?'keyword':match[4]?'number':match[5]?'type':match[6]?'operator':'delimiter';
     tokens.push({text:match[0],kind});cursor=index+match[0].length;
   }
   if(cursor<code.length)tokens.push({text:code.slice(cursor),kind:'plain'});
