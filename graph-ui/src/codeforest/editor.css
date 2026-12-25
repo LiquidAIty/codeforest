@@ -35,6 +35,10 @@
 .cf-editor-title{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
   color:var(--dg-muted);font:11px/27px var(--dg-mono)}
 .cf-editor-state{flex:none;color:#8D9993;font:9.5px/27px var(--dg-mono);letter-spacing:.02em}
+.cf-editor-edit{flex:none;border:1px solid rgba(166,230,193,.24);border-radius:5px;padding:0 6px;
+  color:var(--dg-mint);background:rgba(16,34,28,.34);cursor:pointer;font:10px/21px var(--dg-mono)}
+.cf-editor-edit:hover{background:rgba(166,230,193,.1);border-color:rgba(166,230,193,.4)}
+.cf-editor-edit:focus-visible{outline:1px solid var(--dg-teal);outline-offset:1px}
 .cf-editor-menu{position:relative;flex:none}
 .cf-editor-menu>summary{display:flex;align-items:center;justify-content:center;width:24px;height:24px;list-style:none;
   border-radius:5px;color:var(--dg-muted);cursor:pointer;font:15px/24px var(--dg-mono)}
@@ -54,3 +58,16 @@
 .cf-inspector-editor .cf-monaco{height:clamp(150px,24vh,260px);background:rgba(11,14,18,.72);box-shadow:inset 0 0 0 1px rgba(166,230,193,.08)}
 .cf-inspector-editor.is-wide .cf-monaco{height:clamp(280px,56vh,700px)}
 .cf-inspector-editor .cf-preview-md{max-height:60vh;padding:0 12px}
+
+/* The Inspector is a workspace wall, not a document: Source takes the space below its header. */
+.dg-inspector-drawer-body:has(.cf-inspector-editor){display:flex;flex-direction:column}
+.dg-inspector-drawer-body:has(.cf-inspector-editor)>#cf-panel{display:flex;flex:1 1 auto;flex-direction:column;min-height:0}
+.dg-inspector-drawer-body:has(.cf-inspector-editor)>#cf-panel>.cf-object{display:flex;flex:1 1 auto;flex-direction:column;min-height:0}
+.dg-inspector-drawer-body .cf-inspector-editor{flex:1 1 auto;min-height:0}
+.dg-inspector-drawer-body .cf-inspector-editor .cf-edit-split{flex:1 1 auto;grid-template-rows:minmax(0,1fr);min-height:0}
+.dg-inspector-drawer-body .cf-inspector-editor .cf-monaco{
+  height:auto;min-height:150px;flex:1 1 auto;
+  background:linear-gradient(rgb(11 14 18 / .28),rgb(11 14 18 / .28)),var(--inspector-material,rgba(11,14,18,.72));
+  backdrop-filter:var(--inspector-filter,blur(8px) saturate(108%));
+  -webkit-backdrop-filter:var(--inspector-filter,blur(8px) saturate(108%));
+}

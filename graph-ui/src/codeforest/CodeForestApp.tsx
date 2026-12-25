@@ -12,7 +12,6 @@
 // Relationship: Indicates an incoming coding request without moving the graph until the owner opens the local Inspector.
 // Entity: Application Shell
 // Relationship: Keeps the file graph mounted during editing and connects host Activity to graph emphasis and camera follow.
-import {EditorGrip} from './WallGrip';
 import {CoderReview,useCoder} from './CoderReview';
 import NativeGoal,{goalSelectionKey,normalizeGoalSelection,readGoalSelection,type NativeGoalProjection,type NativeTodo} from './NativeGoal';
 import {goalHandoffPrompt} from './goalExecution';
@@ -763,7 +762,6 @@ function Repository({switchFolder,sessionId,nativeGoal,nativeTodos,liveWork}:{sw
       {inspected&&<section className="cf-object" style={{'--object-color':node?nodeColor(node,appearance.colors,colorBy):appearance.colors.entity} as React.CSSProperties}>
         <div className="cf-line">
           <button className="dg-inline-button" onClick={()=>editing===activeFile?finishEditing():clearSelection()}>‹ {editing===activeFile?'Close code':'Back to '+contextLabel}</button>
-          {activeFile&&!editing&&!viewGit?.entries.some(e=>e.path===activeFile&&e.deleted)&&<EditorGrip act={()=>beginEdit(activeFile)}/>}
         </div>
         {activeFile&&!editing&&<div className="cf-file-tabs" role="tablist" aria-label="File inspector">
           <button type="button" role="tab" id="cf-file-tab-node" aria-controls="cf-panel" aria-selected={fileView==='node'}
@@ -772,7 +770,7 @@ function Repository({switchFolder,sessionId,nativeGoal,nativeTodos,liveWork}:{sw
             tabIndex={fileView==='source'?0:-1} onClick={()=>{setFileView('source');if(!reading)read(activeFile);}}>Source</button>
         </div>}
         {editing&&editorContext&&editing===activeFile
-          ? <RepositoryEditor key={editing} ctx={{...editorContext,open:(file,line,end)=>{
+          ? <RepositoryEditor key={'source:'+editing} ctx={{...editorContext,open:(file,line,end)=>{
               if(buffers.get(editing)?.dirty){window.alert('Save the current draft before opening another file.');return;}
               setDefinition(line?{file,line,end}:null);edit(file);
             }}} file={editing}
@@ -786,12 +784,12 @@ function Repository({switchFolder,sessionId,nativeGoal,nativeTodos,liveWork}:{sw
             onReturn={finishEditing}/>
           : readerFile&&editorContext?(markdown(readerFile)?
               <Wiki ctx={editorContext} file={readerFile} inventory={inventory} checked={checked} selected={selected} edit={beginEdit}/>:
-              <RepositoryEditor key={'read:'+readerFile} ctx={{...editorContext,open:(file,line,end)=>{
+              <RepositoryEditor key={'source:'+readerFile} ctx={{...editorContext,open:(file,line,end)=>{
                 setDefinition(line?{file,line,end}:null);read(file);
               }}} file={readerFile}
                 line={definition?.file===readerFile?definition.line:detail?.start_line}
                 end={definition?.file===readerFile?definition.end:detail?.end_line}
-                treeRevision={signals.treeRevision} readOnly wide={wide} onReturn={()=>setFileView('node')}/>)
+                treeRevision={signals.treeRevision} readOnly wide={wide} onEdit={()=>beginEdit(readerFile)} onReturn={()=>setFileView('node')}/>)
           : <>
             {structuralEdge&&<div className="cf-path">{structuralEdge}</div>}
             {activeFile ? <>

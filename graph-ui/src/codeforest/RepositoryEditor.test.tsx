@@ -49,4 +49,17 @@ describe('RepositoryEditor surface', () => {
     expect(html).not.toContain('class="cf-amber" role="status"');
     expect(html).not.toContain('<p role="alert" class="dg-error">');
   });
+
+  it('offers Edit on the read-only code surface when the current file is editable', () => {
+    const editable = renderToStaticMarkup(
+      <RepositoryEditor ctx={ctx} file="src/example.ts" readOnly onEdit={() => undefined} onReturn={() => undefined} />,
+    );
+    expect(editable).toContain('class="cf-editor-edit"');
+    expect(editable).toContain('title="Edit this file">Edit</button>');
+
+    const source = renderToStaticMarkup(
+      <RepositoryEditor ctx={ctx} file="src/example.ts" readOnly onReturn={() => undefined} />,
+    );
+    expect(source).not.toContain('class="cf-editor-edit"');
+  });
 });

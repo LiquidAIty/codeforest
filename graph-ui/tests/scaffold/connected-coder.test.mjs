@@ -71,6 +71,7 @@ test('a worktree remembers an approved turn and rejects changed inputs without a
   await assert.rejects(d.invoke('read_source',{repositoryId:randomUUID(),file:'file.ts'}),/invalid_arguments/);
   await assert.rejects(d.invoke('read_source',{repositoryId,file:'file.ts',repo:root}),/invalid_arguments/);
   assert.match((await d.invoke('read_source',{repositoryId,file:'file.ts'})).content,/const n/);
+  assert.equal((await d.invoke('connected_coder',{repositoryId})).activity.available,true);
   binding.managed=true;
   await assert.rejects(d.invoke('submit_prompt',a),/tool_not_granted/);
   d.coder.store.close();

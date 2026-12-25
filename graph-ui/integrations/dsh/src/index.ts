@@ -5,6 +5,7 @@ import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { installSelectionContext } from './selection-context.ts';
+import { installDshBridge } from './dsh-bridge.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const graphUi = path.resolve(here, '..', '..', '..');
@@ -21,4 +22,5 @@ export function apply(ctx: any): void {
     return () => {};
   }, 'codeforest: local CodeForest workspace server');
   installSelectionContext(ctx);
+  installDshBridge(ctx);
 }

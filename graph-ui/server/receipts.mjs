@@ -44,7 +44,7 @@ export class Receipts {
     job.updated=new Date().toISOString();
     const {repositoryId,threadId,requestId,digest,head,branch,turnId,created,updated,prompt,files,tests,preserve,preexisting,state,finalResponse,activity}=job;
     const {approval,approvedAt,completedAt,failure,parentRequestId}=job;
-    const data={approval,approvedAt,completedAt,failure,mode:job.mode,sender:job.sender,commandIssues:job.commandIssues,parentRequestId,repositoryId,threadId,requestId,digest,head,branch,turnId,created,updated,prompt,files,tests,preserve,preexisting,state,finalResponse,activity};
+    const data={coderId:job.coderId||'codex',approval,approvedAt,completedAt,failure,mode:job.mode,sender:job.sender,commandIssues:job.commandIssues,parentRequestId,repositoryId,threadId,requestId,digest,head,branch,turnId,created,updated,prompt,files,tests,preserve,preexisting,state,finalResponse,activity};
     this.db.prepare('UPDATE requests SET updated=?, state=?, receipt=? WHERE id=? AND thread=?')
       .run(updated,state,JSON.stringify(data),requestId,threadId);
   }
@@ -64,7 +64,7 @@ export class Receipts {
     return this.db.prepare("SELECT receipt FROM requests WHERE thread=? AND (? IS NULL OR json_extract(receipt,'$.sender') IS NULL OR json_extract(receipt,'$.sender')=?) ORDER BY created DESC,id LIMIT 20 OFFSET ?").all(thread,sender??null,sender??null,offset).map(row=>{
       const {requestId,turnId,state,created,updated,head,branch,prompt}=JSON.parse(row.receipt);
       const {approval,parentRequestId,completedAt,failure,commandIssues,mode}=JSON.parse(row.receipt);
-      return {requestId,turnId,state,created,updated,head,branch,approval,parentRequestId,completedAt,failure,commandIssues,mode:mode||'task',preview:prompt?.slice(0,180)};
+      return {requestId,turnId,state,created,updated,head,branch,coderId:JSON.parse(row.receipt).coderId||'codex',approval,parentRequestId,completedAt,failure,commandIssues,mode:mode||'task',preview:prompt?.slice(0,180)};
     });
   }
   recordTest(id,report,create=false){

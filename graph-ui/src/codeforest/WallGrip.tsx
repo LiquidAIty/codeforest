@@ -1,6 +1,6 @@
 // Entity: Application Shell
 // Relationship: Handles reversible pulls and keyboard activation for the workspace and its editor pane.
-import { useRef, useState, type PointerEvent } from 'react';
+import { useRef, type PointerEvent } from 'react';
 import { GRAPH_THEME, WALL_GRIP } from './graphVisualTokens';
 
 export function wallTransition(open: boolean, immediate: boolean) {
@@ -81,11 +81,4 @@ export function WallGrip({ side, label, onToggle, onPull, zIndex, caption, pull 
         : <span aria-hidden="true" style={{ width: atTop ? 22 : 4, height: atTop ? 4 : 22, borderRadius: 4, background: WALL_GRIP.aqua }} />}
     </button>
   );
-}
-
-export function EditorGrip({close=false,busy,act,slide}:{close?:boolean;busy?:boolean;act:()=>void;slide?:(px:number)=>void}){
-  const [pull,setPull]=useState(0);
-  return <WallGrip side={close?'left':'right'} zIndex={1} inline disabled={busy} pull={pull}
-    onPull={n=>slide?slide(n):setPull(n)} onToggle={act}
-    label={busy?'Saving…':close?'Save and Return to Graph':'Edit'}/>;
 }

@@ -24,6 +24,7 @@ function readChanges(root,head,file,statusOnly=false){
   });
 }
 import {runTests} from './test-runner.mjs';
+import {DeepSeekCoder} from './deepseek-coder.mjs';
 
 export const contract=JSON.parse(fs.readFileSync(new URL('./codeforest_v1.json',import.meta.url),'utf8'));
 export const home=process.env.CODEFOREST_CONNECTION_DIR||path.join(process.env.LOCALAPPDATA||path.join(os.homedir(),'.local','share'),'CodeForest','connections');
@@ -32,6 +33,12 @@ const read=()=>fs.existsSync(settings)?JSON.parse(fs.readFileSync(settings,'utf8
 const required=(ok,message)=>{if(!ok)throw Error(message);};
 const limit=(rows,offset=0)=>({total:rows.length,items:rows.slice(offset,offset+50)});
 const match=(value,expected)=>{const a=Buffer.from(value||''),b=Buffer.from(expected);return a.length===b.length&&timingSafeEqual(a,b);};
+function lastCompleted(store,thread){
+  if(!thread)return null;
+  const item=store.list(thread,0).find(entry=>entry.state==='completed');
+  const full=item&&store.get(item.requestId);
+  return full?{requestId:full.requestId,state:full.state,finalResponse:full.finalResponse||null,completedAt:full.completedAt||null}:null;
+}
 function update(rows){
   const draft=settings+'.'+randomUUID();
   fs.writeFileSync(draft,JSON.stringify(rows,null,2),{mode:0o600,flag:'wx'});fs.renameSync(draft,settings);
@@ -141,6 +148,7 @@ export class Destination {
     this.coder=new Coding(binding,event=>{
       if(terminalState(event.state))this.finish(event).catch(()=>{});
     });
+    this.deepseek=new DeepSeekCoder(binding,this.coder.store);
   }
   get pending(){
     if(!this.coder.threadId)return null;
@@ -232,14 +240,40 @@ export class Destination {
       const branch=ref?.replace('# branch.head ','');
       return {repositoryId:b.repositoryId,label:b.label,head:head.replace('# branch.oid ',''),branch:branch==='(detached)'?'HEAD (no branch)':branch,managed:b.managed};
     }
-    if(name==='connected_coder')return {...coder.info(),messagePolicy:coder.trusted(scope)&&messagingGrant(b,scope)?'trusted':'ask'};
+    if(name==='connected_coder'){
+      const codexInfo=coder.info(),codexActivity=coder.liveActivity.snapshot(coder.connection==='ready',!!coder.current);
+      const deepseek=await this.deepseek.discover(!!scope);
+      const codex={...codexInfo,coderId:'codex',harness:'codex',repository:root,sessionId:codexInfo.threadId,
+        permission:codexInfo.permission||null,goal:null,
+        taskStatus:coder.current?.state||(coder.connection==='ready'?'idle':coder.connection),
+        completedResponse:lastCompleted(coder.store,coder.threadId),activity:codexActivity};
+      const deepseekCoder={...deepseek,
+        completedResponse:lastCompleted(coder.store,this.deepseek.sessionId)};
+      return {...codexInfo,messagePolicy:coder.trusted(scope)&&messagingGrant(b,scope)?'trusted':'ask',
+        activity:codexActivity,coders:[codex,deepseekCoder]};
+    }
     if(name==='recent_requests'){
-      required(a.threadId===coder.threadId,'target_mismatch');
-      const items=coder.store.list(coder.threadId,a.offset,sender);
-      for(const item of items)if(!terminalState(item.state)&&item.approval!=='pending'&&item.requestId!==coder.current?.requestId)item.state='outcome_unknown';
-      return {repositoryId:b.repositoryId,threadId:coder.threadId,items};
+      required(a.threadId===coder.threadId||a.threadId===this.deepseek.sessionId,'target_mismatch');
+      const selected=coder.store.list(a.threadId,a.offset,sender);
+      if(a.threadId!==this.deepseek.sessionId)for(const item of selected)if(!terminalState(item.state)&&item.approval!=='pending'&&item.requestId!==coder.current?.requestId)item.state='outcome_unknown';
+      return {repositoryId:b.repositoryId,threadId:a.threadId,items:selected};
+    }
+    if(name==='author_goal'){
+      required(a.approved===true,'execution_not_authorized');
+      required(a.coderId==='deepseek','coder_does_not_support_native_goal');
+      const info=await this.deepseek.discover(false);
+      required(info.state==='ready'&&info.threadId===a.threadId,'coder_unavailable');
+      return this.deepseek.authorGoal(a);
     }
     if(name==='submit_prompt'){
+      if(a.coderId==='deepseek'){
+        required(a.approved===true,'execution_not_authorized');
+        const current=await this.invoke('repository_status',{repositoryId:b.repositoryId});
+        required(current.branch===a.expectedBranch&&current.head===a.expectedHead&&current.head,'stale_revision');
+        const info=await this.deepseek.discover(false);
+        required(info.state==='ready'&&info.threadId===a.threadId,'coder_unavailable');
+        return this.deepseek.submit(a,senderKey(scope));
+      }
       coder.assertTarget(a);
       if(coder.store.get(a.requestId))return coder.offer(a);
       required(a.approved===true&&coder.connection==='ready','coder_unavailable');
@@ -267,6 +301,7 @@ export class Destination {
       return coder.offer({...a,sender});
     }
     if(name==='work_status'||name==='cancel_work'){
+      if(a.coderId==='deepseek')return name==='work_status'?await this.deepseek.status(a):await this.deepseek.cancel(a);
       coder.assertTarget(a);
       if(this.pending?.requestId===a.requestId){
         if(name==='work_status')return coder.status(a);
@@ -334,7 +369,7 @@ export class Destination {
         unexpected:job?changes.filter(c=>!c.planned).length:null,...limit(changes,a.offset)};
     }
     if(name==='search_cbm'){
-      const r=await graph(root,'search_cbm',{query:a.query,mode:'symbols',limit:30,offset:a.offset,direction:a.direction},15000);
+      const r=await graph(root,'search_cbm',{query:a.query,mode:'symbols',limit:30,offset:a.offset,direction:a.direction},45000);
       return {matches:r.matches,more:r.more,trace:r.trace};
     }
     const data=await prepareInventory(root),allowed=f=>eligible(root,f,data.inventory);

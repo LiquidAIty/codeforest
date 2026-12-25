@@ -9,7 +9,7 @@ import './editor.css';
 
 type SaveResult=TextFile&{persistence?:{status:'synced'|'failed'|'unavailable';error?:string}};
 
-export default function RepositoryEditor({ctx,file,line,end,preview,onReturn,treeRevision=0,readOnly=false,wide=false}:{onReturn:()=>void;ctx:Context;file:string;line?:number;end?:number;preview?:(text:string)=>ReactNode;treeRevision?:number;readOnly?:boolean;wide?:boolean}){
+export default function RepositoryEditor({ctx,file,line,end,preview,onReturn,onEdit,treeRevision=0,readOnly=false,wide=false}:{onReturn:()=>void;onEdit?:()=>void;ctx:Context;file:string;line?:number;end?:number;preview?:(text:string)=>ReactNode;treeRevision?:number;readOnly?:boolean;wide?:boolean}){
   const saving=useRef(false);
   const host=useRef<HTMLDivElement>(null),ed=useRef<Monaco.editor.IStandaloneCodeEditor|null>(null);
   const [busy,setBusy]=useState(false),[error,setError]=useState(''),[,setService]=useState('');
@@ -116,6 +116,7 @@ export default function RepositoryEditor({ctx,file,line,end,preview,onReturn,tre
       <span className="cf-editor-title" title={file}>{dirty?'● ':''}{base}{line?':'+line:''}</span>
       {readOnly&&<span className="cf-editor-state" title="AI has the turn on this file. Editing unlocks when the native Goal pauses, stops, completes, or releases this scope.">Read-only</span>}
       {dirty&&!readOnly&&<span className="cf-editor-state">Unsaved</span>}
+      {readOnly&&onEdit&&<button type="button" className="cf-editor-edit" onClick={onEdit} title="Edit this file">Edit</button>}
       <details className="cf-editor-menu">
         <summary aria-label="Editor actions" title="Editor actions">⋯</summary>
         <div className="cf-edit-tools" role="group" aria-label="Editor tools">

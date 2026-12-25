@@ -13,11 +13,15 @@ The graph, editor, Git review, verification, and MCP contract are shared. Host-s
 
 The **Activity** tab displays the progress and tool activity supplied by the working coder. DeepSeek Harness supplies its visible trajectory. For Codex work launched through CodeForest's connected-coder adapter, CodeForest uses native App Server notifications, including published reasoning summaries. For ordinary Codex sessions that load this plugin, the `PreToolUse`/`PostToolUse` hooks report shell commands and `apply_patch` file paths. Those hooks report no reasoning summaries or command output. Codex may ask you to trust the plugin hooks once after install or update; restart the session to load them.
 
-The companion does not read Codex's private transcript or attach to an already-running Codex Desktop thread. Codex activity is kept in memory and served only through the local Inspector connection. The remote provider and stored coding receipts do not receive command arguments, command output or reasoning summaries from this feed.
+The companion does not read Codex's private transcript or attach to an already-running Codex Desktop thread. Codex activity is kept in memory. Its public commands, worktree paths and published reasoning or assistant summaries are available through the authenticated `connected_coder` read as well as the local Inspector. Stored coding receipts retain request state and final responses, not command output.
 
 An adapter can associate a tool event with exact worktree file paths. Those paths light existing graph nodes, and **Follow agent** can center the view on the current visible file. Shell operations without structured file actions have no reliable node target. A saved file has a separate path to the graph. The filesystem watcher delivers verified inventory changes to the view and the existing Python rail derives source facts in the background. Codebase Memory remains responsible for indexed symbols and relationships.
 
 Other coders can use the portable MCP manifest if their host supports MCP. Automatic Activity and camera following also require a host adapter that supplies its own public events. MCP registration alone provides the repository tools.
+
+## Goal and PromptSpec
+
+The host's native Goal is the single authoritative specification. A looping Goal carries its complete right-sized PromptSpec in the native Goal objective: objective, scope, requirements, tests, acceptance criteria and stop conditions. Simple questions and one-shot tasks do not create a Goal. CodeForest reads the existing native Goal/TODO projection and shows it in the Goal tab; it does not maintain a second specification file or Goal store. MCP callers read `connected_coder.coders[].goal`; `coder_goal` creates or revises that native Goal through the authorized connection, and `coder_message` executes it. `recent_requests` lists the thread's receipts and `work_status` returns the completed `finalResponse`.
 
 ## Requirements
 
@@ -80,6 +84,10 @@ The DeepSeek adapter is provided by:
 
 The host profile links those directories to the CodeForest workspace. Both adapters point at the same server and endpoints as Codex. The DSH adapter keeps a legacy `deepgraph` MCP registration for already-installed skills while publishing the new `codeforest` registration.
 
+The DSH adapter also exposes an authenticated loopback bridge to DSH's native `sessionController`. The provider uses it to discover a ready DeepSeek Harness session for the repository, send approved `submit_prompt` messages, read real session activity, and retrieve the completed reply through `work_status` and `recent_requests`. DSH owns the session and the native queue. CodeForest keeps its existing per-worktree receipt store and Goal specification; it does not copy DSH transcripts, create a second Goal database, or replace DSH's messaging runtime. `connected_coder` returns both the Codex thread and the DeepSeek session in its `coders` list, including actual repository, session, harness, model, permissions, native Goal/TODOs where supported, task status, public Activity and completed response. Codex remains available when the DSH window is closed; the DeepSeek coder shows `unavailable` until DSH is running.
+
+The reusable DeepSeek PromptSpec skill is `.agents/skills/promptspec/SKILL.md`. It covers reading a Goal's PromptSpec, authoring a right-sized one from the human's request and CodeForest selection, and placing the full text in the native Goal for execution. It leaves the native DSH Goal loop in charge and never writes a separate specification file.
+
 ## Development checks
 
 ```powershell
@@ -95,7 +103,7 @@ node --test tests/scaffold/codex-policy.test.mjs tests/scaffold/comparison.test.
 
 - `graph-ui/src/` — one React application; the CodeForest surface and graph engine live here.
 - `graph-ui/server/` — loopback HTTP API, MCP transport, repository binding, files, Git, test runner, and optional shared-connection provider.
-- `graph-ui/integrations/dsh/` — DeepSeek React surface adapter.
+- `graph-ui/integrations/dsh/` — DeepSeek React surface adapter and its authenticated DSH session bridge.
 - `graph-ui/integrations/dsh-mcp/` — DeepSeek MCP registration.
 - `graph-ui/tests/` — retained focused tests for repository, review, editor, and host boundaries.
 - `graph-ui/tools/` — build/licensing and portable Windows packaging tools.
