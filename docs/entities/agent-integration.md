@@ -16,7 +16,7 @@ The Inspector's **CLI** tab, labelled Activity, mirrors the current Harness sess
 
 The save-triggered **Graph rail** adds its examined files to the graph working set and persists hashes, membership counts, verified imports, exports, tests, CodeGraph index state, and SQLite results. The graph HUD keeps counts only: a CodeGraph button opens its actual index counts. Graph edits come from saved files and CodeGraph evidence, never from terminal prose.
 
-Open Settings, then Connections, to see the live DSH session and the latest completed review handoff. The DeepSeek bridge targets only the session whose CodeForest panel is open. When a native Goal completes, whether started locally or remotely, CodeForest freezes its actual revision, starting and final Git revisions, final response, recorded test evidence and any explicitly missing evidence for Codex. There is no Codex conversation picker, trust toggle or remote prompt control: Codex reviews in its own conversation after calling the read-only `review_assignment` MCP tool.
+Open Settings, then Connections, to see the live DSH session and the latest completed review handoff. The DeepSeek bridge targets only the session whose CodeForest panel is open. When a native Goal completes, whether started locally or remotely, CodeForest freezes its actual revision, starting and final Git revisions, final response, recorded test evidence and any explicitly missing evidence for Codex. Codex reviews in its own conversation with read-only `review_assignment`, then publishes actionable findings with harness-independent `publish_review_findings`. The authenticated connector returns them to ChatGPT in `reviewAssignment.findings`. In the existing Review tab, a matching frozen Goal automatically supplies the baseline and recorded tests while changed files come from Git; a manual baseline choice is preserved. There is no Codex conversation picker, trust toggle or remote prompt control.
 
 ## Source
 
@@ -60,12 +60,12 @@ Codex does not accept pushed messages or Goals. The Codex plugin uses the reposi
 - [coding.mjs](../../graph-ui/server/coding.mjs) validates the worktree and locates private CodeForest state under the repository's Git directory.
 - [provider.mjs](../../graph-ui/server/provider.mjs) enforces repository and scope checks for the connected DeepSeek session.
 - [receipts.mjs](../../graph-ui/server/receipts.mjs) keeps approved requests, timestamps and final results under the local Git directory. No worktree source file or unrelated chat is copied.
-- [review-handoffs.mjs](../../graph-ui/server/review-handoffs.mjs) stores immutable review handoffs under the same repository-private state.
+- [review-handoffs.mjs](../../graph-ui/server/review-handoffs.mjs) stores immutable review handoffs and attached findings under the same repository-private state.
 - [goal-review.mjs](../../graph-ui/server/goal-review.mjs) resolves a completed native Goal's real commits from Git history and its final response from the session log, then publishes through that store.
 - [goal-review.ts](../../graph-ui/integrations/dsh/src/goal-review.ts) listens to native `goal/changed` completions for locally or remotely initiated Goals and reconciles existing completed Goals when the DSH plugin loads.
 - [test-evidence.mjs](../../graph-ui/server/test-evidence.mjs) records normal CodeForest test results with their tested revision and paths.
 - [CoderReview.tsx](../../graph-ui/src/codeforest/CoderReview.tsx) shows the DeepSeek connection and the frozen review handoff; it does not take control of Codex.
 - [connected-coder.test.mjs](../../graph-ui/tests/scaffold/connected-coder.test.mjs) checks receipts, isolation and that retired Codex controls are rejected.
 - [review-handoffs.test.mjs](../../graph-ui/tests/scaffold/review-handoffs.test.mjs) checks immutable handoffs and revision-scoped test evidence.
-- [review-assignment.test.mjs](../../graph-ui/tests/scaffold/review-assignment.test.mjs) checks that Codex can read the handoff through MCP and that normal test runs record evidence.
-- [goal-review-publication.test.mjs](../../graph-ui/tests/scaffold/goal-review-publication.test.mjs) checks native completion, actual baseline/final commits, final response, revision-scoped evidence, missing-evidence labels and startup reconciliation.
+- [review-assignment.test.mjs](../../graph-ui/tests/scaffold/review-assignment.test.mjs) checks review pickup, `publish_review_findings`, connector findings retrieval and normal test evidence.
+- [goal-review-publication.test.mjs](../../graph-ui/tests/scaffold/goal-review-publication.test.mjs) checks native completion, missing-event attribution, actual baseline/final commits, reflog boundaries, final response, revision-scoped evidence, missing-evidence labels and reconciliation waiting for an idle turn.

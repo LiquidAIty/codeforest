@@ -14,7 +14,7 @@ export type CommandToken={text:string;kind:'command'|'flag'|'path'|'string'|'num
 export type CodeToken={text:string;kind:'plain'|'comment'|'string'|'keyword'|'number'|'type'};
 
 const MESSAGE_LABEL:Record<LiveWorkMessageKind,string>={
-  reasoning:'Reasoning summary',assistant:'Agent update',user:'Your message',steering:'Incoming instruction',context:'Context',
+  reasoning:'',assistant:'Agent update',user:'Your message',steering:'Incoming instruction',context:'Context',
 };
 
 const time=(at:number|null|undefined)=>at?new Date(at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'';
@@ -108,10 +108,13 @@ export function normalizeActivityText(text:string){
   }
   return out.join('\n');
 }
-function CodeBlock({code,language}:{code:string;language:string}){
+function CodeTokens({code}:{code:string}){
   const tokens=useMemo(()=>tokenizeCode(code),[code]);
-  return <code className="cf-cli-code" data-language={language}>{tokens.map((token,index)=>
-    <span key={index} className={'cf-code-token is-'+token.kind}>{token.text}</span>)}</code>;
+  return <>{tokens.map((token,index)=>
+    <span key={index} className={'cf-code-token is-'+token.kind}>{token.text}</span>)}</>;
+}
+function CodeBlock({code,language}:{code:string;language:string}){
+  return <code className="cf-cli-code" data-language={language}><CodeTokens code={code}/></code>;
 }
 function MessageBody({text}:{text:string}){
   const markdown=useMemo(()=>normalizeActivityText(text),[text]);
@@ -119,7 +122,7 @@ function MessageBody({text}:{text:string}){
     code:({className,children})=>{
       const raw=String(children).replace(/\n$/,'');
       const language=/^language-([\w+#.-]+)$/.exec(className||'')?.[1];
-      if(!language&&!raw.includes('\n'))return <code className="cf-cli-inline-code">{raw}</code>;
+      if(!language&&!raw.includes('\n'))return <code className="cf-cli-inline-code"><CodeTokens code={raw}/></code>;
       return <CodeBlock code={raw} language={language||detectCodeLanguage(raw)}/>;
     },
   }}>{markdown}</ReactMarkdown></div>;
@@ -143,7 +146,7 @@ export default function CliView({live,goal}:{live?:LiveWorkSnapshot|null;goal?:{
   const syntax={
     '--cf-code':'#'+C.variable,'--cf-keyword':'#'+C.keyword,'--cf-string':'#'+C.string,
     '--cf-path':'#'+C.type,'--cf-number':'#'+C.number,'--cf-operator':'#'+C.operator,
-    '--cf-delimiter':'#'+C.delimiter,
+    '--cf-delimiter':'#'+C.delimiter,'--cf-comment':'#'+C.comment,
   } as CSSProperties;
   return <div className="cf-cli-view" data-testid="codeforest-cli" style={syntax}>
     {(goal||prompts.length>0)&&<details className="cf-cli-context">
@@ -153,7 +156,7 @@ export default function CliView({live,goal}:{live?:LiveWorkSnapshot|null;goal?:{
       </summary>
       {goal&&<p className="cf-cli-goal">{goal.objective} <small>{goal.phase}</small></p>}
       {prompts.map(message=><article key={message.id} className={'cf-cli-message is-'+message.kind}>
-        <header><span>{message.source||MESSAGE_LABEL[message.kind]}</span>{message.at&&<small>{time(message.at)}</small>}</header>
+        <header>{message.kind!=='reasoning'&&<span>{message.source||MESSAGE_LABEL[message.kind]}</span>}{message.at&&<small>{time(message.at)}</small>}</header>
         {message.title&&<h4>{message.title}</h4>}{message.text&&<MessageBody text={message.text}/>}
       </article>)}
     </details>}
@@ -166,7 +169,7 @@ export default function CliView({live,goal}:{live?:LiveWorkSnapshot|null;goal?:{
           const message=row.message;
           return <article key={row.key} className={'cf-cli-message is-'+message.kind}>
             <header>
-              <span>{message.source||MESSAGE_LABEL[message.kind]}</span>
+              {message.kind!=='reasoning'&&<span>{message.source||MESSAGE_LABEL[message.kind]}</span>}
               {message.streaming&&<small>streaming</small>}
               {message.at&&<small>{time(message.at)}</small>}
             </header>

@@ -3,14 +3,18 @@
 import {useEffect,useState} from 'react';
 import {apiUrl} from './api';
 
-type ReviewHandoff={
+export type ReviewFinding={title:string;severity?:string;summary?:string;file?:string;line?:number;[key:string]:unknown};
+export type ReviewHandoff={
   id:string;requestId?:string|null;origin?:string;
   goal?:{id:string;revision:number;objective:string;phase:string;maxGoalRounds?:number;createdAt?:number;updatedAt?:number}|null;
   baseline:{head?:string|null;branch?:string|null;source?:string|null};
   final:{head?:string|null;branch?:string|null;headChanged?:boolean|null;source?:string|null};
   scope:{files?:string[];tests?:string[];preserve?:string[];state?:string;reason?:string};
-  verification:{state:string;outcome?:string;summary?:{total:number;passed:number;failed:number;skipped:number}|null};
+  verification:{state:string;outcome?:string;summary?:{total:number;passed:number;failed:number;skipped:number}|null;
+    paths?:string[];cases?:Array<{file?:string;name?:string;status?:string}>;incomplete?:boolean;completedAt?:string|null;
+    reason?:string;head?:string|null;branch?:string|null;recordedAfterGoalCompletion?:boolean};
   missingEvidence?:string[];
+  findings?:ReviewFinding[];findingsSummary?:string;findingsReviewer?:string;findingsPublishedAt?:string;
   completedAt?:string|null;
 };
 type State={label:string;state:string;reason?:string;threadId?:string|null;title?:string|null;model?:string|null;
@@ -47,6 +51,31 @@ export function useCoder(view:string,enabled:boolean){
     void poll();return ()=>{active=false;clearTimeout(timer);};
   },[view,enabled,tick]);
   return {coder,error,status,enabled,retry:()=>update(x=>x+1)};
+}
+/** The portable MCP read works in both the DSH surface and the standalone browser. */
+export function useReviewAssignment(root:string|undefined,enabled:boolean){
+  const [assignment,setAssignment]=useState<ReviewHandoff|null>(null);
+  useEffect(()=>{
+    let active=true,timer=0;
+    if(!enabled||!root){setAssignment(null);return;}
+    setAssignment(null);
+    const poll=async()=>{
+      try{
+        const response=await fetch(apiUrl('/api/codeforest/mcp'),{method:'POST',headers:{'content-type':'application/json'},
+          body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name:'review_assignment',arguments:{repo:root}}})});
+        const payload=await response.json();
+        const result=payload?.result;
+        if(!response.ok||!result||result.isError)throw Error(String(result?.content?.[0]?.text||payload?.error||'review_unavailable'));
+        const value=JSON.parse(result.content?.[0]?.text||'{}');
+        const next=(value?.available?value.assignment:null) as ReviewHandoff|null;
+        if(active)setAssignment(old=>JSON.stringify(old)===JSON.stringify(next)?old:next);
+      }catch{/* Keep the last verified frozen handoff on a transient read failure. */}
+      if(active)timer=window.setTimeout(poll,4000);
+    };
+    void poll();
+    return ()=>{active=false;window.clearTimeout(timer);};
+  },[root,enabled]);
+  return assignment;
 }
 function shortSha(value?:string|null){return value?value.slice(0,10):'working tree';}
 export function CoderReview({connection}:{connection:ReturnType<typeof useCoder>}){

@@ -14,6 +14,28 @@ export function compareFiles(plan:Proposal|null,entries:GitEntry[]){
   return {planned,changes,changed,matched,unexpected,unchanged};
 }
 
+export type RecordedReview={
+  state?:string;outcome?:string;paths?:string[];summary?:{total:number;passed:number;failed:number;skipped:number}|null;
+  cases?:Array<{file?:string;name?:string;status?:string}>;incomplete?:boolean;completedAt?:string|null;
+  reason?:string;head?:string|null;branch?:string|null;recordedAfterGoalCompletion?:boolean;
+};
+/** Test-file states from a frozen handoff, used only where no live state supersedes them. */
+export function recordedTestStatuses(verification:RecordedReview|null|undefined):Record<string,'passed'|'failed'|'incomplete'|'untested'>{
+  if(!verification||verification.state!=='recorded')return {};
+  const paths=Array.isArray(verification.paths)?verification.paths:[];
+  const cases=Array.isArray(verification.cases)?verification.cases:[];
+  const statuses:Record<string,'passed'|'failed'|'incomplete'|'untested'>={};
+  for(const file of paths){
+    const own=cases.filter(item=>item?.file===file);
+    if(own.some(item=>item.status==='failed'))statuses[file]='failed';
+    else if(verification.incomplete)statuses[file]='incomplete';
+    else if(own.length&&own.every(item=>item.status==='passed'||item.status==='skipped'))statuses[file]='passed';
+    else if(verification.outcome==='completed'&&Number(verification.summary?.failed)===0&&Number(verification.summary?.passed)>0)statuses[file]='passed';
+    else statuses[file]='untested';
+  }
+  return statuses;
+}
+
 export function useComparison(git:GitStatus|null,baseline:string):{status?:GitStatus|null;error?:string}{
   const [snapshot,setSnapshot]=useState<{git:GitStatus;base:string;status?:GitStatus;error?:string}>();
   useEffect(()=>{

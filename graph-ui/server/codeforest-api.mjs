@@ -62,6 +62,19 @@ const tools = [
   ['list_source_files', 'List annotated source/test files, their Entity memberships, and Markdown documents.', { repo: repoProperty }],
   ['get_feature_mini_spec', 'Project a feature Mini Spec from existing Markdown, narrative Relationships, architectural constraints, tests and co-occurring Entities.', { entity: { type: 'string' }, repo: repoProperty }],
   ['review_assignment', 'Read the latest frozen handoff from a completed DeepSeek task: original Goal PromptSpec, starting and final Git revisions, selected scope, and recorded test evidence. Omit assignmentId for the newest handoff.', { repo: repoProperty, assignmentId: { type: 'string', description: 'Optional review handoff/request UUID.' } }],
+  ['publish_review_findings', 'Publish harness-independent review findings against an existing review assignment. Findings are stored beside that frozen handoff and exposed in the authenticated connector reviewAssignment. Any MCP client may call this after reviewing; this does not modify files, Git, or the Goal.', {
+    repo: repoProperty,
+    assignmentId: { type: 'string', description: 'Review assignment UUID from review_assignment.' },
+    findings: { type: 'array', minItems: 1, maxItems: 100, items: { type: 'object', required: ['title'], properties: {
+      severity: { type: 'string', description: 'Finding severity such as P0, P1, P2, P3 or info.' },
+      title: { type: 'string', description: 'Short actionable finding title.' },
+      summary: { type: 'string', description: 'Finding details, impact and acceptance condition.' },
+      file: { type: 'string' }, line: { type: 'integer' },
+      recommendation: { type: 'string' }, evidence: { type: 'string' },
+    }, additionalProperties: true } },
+    summary: { type: 'string', description: 'Optional reviewer summary.' },
+    reviewer: { type: 'string', description: 'Optional reviewer name or harness label.' },
+  }],
 ];
 
 const readOnlyTools = new Set([
@@ -75,7 +88,7 @@ const readOnlyTools = new Set([
 function toolAnnotations(name) {
   if (readOnlyTools.has(name)) return { readOnlyHint: true, destructiveHint: false };
   // These reads also publish an investigation event to the open graph.
-  if (name === 'read_source' || name === 'search_cbm') {
+  if (name === 'read_source' || name === 'search_cbm' || name === 'publish_review_findings') {
     return { readOnlyHint: false, destructiveHint: false };
   }
   // Focus can replace a proposal or finish an armed test run. Repository tests execute local code.
@@ -297,7 +310,20 @@ async function callTool(name, args = {}) {
     if(!binding)return {available:false,reason:'repository_not_connected'};
     const assignments=new ReviewHandoffs(root,binding.repositoryId);
     const assignment=args.assignmentId?assignments.get(args.assignmentId):assignments.latest();
-    return assignment?{available:true,repositoryId:binding.repositoryId,assignment}:{available:false,repositoryId:binding.repositoryId,reason:'no_review_handoff'};
+    if(!assignment)return {available:false,repositoryId:binding.repositoryId,reason:'no_review_handoff'};
+    const findings=assignments.getFindings(assignment.id);
+    return {available:true,repositoryId:binding.repositoryId,assignment:{...assignment,findings:findings?.findings||[],
+      ...(findings?.summary?{findingsSummary:findings.summary}:{}),...(findings?.publishedAt?{findingsPublishedAt:findings.publishedAt}:{})}};
+  }
+  if (name === 'publish_review_findings') {
+    const binding=connectionFor(root);
+    if(!binding)throw Error('repository_not_connected');
+    if(typeof args.assignmentId!=='string'||!args.assignmentId)throw Error('assignment_required');
+    const record=new ReviewHandoffs(root,binding.repositoryId).publishFindings(args.assignmentId,{
+      findings:args.findings,summary:args.summary,reviewer:args.reviewer,
+    });
+    return {published:true,assignmentId:record.assignmentId,repositoryId:record.repositoryId,
+      findings:record.findings,summary:record.summary||null,reviewer:record.reviewer||null,publishedAt:record.publishedAt};
   }
   throw new Error('unknown_tool:' + name);
 }
@@ -545,7 +571,7 @@ export function codeForestApi() {
             const m = await body(req);
             if(m.method==='ping'){send(res,200,{jsonrpc:'2.0',id:m.id,result:{}});return;}
             if (m.method === 'initialize') {
-              send(res, 200, { jsonrpc: '2.0', id: m.id, result: { protocolVersion: '2025-03-26', capabilities: { tools: {} }, serverInfo: { name: 'codeforest', title: 'CodeForest', version: '1.2.0' }, instructions: 'CodeForest. Pass the absolute Git root as repo on every tool call. Use get_selection and focus_files for visual checks. Use focus_files action propose before edits, wait for approval in chat, run authorized tests, then finish with focus_files action review and get_selection compare. Checkboxes do not grant permission. To pick up a Codex review, call review_assignment after a completed DeepSeek task and review its frozen baseline, final revision, Goal, scope and recorded verification.' } });
+              send(res, 200, { jsonrpc: '2.0', id: m.id, result: { protocolVersion: '2025-03-26', capabilities: { tools: {} }, serverInfo: { name: 'codeforest', title: 'CodeForest', version: '1.2.0' }, instructions: 'CodeForest. Pass the absolute Git root as repo on every tool call. Use get_selection and focus_files for visual checks. Use focus_files action propose before edits, wait for approval in chat, run authorized tests, then finish with focus_files action review and get_selection compare. Checkboxes do not grant permission. To pick up a review, call review_assignment after a completed native Goal or DeepSeek task and inspect its frozen baseline, final revision, Goal, scope, recorded verification and findings. After reviewing, publish actionable findings with publish_review_findings against that assignment so the authenticated connector can retrieve them.' } });
               return;
             }
             if (m.method && String(m.method).startsWith('notifications/')) { res.statusCode = 202; res.end(); return; }

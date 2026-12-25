@@ -10,7 +10,7 @@ import {randomUUID} from 'node:crypto';
 import {setTimeout as delay} from 'node:timers/promises';
 import {ReviewHandoffs} from '../../server/review-handoffs.mjs';
 import {recordTestEvidence} from '../../server/test-evidence.mjs';
-import {goalFinalResponse,normalizeGoalView,publishGoalReviewHandoff} from '../../server/goal-review.mjs';
+import {goalFinalResponse,goalHeadAt,normalizeGoalView,publishGoalReviewHandoff} from '../../server/goal-review.mjs';
 
 const connections=fs.mkdtempSync(path.join(os.tmpdir(),'cf-goal-review-connections-'));
 process.env.CODEFOREST_CONNECTION_DIR=connections;
@@ -36,10 +36,17 @@ const goalRecords=(goal,response)=>[
 test('an already-completed Goal freezes its actual revision, commits, response and evidence, and names gaps',async t=>{
   const {root,git,commit}=repo(t),repositoryId=randomUUID();
   const baseHead=commit('Start');
+  const baseSecond=Number(/@\{(\d+)\}/.exec(git('reflog','show','--date=unix','--format=%gd','HEAD'))?.[1]);
+  assert.ok(Number.isFinite(baseSecond));
+  assert.equal(goalHeadAt(root,baseSecond*1000+999),null,'a same-second reflog entry is an ambiguous boundary');
+  assert.equal(goalHeadAt(root,(baseSecond+1)*1000)?.head,baseHead,'a strictly earlier second is safe');
   await delay(1100);
   const createdAt=Date.now();
   await delay(1100);
   const finalHead=commit('Finish native Goal');
+  const finalSecond=Number(/@\{(\d+)\}/.exec(git('reflog','show','--date=unix','--format=%gd','HEAD'))?.[1]);
+  assert.equal(goalHeadAt(root,finalSecond*1000+500),null,'a same-second entry makes the boundary ambiguous even with an earlier commit');
+  await delay(1100);
   const updatedAt=Date.now();
   recordTestEvidence(root,repositoryId,{state:'completed',head:finalHead,branch:'main',paths:['focused.test.mjs'],
     summary:{total:2,passed:2,failed:0,skipped:0},cases:[],incomplete:false,
@@ -89,6 +96,7 @@ test('an already-completed Goal freezes its actual revision, commits, response a
   const secondCreatedAt=Date.now();
   await delay(1100);
   const secondFinal=commit('Unverified change');
+  await delay(1100);
   const secondUpdatedAt=Date.now();
   const secondGoal={...goal,id:'goal-'+randomUUID(),revision:1,objective:'Another native Goal.',
     createdAt:secondCreatedAt,updatedAt:secondUpdatedAt};
@@ -100,6 +108,19 @@ test('an already-completed Goal freezes its actual revision, commits, response a
   assert.equal(missing.verification.reason,'no_matching_test_run');
   assert.equal(missing.missingEvidence.includes('test_evidence'),true);
   assert.equal(missing.missingEvidence.includes('goal_final_response'),true);
+});
+
+test('a missing matching completion event never attributes an unrelated response',()=>{
+  const goal={id:'goal-'+randomUUID(),revision:2};
+  const records=[
+    {event:{type:'assistant/message',seq:1,data:{message:{role:'assistant',content:[{type:'text',text:'Unrelated earlier answer'}]}}}},
+    {event:{type:'turn/end',seq:2,data:{reason:{kind:'completed'}}}},
+  ];
+  assert.equal(goalFinalResponse(records,goal),null);
+  const other={event:{type:'goal/change',seq:3,data:{operation:'complete',goal:{...goal,id:'goal-'+randomUUID()}}}};
+  assert.equal(goalFinalResponse([...records,other,{event:{type:'assistant/message',seq:4,data:{message:{content:[{type:'text',text:'Wrong Goal'}]}}}}],goal),null);
+  const complete=goalRecords({...goal,updatedAt:Date.now()},'Potentially incomplete history')[0];
+  assert.equal(goalFinalResponse([complete,{event:{type:'assistant/message',seq:11,data:{message:{content:[{type:'text',text:'No turn boundary'}]}}}}],goal),null);
 });
 
 test('a native goal/changed completion waits for the final response, then publishes without polling',async t=>{
@@ -167,27 +188,36 @@ test('startup reconciliation publishes an existing completed Goal from its proje
   const createdAt=Date.now();
   await delay(1100);
   const finalHead=commit('After the old Goal');
+  await delay(1100);
   const updatedAt=Date.now();
   recordTestEvidence(root,repositoryId,{state:'completed',head:finalHead,branch:'main',paths:['old-goal.test.mjs'],
     summary:{total:1,passed:1,failed:0,skipped:0},cases:[],incomplete:false,completedAt:new Date(updatedAt+3).toISOString()});
   const id='goal-'+randomUUID(),finished={id,revision:3,objective:'Old completed Goal.',phase:'complete',
     roundsStarted:0,maxGoalRounds:12};
-  const records=goalRecords(finished,'Existing Goal final response.');
+  let records=goalRecords(finished,null),running=true;
   const effects=[],listeners=new Map();
   const sc={
-    list:async()=>({items:[{sessionId,cwd:root,projections:{values:{title:'Old Goal session',
+    list:async()=>({items:[{sessionId,cwd:root,running,projections:{values:{title:'Old Goal session',
       goal:{goal:finished,roundsStarted:0,createdAt,updatedAt}}}}]}),
     projections:async()=>({values:{title:'Old Goal session'}}),
     events:async()=>({records}),
-    state:async()=>({running:true}),
+    state:async()=>({running}),
   };
+  const emit=(name,payload)=>{for(const listener of listeners.get(name)||[])listener(payload);};
   installDshBridge({sessionController:sc,workingDirectory:{get:()=>root},goals:{},
-    on(name,listener){listeners.set(name,listener);return ()=>{};},effect(fn){effects.push(fn());return ()=>{};}});
+    on(name,listener){const list=listeners.get(name)||[];list.push(listener);listeners.set(name,list);return ()=>{};},
+    effect(fn){effects.push(fn());return ()=>{};}});
   t.after(()=>{for(const cleanup of effects)if(typeof cleanup==='function')cleanup();});
-  const store=new ReviewHandoffs(root,repositoryId),deadline=Date.now()+4000;
+  const store=new ReviewHandoffs(root,repositoryId);
+  await delay(150);
+  assert.equal(store.get(id.slice(5)),null,'a completed projection is not frozen while its turn is still running');
+  running=false;
+  records=goalRecords(finished,'Existing Goal final response.');
+  emit('agent/status',{agent:{id:sessionId},status:'idle'});
+  const deadline=Date.now()+4000;
   while(!store.get(id.slice(5))&&Date.now()<deadline)await delay(20);
   const handoff=store.get(id.slice(5));
-  assert.ok(handoff,'reconciliation published the already-completed Goal');
+  assert.ok(handoff,'the idle event completes reconciliation of the already-completed Goal');
   assert.equal(handoff.goal.revision,3);
   assert.equal(handoff.goal.createdAt,createdAt);
   assert.equal(handoff.goal.updatedAt,updatedAt);

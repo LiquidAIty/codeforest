@@ -25,7 +25,7 @@
       "metadata.read",
       "coding.read"
     ],
-    "description": "Discover the connected DeepSeek Harness session for this repository. DeepSeek is ready only for the actual session whose CodeForest panel is open; candidates lists same-repository sessions without choosing one. Includes repository, session ID, title, model, permissions, native Goal capability, task status, public Activity, completed response and the latest frozen reviewAssignment for Codex to pick up through the repository MCP. Check branch and HEAD before sending.",
+    "description": "Discover the connected DeepSeek Harness session for this repository. DeepSeek is ready only for the actual session whose CodeForest panel is open; candidates lists same-repository sessions without choosing one. Includes repository, session ID, title, model, permissions, native Goal capability, task status, public Activity, completed response and the latest frozen reviewAssignment, including published review findings, for Codex to pick up through the repository MCP. Check branch and HEAD before sending.",
     "write": false,
     "inputSchema": {
       "type": "object",

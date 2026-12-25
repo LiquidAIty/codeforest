@@ -157,9 +157,14 @@ export class Destination {
     return info;
   }
   review(handoff){
-    return handoff?{id:handoff.id,requestId:handoff.requestId,origin:handoff.origin,goal:handoff.goal,baseline:handoff.baseline,
+    if(!handoff)return null;
+    const findings=this.deepseek.reviews.getFindings(handoff.id);
+    return {id:handoff.id,requestId:handoff.requestId,origin:handoff.origin,goal:handoff.goal,baseline:handoff.baseline,
       final:handoff.final,scope:handoff.scope,verification:handoff.verification,
-      missingEvidence:handoff.missingEvidence||[],completedAt:handoff.completedAt}:null;
+      missingEvidence:handoff.missingEvidence||[],findings:findings?.findings||[],
+      ...(findings?.summary?{findingsSummary:findings.summary}:{}),
+      ...(findings?.reviewer?{findingsReviewer:findings.reviewer}:{}),
+      ...(findings?.publishedAt?{findingsPublishedAt:findings.publishedAt}:{}),completedAt:handoff.completedAt};
   }
   async localState(){
     const deepseek=await this.refreshDeepseek();

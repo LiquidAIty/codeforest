@@ -4,6 +4,7 @@
 
 import {useState} from 'react';
 import type {EntityBundle} from './api';
+import type {RecordedReview} from './review';
 
 export type TestItem = {
   file?: string; name: string; fullName?: string;
@@ -22,9 +23,10 @@ export type TestResult = {
 const ANSI = /\u001b\[[0-9;]*m/g;
 const STATUS_LABEL: Record<TestItem['status'], string> = { passed: 'PASS', failed: 'FAIL', skipped: 'SKIP' };
 
-export default function TestsPanel({bundle,showSelected,selected,statuses,checked,setChecked,running,result,error,run,onOpenTest,onShowGraph}:{
+export default function TestsPanel({bundle,showSelected,selected,statuses,checked,setChecked,running,result,error,run,onOpenTest,onShowGraph,recordedEvidence}:{
   showSelected:()=>void;statuses?:Record<string,string>;bundle:EntityBundle|null; selected:string[]; checked:Record<string,boolean>;setChecked: React.Dispatch<React.SetStateAction<Record<string,boolean>>>;
   running:boolean;result:TestResult|null;error:string;run:()=>void;onOpenTest:(file:string)=>void;onShowGraph?:()=>void;
+  recordedEvidence?:RecordedReview|null;
 }) {
   const tests=bundle?.tests||[];
   const chosen=Object.keys(checked).filter(f=>checked[f]);
@@ -53,6 +55,29 @@ export default function TestsPanel({bundle,showSelected,selected,statuses,checke
         {running ? 'Running…' : `Run ${chosen.length || ''}`}
       </button>
     </div>
+    {recordedEvidence?.state==='recorded'&&<section className="cf-recorded-tests" aria-label="Recorded Goal tests">
+      <div className="cf-line" role="status">
+        <strong>Recorded Goal tests</strong>
+        {recordedEvidence.summary?<>
+          <span>{recordedEvidence.summary.passed} passed</span>
+          <span className={recordedEvidence.summary.failed?'cf-red':''}>{recordedEvidence.summary.failed} failed</span>
+          {!!recordedEvidence.summary.skipped&&<span>{recordedEvidence.summary.skipped} skipped</span>}
+        </>:<span>{recordedEvidence.outcome||'recorded'}</span>}
+        {recordedEvidence.head&&<small>at {recordedEvidence.head.slice(0,8)}</small>}
+        {recordedEvidence.recordedAfterGoalCompletion&&<small>recorded after Goal completion</small>}
+      </div>
+      {recordedEvidence.incomplete&&<p className="cf-amber">The recorded test run was incomplete.</p>}
+      {!!recordedEvidence.paths?.length&&<div className="cf-line">{recordedEvidence.paths.map(file=>
+        <button type="button" key={file} className="dg-inline-button" title={file} onClick={()=>onOpenTest(file)}>{file.split('/').pop()}</button>)}</div>}
+      {!!recordedEvidence.cases?.length&&<details><summary>Recorded cases · {recordedEvidence.cases.length}</summary>
+        <ul className="dg-test-results">{recordedEvidence.cases.map((item,index)=>
+          <li key={(item.file||'')+':'+(item.name||'')+':'+index} className={'dg-test-result is-'+(item.status||'recorded')}>
+            <span className="dg-test-result-status">{item.status==='passed'?'PASS':item.status==='failed'?'FAIL':item.status||'REC'}</span>
+            <div className="dg-test-result-main"><span className="dg-test-result-name">{item.name||item.file||'test'}</span>
+              {item.file&&<button type="button" className="dg-test-result-file dg-test-result-file-button" onClick={()=>onOpenTest(item.file!)}>{item.file}</button>}</div>
+          </li>)}</ul>
+      </details>}
+    </section>}
     {error&&<p role="alert" className="dg-error">{error}</p>}
     {result&&<>
       <div className="cf-line" role="status"><strong>{result.summary.total} cases</strong>

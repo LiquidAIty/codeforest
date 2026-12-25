@@ -23,6 +23,8 @@ process.env.CODEFOREST_CONNECTION_DIR=connections;
 const {ReviewHandoffs}=await import('../../server/review-handoffs.mjs');
 const {listTestEvidence}=await import('../../server/test-evidence.mjs');
 const {codeForestApi,callCodeForestTool}=await import('../../server/codeforest-api.mjs');
+const {Destination}=await import('../../server/provider.mjs');
+const {repositoryIdentity}=await import('../../server/coding.mjs');
 const repositoryId=randomUUID(),requestId=randomUUID();
 fs.writeFileSync(path.join(connections,'repositories.json'),JSON.stringify([
   {repositoryId,root:fs.realpathSync.native(root),enabled:true,write:true,managed:false,scopes:[],tokenFile:''},
@@ -54,6 +56,36 @@ test('review_assignment is a read-only MCP read and returns the latest frozen ha
   assert.equal(value.assignment.goal.revision,2);
   assert.equal(value.assignment.baseline.head,'a'.repeat(40));
   assert.equal(value.assignment.final.head,'b'.repeat(40));
+  assert.deepEqual(value.assignment.findings,[]);
+  const publisher=listed.tools.find(entry=>entry.name==='publish_review_findings');
+  assert.deepEqual(publisher.annotations,{readOnlyHint:false,destructiveHint:false});
+  assert.equal(publisher.inputSchema.properties.findings.type,'array');
+  const published=await rpc('tools/call',{name:'publish_review_findings',arguments:{repo:root,assignmentId:requestId,
+    reviewer:'independent-reviewer',summary:'Two actionable findings',findings:[
+      {severity:'P1',title:'First finding',summary:'Fix the first issue',file:'file.ts',line:8},
+      {severity:'P2',title:'Second finding',summary:'Check the second issue'},
+    ]}});
+  assert.equal(published.isError,undefined);
+  const publishedValue=JSON.parse(published.content[0].text);
+  assert.equal(publishedValue.published,true);
+  assert.equal(publishedValue.findings.length,2);
+  const reread=JSON.parse((await rpc('tools/call',{name:'review_assignment',arguments:{repo:root,assignmentId:requestId}})).content[0].text);
+  assert.equal(reread.assignment.findings[0].title,'First finding');
+  assert.equal(reread.assignment.findings[1].severity,'P2');
+  assert.equal(reread.assignment.findingsSummary,'Two actionable findings');
+  const unknown=await rpc('tools/call',{name:'publish_review_findings',arguments:{repo:root,assignmentId:randomUUID(),findings:[{title:'Unknown assignment'}]}});
+  assert.equal(unknown.isError,true);assert.match(unknown.content[0].text,/assignment_not_found/);
+  const binding={repositoryId,root:fs.realpathSync.native(root),label:'Fixture',enabled:true,
+    identity:repositoryIdentity(root),scopes:['metadata.read','coding.read'],write:true,managed:false};
+  const destination=new Destination(binding);
+  try{
+    const connected=await destination.invoke('connected_coder',{repositoryId});
+    assert.equal(connected.reviewAssignment.id,requestId);
+    assert.equal(connected.reviewAssignment.findings[0].title,'First finding');
+    assert.equal(connected.reviewAssignment.findingsReviewer,'independent-reviewer');
+    const local=await destination.localState();
+    assert.equal(local.review.findings[1].title,'Second finding');
+  }finally{destination.close();}
   const missing=await rpc('tools/call',{name:'review_assignment',arguments:{repo:root,assignmentId:randomUUID()}});
   assert.equal(JSON.parse(missing.content[0].text).available,false);
   fs.writeFileSync(path.join(root,'package.json'),JSON.stringify({name:'review-fixture',type:'module',scripts:{test:'node --test'}}));

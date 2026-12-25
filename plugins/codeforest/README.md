@@ -49,4 +49,6 @@ Use CodeForest MCP. Pick up the latest completed Goal review for this repository
 
 Codex calls the read-only `review_assignment` tool and reviews in its own thread. CodeForest never starts, resumes or interrupts a Codex conversation, and no Codex App Server is involved.
 
+After reviewing, Codex publishes actionable findings with `publish_review_findings` for the same assignment. The write is harness-independent and stores findings beside the frozen handoff; the connector's `reviewAssignment.findings` exposes them to ChatGPT. It does not edit source, Git or the Goal.
+
 Never publish ports 5288 or 5292. Local CodeForest data can contain prompts, source excerpts, Git baselines, and test output. Keep the repository-local `.codeforest` directory and the per-user connection directory private.

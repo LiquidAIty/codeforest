@@ -12,7 +12,7 @@
 // Relationship: Shows DeepSeek connection state and the frozen review handoff without controlling a Codex conversation.
 // Entity: Application Shell
 // Relationship: Keeps the file graph mounted during editing and connects host Activity to graph emphasis and camera follow.
-import {CoderReview,useCoder} from './CoderReview';
+import {CoderReview,useCoder,useReviewAssignment} from './CoderReview';
 import NativeGoal,{goalSelectionKey,normalizeGoalSelection,readGoalSelection,type NativeGoalProjection,type NativeTodo} from './NativeGoal';
 import {goalHandoffPrompt} from './goalExecution';
 import {useEffect,useMemo,useRef,useState} from 'react';
@@ -28,7 +28,7 @@ import RepositoryEditor from './RepositoryEditor';
 import Wiki,{Markdown} from './Wiki';
 import type {Context,BufferState} from './editorSupport';
 import Inspector from './Inspector';
-import {compareFiles,useComparison} from './review';
+import {compareFiles,recordedTestStatuses,useComparison} from './review';
 import {ChangesPanel} from './ChangesView';
 import TestsPanel from './TestsView';
 import SettingsView from './SettingsView';
@@ -131,6 +131,8 @@ function Repository({switchFolder,sessionId,sessionTitle,nativeGoal,nativeTodos,
   const [reviewId,setReviewId]=useState(0);
   const [plan,setPlan]=useState<Proposal|null>(null);
   const [baseline,setBaseline]=useState('HEAD');
+  const manualBaseline=useRef('');
+  const appliedFrozenBaseline=useRef('');
   const [checked,setChecked]=useState(new Set<string>());
   const [tests,setTests]=useState<Record<string,boolean>>({});
   const [goalScopeVersion,setGoalScopeVersion]=useState(0);
@@ -243,9 +245,6 @@ function Repository({switchFolder,sessionId,sessionTitle,nativeGoal,nativeTodos,
     }catch{/* local review notes are optional */}
     setReviewFlags(next);
   },[reviewFlagKey]);
-  useEffect(()=>{
-    if(reviewPlan?.startCommit)setBaseline(reviewPlan.startCommit);
-  },[reviewPlan?.startCommit]);
   function toggleReviewFlag(file:string){
     setReviewFlags(current=>{
       const next=toggle(current,file);
@@ -401,6 +400,31 @@ function Repository({switchFolder,sessionId,sessionTitle,nativeGoal,nativeTodos,
     if(mode!=='All'&&mode!=='Investigation')setMode('All');
   },[latestRail?.id,latestRail?.phase]);
   const connection=useCoder(signals.view,signals.connected&&!window.__CODEFOREST_API_BASE__&&tab==='Project');
+  const reviewAssignment=useReviewAssignment(root,tab==='Review'&&!nodeId&&!linkId&&!structuralEdge);
+  const frozenReview=reviewAssignment&&reviewAssignment.goal?.phase==='complete'&&
+    (!nativeGoal||(nativeGoal.goal.id===reviewAssignment.goal.id&&nativeGoal.goal.revision===reviewAssignment.goal.revision))
+    ?reviewAssignment:null;
+  const frozenReviewKey=frozenReview?`${frozenReview.id}:${frozenReview.goal?.revision||''}`:'';
+  useEffect(()=>{
+    if(!frozenReviewKey){appliedFrozenBaseline.current='';return;}
+    const baselineHead=frozenReview?.baseline?.head;
+    if(!frozenReviewKey||!baselineHead)return;
+    if(manualBaseline.current==='pending'){
+      manualBaseline.current=frozenReviewKey;appliedFrozenBaseline.current=frozenReviewKey;return;
+    }
+    if(manualBaseline.current===frozenReviewKey||appliedFrozenBaseline.current===frozenReviewKey)return;
+    appliedFrozenBaseline.current=frozenReviewKey;
+    setBaseline(baselineHead);
+  },[frozenReviewKey,frozenReview?.baseline?.head]);
+  function selectBaseline(value:string){
+    manualBaseline.current=frozenReviewKey||'pending';
+    setBaseline(value);
+  }
+  const recordedStates=useMemo(()=>recordedTestStatuses(frozenReview?.verification),[frozenReview?.verification]);
+  const reviewStates=useMemo(()=>({...recordedStates,...signals.states}),[recordedStates,signals.states]);
+  useEffect(()=>{
+    if(reviewPlan?.startCommit&&!frozenReviewKey&&manualBaseline.current!=='pending')setBaseline(reviewPlan.startCommit);
+  },[reviewPlan?.startCommit,frozenReviewKey]);
   const hostWork=liveWork?.available?liveWork:combineWork(signals.activity);
   const activeWork=useMemo(()=>{
     if(!hostWork?.available||!root)return [];
@@ -890,13 +914,21 @@ function Repository({switchFolder,sessionId,sessionTitle,nativeGoal,nativeTodos,
 
         </div>
       </></section>}
+      {!inspected&&tab==='Review'&&frozenReview&&<div className="cf-line cf-frozen-review" role="status" aria-label="Frozen review evidence">
+        <strong>Frozen review</strong>
+        <small>{frozenReview.baseline?.head?frozenReview.baseline.head.slice(0,8):'baseline missing'} → {frozenReview.final?.head?frozenReview.final.head.slice(0,8):'final missing'}</small>
+        <small>{frozenReview.verification?.state==='recorded'
+          ?frozenReview.verification.summary?`${frozenReview.verification.summary.passed} passed · ${frozenReview.verification.summary.failed} failed`
+            :'tests recorded'
+          :'No recorded test evidence'}</small>
+      </div>}
       {!inspected&&tab==='Review'&&<div className="dg-layer-filter cf-review-switch" role="group" aria-label="Review options">
         <button type="button" className={reviewMode==='changes'?'is-active':''} aria-pressed={reviewMode==='changes'} onClick={()=>setReviewMode('changes')}>Changes</button>
         <button type="button" className={reviewMode==='tests'?'is-active':''} aria-pressed={reviewMode==='tests'} onClick={()=>setReviewMode('tests')}>Tests</button>
       </div>}
       {!inspected&&tab==='Review'&&reviewMode==='tests'&&<>
         <TestsPanel showSelected={()=>{highlight(proposedTests);setTab('Context');}} bundle={projection.bundle} selected={[...selected]} checked={tests} setChecked={setTests}
-          statuses={signals.states} running={signals.running} result={signals.lastRun} error={signals.error} run={()=>signals.run(proposedTests)}
+          statuses={reviewStates} recordedEvidence={frozenReview?.verification||null} running={signals.running} result={signals.lastRun} error={signals.error} run={()=>signals.run(proposedTests)}
           onOpenTest={file=>openDocument(file)} onShowGraph={()=>{highlight(failures.size?[...failures]:Object.keys(signals.states),!!failures.size);setTab('Context');}}/>
         <div className="cf-line"><label><input type="checkbox" checked={autoFailure} onChange={()=>setAutoFailure(!autoFailure)}/> Focus failures while following</label></div>
         {range?.impact&&<><button className="dg-inline-button" onClick={selectAffected}>Select affected tests · {affectedTests.direct.length}</button>
@@ -915,9 +947,9 @@ function Repository({switchFolder,sessionId,sessionTitle,nativeGoal,nativeTodos,
             {reviewFlags.has(file)?'Flagged':'Flag'} · {file.split('/').pop()}
           </button>)}</div>
         </div>}
-        <ChangesPanel key={reviewId} plan={reviewPlan} baseline={baseline} setBaseline={setBaseline} status={comparison.status}
+        <ChangesPanel key={reviewId} plan={reviewPlan} baseline={baseline} setBaseline={selectBaseline} status={comparison.status}
           error={signals.gitError||comparison.error} retryGit={signals.retryGit} result={result} projection={projection} inventory={inventory}
-          states={signals.states} checks={checked} toggle={checkedFile} tests={proposedTests} highlight={(files,impactMode)=>highlight(files,impactMode,false)}
+          states={reviewStates} checks={checked} toggle={checkedFile} tests={proposedTests} highlight={(files,impactMode)=>highlight(files,impactMode,false)}
           openSource={openDocument} openTests={()=>{setTab('Review');setReviewMode('tests');}} flags={reviewFlags} toggleFlag={toggleReviewFlag}/>
         <details><summary>CodeGraph · {review.length} to review · {review.filter(e=>e.header!=='review').length} need pairs</summary>
           <div className="cf-line"><select aria-label="CodeGraph scan" value={scanScope} onChange={e=>setScanScope(e.target.value)}>

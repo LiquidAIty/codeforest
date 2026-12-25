@@ -55,15 +55,20 @@ export function goalHeadNow(root){
  */
 export function goalHeadAt(root,timestampMs){
   if(!Number.isFinite(timestampMs))return null;
-  let best=null;
+  const goalSecond=Math.floor(timestampMs/1000);
+  let best=null,boundary=false;
   for(const line of git(root,['reflog','show','--date=unix','--format=%H %gd','HEAD']).split('\n')){
     const match=/^([a-f0-9]{40,64}) HEAD@\{(\d+)\}$/i.exec(line.trim());
     if(!match)continue;
-    const at=Number(match[2])*1000;
-    if(at<=timestampMs&&(!best||at>best.at))best={head:match[1],at};
+    const at=Number(match[2]);
+    // Reflog dates have only second resolution. Any same-second entry makes the whole boundary ambiguous,
+    // even when an earlier entry also exists; falling back to it could name the wrong commit.
+    if(at===goalSecond)boundary=true;
+    if(at>=goalSecond||(best&&at<=best.at))continue;
+    best={head:match[1],at};
   }
-  if(!best)return null;
-  return {head:best.head,branch:branchAt(root,best.head),at:new Date(best.at).toISOString(),source:'git reflog at Goal timestamp'};
+  if(boundary||!best)return null;
+  return {head:best.head,branch:branchAt(root,best.head),at:new Date(best.at*1000).toISOString(),source:'git reflog strictly before Goal timestamp'};
 }
 function contentText(content){
   return Array.isArray(content)?content.filter(part=>part?.type==='text'&&typeof part.text==='string')
@@ -74,18 +79,21 @@ export function goalFinalResponse(records,goal){
   const events=(records||[]).map(record=>record?.event||record).filter(event=>event&&typeof event==='object');
   const completion=events.find(event=>event.type==='goal/change'&&event.data?.operation==='complete'&&
     event.data?.goal?.id===goal?.id&&event.data.goal.revision===goal?.revision);
-  const from=completion?.seq??Number.NEGATIVE_INFINITY;
-  const end=events.find(event=>event.type==='turn/end'&&event.seq>from)?.seq??Number.POSITIVE_INFINITY;
+  if(!completion||!Number.isSafeInteger(completion.seq))return null;
+  const from=completion.seq;
+  const endEvent=events.find(event=>event.type==='turn/end'&&event.seq>from);
+  if(!endEvent||!Number.isSafeInteger(endEvent.seq))return null;
+  const end=endEvent.seq;
   let candidates=events.filter(event=>event.seq>from&&event.seq<end&&event.type==='assistant/message')
     .map(event=>({seq:event.seq,text:contentText(event.data?.message?.content)})).filter(event=>event.text);
-  if(!candidates.length&&completion){
-    let turnStart=0;
+  if(!candidates.length){
+    let turnStart=null;
     for(const event of events){if(event.seq>from)break;if(event.type==='turn/start'&&event.seq<from)turnStart=event.seq;}
-    candidates=events.filter(event=>event.seq>turnStart&&event.seq<from&&event.type==='assistant/message')
+    if(turnStart!==null)candidates=events.filter(event=>event.seq>turnStart&&event.seq<from&&event.type==='assistant/message')
       .map(event=>({seq:event.seq,text:contentText(event.data?.message?.content)})).filter(event=>event.text);
   }
   const last=candidates.at(-1);
-  return last?{text:last.text,seq:last.seq,completionSeq:completion?.seq??null}:null;
+  return last?{text:last.text,seq:last.seq,completionSeq:completion.seq}:null;
 }
 
 /**

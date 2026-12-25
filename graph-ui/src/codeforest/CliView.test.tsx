@@ -54,6 +54,16 @@ describe('Inspector CLI surface',()=>{
     expect(cards.find(card=>card.includes('is-failed'))).toContain('open');
   });
 
+  it('keeps ordinary reasoning prose white and untokenized, without repeated summary headings',()=>{
+    const html=renderToStaticMarkup(<CliView live={{available:true,active:0,commands:[],messages:[
+      {id:'plain',kind:'reasoning',title:'Thinking about the next step',text:'This prose mentions const, true and npm test as ordinary English, not code.',at:1000},
+    ]}}/>);
+    expect(html).toContain('as ordinary English, not code.');
+    expect(html).not.toContain('Reasoning summary');
+    expect(html).not.toContain('cf-code-token');
+    expect(html).toMatch(/<small>\d{1,2}:\d{2}:\d{2}/);
+  });
+
   it('puts the latest message in a closed context row without hiding reasoning',()=>{
     const html=renderToStaticMarkup(<CliView live={{available:true,active:0,commands:[],messages:[
       {id:'u1',kind:'user',title:'Please inspect the parser',text:'',at:900},
@@ -101,7 +111,7 @@ describe('Inspector CLI surface',()=>{
     expect(html).toContain('cf-code-token is-keyword">const<');
     expect(html).toContain('cf-code-token is-string">&quot;ok&quot;<');
     expect(html).toContain('cf-code-token is-comment">// done<');
-    expect(html).toContain('cf-cli-inline-code">npm test<');
+    expect(html).toContain('cf-cli-inline-code"><span class="cf-code-token is-plain">npm test</span></code>');
     expect(tokenizeCode('const n = 42; // answer').map(token=>token.text).join('')).toBe('const n = 42; // answer');
   });
 

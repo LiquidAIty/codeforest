@@ -46,6 +46,11 @@ export function installGoalReviewPublisher(ctx: any): () => void {
   const starts = new Map<string, Start>();
   const pending = new Map<string, Pending>();
   const timers = new Set<ReturnType<typeof setTimeout>>();
+  const enqueue = (sessionId: string, root: string, repositoryId: string, goal: Goal,
+    baseline: Start | null, final: Final): void => {
+    const key = goal.id + '@' + goal.revision;
+    if (!pending.has(key)) pending.set(key, { key, sessionId, root, repositoryId, goal: { ...goal }, baseline, final, attempts: 0 });
+  };
 
   const directoryOf = (agent: any): string => {
     try { return canonicalRoot(ctx.workingDirectory?.get(agent?.session ?? agent)); } catch { /* fall through */ }
@@ -111,11 +116,7 @@ export function installGoalReviewPublisher(ctx: any): () => void {
     if (!repository) return;
     const final = goalHeadNow(root);
     const baseline = starts.get(goal.id) || null;
-    const key = goal.id + '@' + goal.revision;
-    pending.set(key, {
-      key, sessionId: agent.id, root, repositoryId: repository.repositoryId,
-      goal: { ...goal }, baseline, final, attempts: 0,
-    });
+    enqueue(agent.id, root, repository.repositoryId, goal, baseline, final);
     void checkIdle(agent.id);
   });
   const offStatus = ctx.on('agent/status', (payload: any) => {
@@ -134,12 +135,19 @@ export function installGoalReviewPublisher(ctx: any): () => void {
         const root = canonicalRoot(item.cwd);
         const repository = bindingForRoot(root);
         if (!repository) continue;
-        const records = await readEvents(item.sessionId);
-        publishGoalReviewHandoff({
-          root, repositoryId: repository.repositoryId, sessionId: item.sessionId,
-          sessionTitle: item?.projections?.values?.title ?? null, goal,
-          response: goalFinalResponse(records, goal)?.text ?? null,
-        });
+        enqueue(item.sessionId, root, repository.repositoryId, goal, starts.get(goal.id) || null, null);
+        let running = item.running === true;
+        if (!running && item.running !== false) {
+          try { running = !!(await sc.state({ sessionId: item.sessionId }, AbortSignal.timeout(10000)))?.running; }
+          catch { running = false; }
+        }
+        if (running) {
+          // A running session may still be producing the final response for this completed Goal.
+          // Its idle event will publish the queued record; never freeze a partial response.
+          void checkIdle(item.sessionId);
+          continue;
+        }
+        await publishSession(item.sessionId);
       }
     } catch (error) { log(error); }
   };
