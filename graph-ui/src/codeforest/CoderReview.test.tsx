@@ -30,6 +30,7 @@ afterEach(()=>{act(()=>root?.unmount());root=undefined;host.replaceChildren();vi
 
 it('shows the live DeepSeek session and a frozen Codex review handoff',async()=>{
   await mount(ready);
+  expect(host.querySelector('summary')?.textContent).toBe('Connections');
   expect(host.textContent).toContain('DeepSeek connected · Finish plugin');
   expect(host.textContent).toContain('Codex review ready');
   expect(host.textContent).toContain('Finish the CodeForest bridge');
@@ -50,8 +51,9 @@ it('explains an unavailable DeepSeek bridge without offering Codex controls',asy
 });
 
 it('says when a completed handoff has no recorded tests',async()=>{
-  await mount({...ready,review:{...handoff,verification:{state:'not_recorded'}}});
+  await mount({...ready,review:{...handoff,verification:{state:'not_recorded'},missingEvidence:['test_evidence','goal_scope']}});
   expect(host.textContent).toContain('No test evidence recorded');
+  expect(host.textContent).toContain('Missing evidence: test evidence · goal scope');
   expect(host.textContent).toContain('Codex review ready');
 });
 

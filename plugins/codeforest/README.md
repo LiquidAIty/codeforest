@@ -41,7 +41,7 @@ Use the `codeforest` skill for the proposal, approval, implementation, and revie
 
 ### Picking up a completed DeepSeek review
 
-After a DeepSeek task completes, CodeForest freezes a review handoff with the native Goal PromptSpec, starting and final Git revisions, selected scope and recorded test evidence. In any Codex session opened in that repository, ask:
+Whenever a native DeepSeek Goal completes—locally or through the remote bridge—CodeForest freezes a review handoff with the actual Goal revision and PromptSpec, starting and final Git revisions, final response, recorded test evidence and any explicitly missing evidence. In any Codex session opened in that repository, ask:
 
 ```text
 Use CodeForest MCP. Pick up the latest completed Goal review for this repository.

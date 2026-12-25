@@ -1006,18 +1006,16 @@ button.dg-chip:hover { border-color: var(--dg-line-strong); background: rgba(96,
 .cf-pie-selector g[aria-pressed="false"] text{fill:var(--dg-faint);opacity:.6}
 .cf-pie-selector .cf-pie-center{fill:var(--dg-faint);font:8px/1 var(--dg-mono);letter-spacing:.04em}
 
-/* Activity glass film: layered translucency, a single soft rim light, and readable code in the same calm palette. */
+/* Activity owns its black film inside the Inspector. */
 .cf-cli-view{isolation:isolate;gap:8px;padding:10px 10px 12px;border-radius:18px;overflow:hidden;
   background:
-    radial-gradient(120% 90% at 8% 0%,rgba(196,255,230,.14),transparent 36%),
-    radial-gradient(90% 80% at 92% 8%,rgba(114,196,226,.11),transparent 46%),
-    linear-gradient(125deg,rgba(255,255,255,.13),transparent 25%,transparent 74%,rgba(255,255,255,.045)),
-    linear-gradient(155deg,rgba(15,37,34,.78),rgba(7,17,21,.57));
-  box-shadow:inset 0 1px 0 rgba(242,255,250,.24),inset 0 -1px 0 rgba(0,0,0,.3),
+    linear-gradient(125deg,rgba(255,255,255,.07),transparent 25%,transparent 74%,rgba(255,255,255,.025)),
+    linear-gradient(155deg,rgb(14 14 14 / .94),rgb(3 3 3 / .91));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(0,0,0,.3),
     inset 0 0 0 1px rgba(255,255,255,.075),0 14px 34px rgba(0,0,0,.2);
-  backdrop-filter:blur(26px) saturate(126%);-webkit-backdrop-filter:blur(26px) saturate(126%)}
+  backdrop-filter:blur(26px) grayscale(1);-webkit-backdrop-filter:blur(26px) grayscale(1)}
 .cf-cli-view::before{content:'';position:absolute;inset:0;z-index:0;border-radius:inherit;pointer-events:none;
-  background:linear-gradient(112deg,rgba(255,255,255,.11) 0%,rgba(255,255,255,0) 23%,rgba(255,255,255,0) 76%,rgba(191,255,232,.055) 100%)}
+  background:linear-gradient(112deg,rgb(255 255 255 / .04),transparent 23%,transparent 76%,rgb(255 255 255 / .025))}
 .cf-cli-view>*{position:relative;z-index:1}
 .cf-cli-context{margin:0;padding:8px 11px;border:1px solid rgba(204,255,233,.11);border-radius:12px;
   background:linear-gradient(135deg,rgba(255,255,255,.07),rgba(255,255,255,.018) 38%,rgba(134,212,205,.035));
@@ -1076,5 +1074,5 @@ button.dg-chip:hover { border-color: var(--dg-line-strong); background: rgba(96,
 .cf-cli-empty{padding:12px 4px;text-align:center}
 @media(prefers-reduced-transparency:reduce),(forced-colors:active){
   .cf-cli-view,.cf-cli-context,.cf-cli-message,.cf-cli-command,.cf-cli-message-body pre{backdrop-filter:none;-webkit-backdrop-filter:none}
-  .cf-cli-view{background:#101917}
+  .cf-cli-view{background:#101010}
 }

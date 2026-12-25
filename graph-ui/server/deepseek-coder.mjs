@@ -129,6 +129,10 @@ export class DeepSeekCoder{
       goalError=String(error?.message||error).slice(0,120);
     }
     const native=projection.goal?.goal||null;
+    if(native?.phase==='complete'){
+      const goalExisting=this.reviews.findCompletedGoal(native.id,native.revision);
+      if(goalExisting)return goalExisting;
+    }
     const goal=native?{id:native.id,revision:native.revision,objective:native.objective,phase:native.phase,
       roundsStarted:native.roundsStarted||0,maxGoalRounds:native.maxGoalRounds}:null;
     const finalHead=runGit(this.root,['rev-parse','--verify','HEAD'],{allowFailure:true}).trim()||null;

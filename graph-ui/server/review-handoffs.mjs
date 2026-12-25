@@ -36,12 +36,21 @@ export class ReviewHandoffs {
   }
   create(handoff){
     const file=this.file(handoff?.id);
-    const existing=this.get(handoff.id);
+    const existing=this.get(handoff.id)||(handoff.goal?.phase==='complete'
+      ? this.findCompletedGoal(handoff.goal.id,handoff.goal.revision):null);
     if(existing)return existing;
     this.ensure();
     const draft=file+'.'+randomUUID();
     fs.writeFileSync(draft,JSON.stringify(handoff),{mode:0o600,flag:'wx'});
-    fs.renameSync(draft,file);
+    try{
+      // A hard link publishes the complete temporary file without replacing a raced winner.
+      fs.linkSync(draft,file);
+    }catch(error){
+      if(error?.code==='EEXIST')return this.get(handoff.id);
+      throw error;
+    }finally{
+      try{fs.unlinkSync(draft);}catch{/* another process may have cleaned the temporary name */}
+    }
     return handoff;
   }
   list(){
@@ -53,5 +62,9 @@ export class ReviewHandoffs {
   }
   latest(){
     return this.list()[0]||null;
+  }
+  findCompletedGoal(goalId,revision){
+    return this.list().find(handoff=>handoff.goal?.id===goalId&&handoff.goal?.revision===revision&&
+      handoff.goal?.phase==='complete')||null;
   }
 }

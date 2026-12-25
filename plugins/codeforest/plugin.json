@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "codeforest",
-  "version": "1.2.3",
+  "version": "1.2.4",
   "description": "Explore a local repository, propose implementation targets, inspect Git changes and review test evidence with the coding agent.",
   "extensions": {
     "com.openai": {

@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { randomBytes } from 'node:crypto';
+import { installGoalReviewPublisher } from './goal-review.ts';
 
 const SYMBOL = Symbol.for('codeforest.dsh-session-bridge');
 const home = process.env.CODEFOREST_CONNECTION_DIR || path.join(
@@ -173,8 +174,10 @@ export function installDshBridge(ctx: any): void {
     console.log('CodeForest DSH session bridge listening on loopback port ' + port + '.');
   });
   server.on('error', error => console.error('CodeForest DSH session bridge', error.message));
+  const stopGoalReview = installGoalReviewPublisher(ctx);
 
   const close = () => {
+    stopGoalReview();
     try {
       const current = JSON.parse(fs.readFileSync(stateFile, 'utf8'));
       if (current.token === token) fs.rmSync(stateFile, { force: true });

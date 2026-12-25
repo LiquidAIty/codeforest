@@ -4,12 +4,13 @@ import {useEffect,useState} from 'react';
 import {apiUrl} from './api';
 
 type ReviewHandoff={
-  id:string;requestId:string;
-  goal?:{id:string;revision:number;objective:string;phase:string;maxGoalRounds?:number}|null;
-  baseline:{head?:string|null;branch?:string|null};
-  final:{head?:string|null;branch?:string|null;headChanged?:boolean};
-  scope:{files?:string[];tests?:string[];preserve?:string[]};
+  id:string;requestId?:string|null;origin?:string;
+  goal?:{id:string;revision:number;objective:string;phase:string;maxGoalRounds?:number;createdAt?:number;updatedAt?:number}|null;
+  baseline:{head?:string|null;branch?:string|null;source?:string|null};
+  final:{head?:string|null;branch?:string|null;headChanged?:boolean|null;source?:string|null};
+  scope:{files?:string[];tests?:string[];preserve?:string[];state?:string;reason?:string};
   verification:{state:string;outcome?:string;summary?:{total:number;passed:number;failed:number;skipped:number}|null};
+  missingEvidence?:string[];
   completedAt?:string|null;
 };
 type State={label:string;state:string;reason?:string;threadId?:string|null;title?:string|null;model?:string|null;
@@ -59,7 +60,7 @@ export function CoderReview({connection}:{connection:ReturnType<typeof useCoder>
     :status==='offline'?'No connected DeepSeek session'
     :status==='unavailable'?'DeepSeek connection unavailable':'DeepSeek unavailable';
   return <details className="cf-access" open>
-    <summary>DeepSeek and Codex review</summary>
+    <summary>Connections</summary>
     <div className={ready?'cf-counts':'cf-amber'} role="status">{label}</div>
     {!coder&&status!=='checking'&&<p>{!connection.enabled?'Open the local CodeForest workspace for Agent connection details.':
       status==='offline'?'Choose a connected repository below or pair this checkout with CodeForest.':'The local provider could not be reached.'}
@@ -71,10 +72,11 @@ export function CoderReview({connection}:{connection:ReturnType<typeof useCoder>
         <section aria-label="Codex review handoff" className="cf-review-handoff">
           <strong>Codex review ready</strong>
           {objective&&<p>{objective}</p>}
-          <small>{shortSha(review.baseline?.head)}{review.final?.headChanged?' → '+shortSha(review.final?.head):''} · {review.verification?.state==='recorded'
+          <small>{review.baseline?.head?shortSha(review.baseline.head):'starting commit missing'}{review.final?.headChanged?' → '+shortSha(review.final?.head):''}{review.final?.head?'':' · final commit missing'} · {review.verification?.state==='recorded'
             ? review.verification.summary?`${review.verification.summary.passed} passed · ${review.verification.summary.failed} failed`
               :review.verification.outcome==='failed'?'Test run failed':'Test run recorded'
             : 'No test evidence recorded'}</small>
+          {review.missingEvidence?.length?<small>Missing evidence: {review.missingEvidence.map(item=>item.replaceAll('_',' ')).join(' · ')}</small>:null}
           <p>Open Codex in this repository and say:</p>
           <code className="cf-review-pickup">Use CodeForest MCP. Pick up the latest completed Goal review for this repository.</code>
         </section>

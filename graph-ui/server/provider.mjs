@@ -157,8 +157,9 @@ export class Destination {
     return info;
   }
   review(handoff){
-    return handoff?{id:handoff.id,requestId:handoff.requestId,goal:handoff.goal,baseline:handoff.baseline,
-      final:handoff.final,scope:handoff.scope,verification:handoff.verification,completedAt:handoff.completedAt}:null;
+    return handoff?{id:handoff.id,requestId:handoff.requestId,origin:handoff.origin,goal:handoff.goal,baseline:handoff.baseline,
+      final:handoff.final,scope:handoff.scope,verification:handoff.verification,
+      missingEvidence:handoff.missingEvidence||[],completedAt:handoff.completedAt}:null;
   }
   async localState(){
     const deepseek=await this.refreshDeepseek();
