@@ -1,0 +1,20 @@
+{
+  "name": "codeforest-local",
+  "interface": {
+    "displayName": "CodeForest"
+  },
+  "plugins": [
+    {
+      "name": "codeforest",
+      "source": {
+        "source": "local",
+        "path": "./plugins/codeforest"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

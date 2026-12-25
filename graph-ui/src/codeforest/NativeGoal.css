@@ -1,0 +1,43 @@
+.cf-native-stages{display:flex;gap:4px;list-style:none;margin:0 0 2px;padding:0}
+.cf-native-stages li{flex:1;text-align:center;border:1px solid var(--dg-line);border-radius:5px;padding:2px 4px;color:var(--dg-muted);font-size:8px;font-weight:700;letter-spacing:.08em}
+.cf-native-stages li[aria-current="step"]{border-color:#8cf4f188;background:#8cf4f112;color:#b9f8f3}
+.cf-native-goal{display:flex;flex-direction:column;gap:7px;margin:8px 0;padding:8px 9px;border:1px solid var(--dg-line);border-radius:9px;background:#10161c99}
+.cf-native-goal-detail{display:flex;flex-direction:column;gap:7px}
+.cf-native-goal header{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.cf-native-goal header small{margin-left:auto;color:var(--dg-muted);font-size:9px}
+.cf-native-goal-detail>summary{display:flex;align-items:center;gap:6px;cursor:pointer;list-style:none;font-size:10px}
+.cf-native-goal-detail>summary::-webkit-details-marker{display:none}
+.cf-native-goal-detail>summary::before{content:'▸';flex:none;color:var(--dg-muted)}
+.cf-native-goal-detail[open]>summary::before{content:'▾'}
+.cf-native-goal-detail>summary small{margin-left:auto;color:var(--dg-muted);font-size:9px;text-align:right;white-space:nowrap}
+.cf-native-goal-detail[open]>:not(summary){margin-top:7px}
+.cf-native-goal-phase{border:1px solid #a7b0ba44;border-radius:20px;padding:1px 7px;font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--dg-muted)}
+.cf-native-goal-phase.is-active{color:#98f3bd;border-color:#98f3bd55;background:#98f3bd10}
+.cf-native-goal-phase.is-paused{color:#f1cf82;border-color:#f1cf8255;background:#f1cf8210}
+.cf-native-goal-phase.is-blocked{color:#f08b8b;border-color:#f08b8b55;background:#f08b8b10}
+.cf-native-goal-phase.is-complete{color:#b9d9ff;border-color:#b9d9ff55;background:#b9d9ff10}
+.cf-native-goal-phase.is-plan{color:#b9f8f3;border-color:#8cf4f155;background:#8cf4f110}
+.cf-native-goal-objective{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;line-height:1.45}
+.cf-native-goal-blocked{margin:0;padding:5px 7px;border-left:2px solid #f08b8b99;background:#f08b8b12;color:#f4b4b4;font-size:10px}
+.cf-native-goal-todos{display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--dg-line);padding-top:6px}
+.cf-native-goal-todos>div{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.cf-native-goal-todos>div small{color:var(--dg-muted);font-size:9px;text-align:right}
+.cf-native-goal-todos ul,.cf-native-goal-link ul{margin:0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:2px}
+.cf-native-goal-todos li{display:grid;grid-template-columns:68px minmax(0,1fr);gap:6px;font-size:10px;overflow-wrap:anywhere}
+.cf-native-goal-todos li span{color:var(--dg-muted);font-size:9px;text-transform:uppercase;letter-spacing:.04em}
+.cf-native-goal-todos li[data-status="in_progress"] span{color:#f1cf82}
+.cf-native-goal-todos li[data-status="completed"] span{color:#98f3bd}
+.cf-native-goal-link{display:flex;flex-direction:column;gap:3px;border-top:1px solid var(--dg-line);padding-top:6px;font-size:10px}
+.cf-native-goal-link small{color:var(--dg-muted);line-height:1.4}
+.cf-native-goal-link summary{cursor:pointer;color:var(--dg-muted)}
+.cf-native-goal-link li{margin:2px 0;overflow-wrap:anywhere}
+.cf-native-goal-link .cf-path{padding:0;text-align:left}
+.cf-native-goal-baseline{display:block;overflow-wrap:anywhere;color:var(--dg-muted)}
+.cf-native-goal-evidence{display:flex;flex-direction:column;gap:3px;border-top:1px solid var(--dg-line);padding-top:6px;font-size:10px}
+.cf-native-goal-evidence>div{display:flex;justify-content:space-between;gap:6px;align-items:baseline}
+.cf-native-goal-evidence>div small{color:var(--dg-muted);font-size:8px}
+.cf-native-goal-evidence p{margin:0}
+.cf-native-goal-evidence summary{cursor:pointer;color:var(--dg-muted);font-size:9px}
+.cf-native-goal-evidence ul{margin:2px 0 0;padding:0;list-style:none}
+.cf-native-goal-evidence li{margin:1px 0;overflow-wrap:anywhere}
+.cf-native-goal-evidence .cf-path{padding:0;text-align:left}

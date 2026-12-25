@@ -1,0 +1,28 @@
+{
+  "mcpServers": {
+    "codeforest": {
+      "url": "http://127.0.0.1:5288/api/codeforest/mcp",
+      "enabled_tools": [
+        "get_entity",
+        "git_diff",
+        "search_knowledge",
+        "focus_files",
+        "list_entities",
+        "review_change",
+        "search_cbm",
+        "validate_knowledge",
+        "git_status",
+        "get_file_context",
+        "get_feature_mini_spec",
+        "run_tests",
+        "get_document_context",
+        "get_document",
+        "get_selection",
+        "list_source_files",
+        "list_documents",
+        "git_log",
+        "read_source"
+      ]
+    }
+  }
+}

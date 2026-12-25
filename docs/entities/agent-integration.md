@@ -1,0 +1,64 @@
+# Agent Integration
+
+Let a coding agent show its investigation in an open graph.
+
+## How it works
+
+The agent passes the exact repository root. It can check relevant paths, focus a file and show a range. Follow agent can be paused during manual exploration. The coding conversation remains outside the graph.
+
+An open CodeForest view also streams working-tree file events from a read-only watcher. Relevant source, documentation and config changes are coalesced and refresh the file and Entity inventory immediately, without triggering CodeGraph on every save. CodeGraph-derived symbols and dependencies are marked pending until a semantic refresh runs; the existing Git poll remains the reconciliation fallback.
+
+Use focus_files with propose to show the targets. Wait for approval in chat. After approval, arm the selected tests once and call finish at the end of the coding turn. Finish runs those tests before opening Diff. Use review for a comparison only. Manual navigation pauses automatic framing. An optional Codex Stop hook can finish an unused arm when one view is open. An arm expires after one hour or when the view disconnects. Reopening a view starts without a proposal.
+
+When DeepSeek Harness supplies its existing native Goal and TODO session projections, CodeForest shows them read-only as PLAN, GOAL and REVIEW views of the same work. The plan is the Goal: its opening proposal becomes the Goal’s objective and initial scope, is retained before the Goal exists, carried into that Goal and never overwritten by later checks. The native Goal system remains the sole lifecycle authority; CodeForest does not create, pause, resume, complete or stop it. The generic CodeForest MCP workflow is unchanged when those optional projections are absent.
+
+The Inspector's **CLI** tab mirrors the current Harness session's real tool trajectory. It reads `useTrajectory` from the native slot, keeps completed tool results and currently running calls, and shows the real command text plus stdout/stderr. It does not show hidden reasoning, create a shell, or synthesize a command. Selecting a code node opens a clean read-only source view, and selecting an Entity opens its maintained Markdown. The explicit Edit action opens the existing Monaco editor. Switching selections leaves command and rail history in the parent Inspector state.
+
+The save-triggered **Graph rail** adds its examined files to the graph working set and persists hashes, membership counts, verified imports, exports, tests, CodeGraph index state, and SQLite results. The graph HUD keeps counts only: a CodeGraph button opens its actual index counts. Graph edits come from saved files and CodeGraph evidence, never from terminal prose.
+
+Open Hex# and choose Settings, then ChatGPT and Codex. The amber badge takes you to the pending request. Accept message sends one read-only question. Authorize task starts the displayed coding task. Decline dismisses that request. Trust this connection covers future ordinary messages for this account, connector, repository and conversation. Revoke trust restores individual review. Trust does not claim an older request or grant command permissions. Codex permission requests, when present, have a separate target and action. Use Advanced Diagnostics for request and thread identifiers.
+
+## Source
+
+- [codeforest-api.mjs](../../graph-ui/server/codeforest-api.mjs) Routes worktree-scoped MCP reads, runner requests and visual operations through the shared local service.
+- [visual.mjs](../../graph-ui/server/visual.mjs) Validates proposal groups and worktree paths, delivers visual checks and compares current selections with Git.
+- [repo-watch.mjs](../../graph-ui/server/repo-watch.mjs) Watches the active worktree, filters irrelevant paths and coalesces file events for immediate graph refresh.
+- [index.tsx](../../graph-ui/integrations/dsh/src/client/index.tsx) Registers the native CodeForest tab and its restore control with DeepSeek Harness.
+- [surface-root.tsx](../../graph-ui/integrations/dsh/src/client/surface-root.tsx) Mounts the shared React workspace on the native Harness surface and binds the loopback API.
+- [CliView.tsx](../../graph-ui/src/codeforest/CliView.tsx) Renders the real CLI trajectory inside its own Inspector tab without editing or rail clutter.
+- [trajectory-work.ts](../../graph-ui/integrations/dsh/src/client/trajectory-work.ts) Projects actual completed and running Harness tool calls into the read-only CLI model.
+- [NativeGoal.tsx](../../graph-ui/src/codeforest/NativeGoal.tsx) Displays optional native Goal and TODO projections and retains the opening CodeForest selection for that Goal without owning its lifecycle.
+- [goalExecution.ts](../../graph-ui/src/codeforest/goalExecution.ts) Builds the bounded handoff prompt from the locked Goal scope and directs the next agent to current Code Based Memory and CodeGraph MCP evidence.
+- [selection-context.ts](../../graph-ui/integrations/dsh/src/selection-context.ts) Adds the human-selected CodeForest graph object to the next human-directed Harness model step as read-only context.
+- [graph-store.mjs](../../graph-ui/server/graph-store.mjs) Stores the authored Entity/Relationship graph and file synchronization hashes in CodeForest's own SQLite database, separate from the web-agent request database.
+- [workspace-lifecycle.ts](../../graph-ui/integrations/dsh/src/client/workspace-lifecycle.ts) Notifies the Harness restore control when the workspace expands or collapses.
+- [useSignals.ts](../../graph-ui/src/codeforest/useSignals.ts) Reports the active visual selection and receives the agent's requests via the local event stream.
+
+## Relationships
+
+[Change Review](change-review.md) compares the checked files to Git. [Verification Impact](verification-impact.md) presents the observed results.
+
+## Important interfaces
+
+Send the proposed feature names, source files and tests to focus_files with action propose. The graph frames those files with the matching Wiki pages. Review the choices together and confirm them in chat. Use get_selection with compare enabled to see where Git and the checked paths differ. run_tests uses the chosen repository’s installed test runners.
+
+## Verification
+
+Ask for a known file and test, then confirm their checkboxes. Selecting a test and running it are separate operations.
+
+- [entity-discovery.test.mjs](../../graph-ui/tests/scaffold/entity-discovery.test.mjs) Checks group proposals, contextual Wiki files and Git differences.
+- [trajectory-work.test.ts](../../graph-ui/src/codeforest/trajectory-work.test.ts) Checks completed command output and a running command survive projection while non-tool reasoning is ignored.
+- [goalExecution.test.ts](../../graph-ui/src/codeforest/goalExecution.test.ts) Checks the handoff carries the real Goal identity and locked file, test and Entity selection.
+- [CliView.test.tsx](../../graph-ui/src/codeforest/CliView.test.tsx) Checks real command text and output appear, rail evidence exposes the saved hash and Entity, and an empty session shows no invented output.
+
+## Shared ChatGPT connection
+
+The registered LiquidAIty MCP endpoint separately authorizes CodeForest repositories. The local provider never accepts an upstream URL or a worktree path from ChatGPT. The Codex thread belongs to a single configured worktree. Builder manages internal project requests. The local graph and coding plugin function independently.
+
+- [coding.mjs](../../graph-ui/server/coding.mjs) correlates Git baselines with native turns and receipts.
+- [codex-session.mjs](../../graph-ui/server/codex-session.mjs) connects to the signed-in App Server and streams the native result.
+- [provider.mjs](../../graph-ui/server/provider.mjs) enforces repository, scope and agent selection.
+
+- [receipts.mjs](../../graph-ui/server/receipts.mjs) keeps approved requests, timestamps and final results under the local Git directory. No worktree source file or unrelated chat is copied.
+- [CoderReview.tsx](../../graph-ui/src/codeforest/CoderReview.tsx) shows pending requests, local connection trust and separate native permission decisions.
+- [connected-coder.test.mjs](../../graph-ui/tests/scaffold/connected-coder.test.mjs) checks recovery, duplicate submissions, authorization and isolation.

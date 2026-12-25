@@ -1,0 +1,57 @@
+{
+  "name": "codeforest",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Local, graph-backed CodeForest coding workspace for humans and coding agents.",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5288 --strictPort",
+    "start": "vite --host 127.0.0.1 --port 5288 --strictPort",
+    "check": "tsc --noEmit",
+    "build": "npm run check && vite build",
+    "test:unit": "vitest run",
+    "test:scaffold": "node --test tests/scaffold/*.test.mjs",
+    "test": "npm run test:unit && npm run test:scaffold"
+  },
+  "devDependencies": {
+    "@types/node": "20.19.43",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.5",
+    "@types/three": "0.183.1",
+    "@vitejs/plugin-react": "4.7.0",
+    "jsdom": "25.0.1",
+    "monaco-editor": "0.56.0",
+    "playwright": "1.62.1",
+    "three-stdlib": "2.36.1",
+    "typescript": "5.9.3",
+    "vite": "6.4.5",
+    "vitest": "4.1.12"
+  },
+  "overrides": {
+    "sharp": "$sharp",
+    "monaco-editor": {
+      "dompurify": "3.4.16"
+    },
+    "onnxruntime-node@1.24.3": {
+      "adm-zip": "0.6.1",
+      "global-agent": "4.1.3"
+    }
+  },
+  "dependencies": {
+    "@huggingface/transformers": "4.2.0",
+    "@react-three/drei": "10.7.7",
+    "@react-three/fiber": "9.5.0",
+    "@react-three/postprocessing": "3.0.4",
+    "postprocessing": "6.38.3",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "react-markdown": "10.1.0",
+    "remark-gfm": "4.0.1",
+    "sharp": "file:./stubs/sharp",
+    "three": "0.183.2",
+    "yaml": "2.8.3"
+  }
+}

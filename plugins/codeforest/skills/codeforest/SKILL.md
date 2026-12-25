@@ -1,0 +1,37 @@
+---
+name: codeforest
+description: Lead repository coding tasks with a visual CodeForest proposal, user approval in chat, and Git review. Use proactively for planned edits, fixes, refactors, tests, and feature changes in a CodeForest workspace.
+---
+
+# CodeForest
+
+USE CODE BASED MEMORY MCP. Follow the selected repository's rules for structural queries and index lifecycle. Treat indexed structure as a map and verify against current files. Keep planning and authorization in the active conversation.
+
+## Default workflow for changes
+
+1. Identify the exact Git worktree, branch and HEAD. Use the existing CodeForest service on port 5288. Start with the installed plugin's `scripts/launch.mjs` if necessary. Use Codex Preview or the open DeepSeek Harness view. Always pass the exact root as `repo`. Read `get_selection` first and choose the correct `view`. Respect existing human checks and manual camera control.
+2. Use native CodeGraph for structure and read current source. Query `list_entities`, the relevant Wiki pages and file contexts. The agent leads. Pick the smallest feature groups that actually own the requested change. Separate read-only dependencies and candidate tests from the files to edit.
+3. Read Git status before editing. In a single `focus_files` call set `action: "propose"`, `view`, `repo`, `entities`, `files` and `tests`. Propose replaces the current visual checks. Preserve relevant human selections. Wiki pages are shown as context without checking them for edits. Name any planned new paths in chat until they exist. If Follow agent is paused, leave it paused and use Show when the user asks to display the proposal. Verify the actual checks via `get_selection` with `compare: true`. Missing visual confirmation must be disclosed.
+4. Explain the proposed groups, exact code targets, protected behavior and tests in the active chat. Preserve the initial Git state and proposed paths here. Wait for the user's approval before implementation unless the user has explicitly approved this exact scope already or directs immediate execution. A checkbox is never authorization. Read back the human's final checks. Resolve discrepancies with the approved scope before writing. Return to the user before expanding the scope.
+5. After the user says go, arm one review with `focus_files` using `action: "arm"`, the exact `repo`, `view` and approved `tests`. Only arm for an authorized implementation turn. Use an empty test array for a Git-only review. Never arm on a proposal, a question or a read-only audit. Implement only the approved changes. Maintain CodeGraph headers and Wiki links. Check new files as they appear. Use `focus_files` with `action: "finish"`, `repo` and `view` before your final reply. This consumes the armed selection once, runs those tests, streams results and opens Diff Compare if Follow agent is enabled. The optional Codex Stop hook consumes only unused arms. DeepSeek Harness uses the same MCP calls through this skill. For tests already run through `run_tests`, arm an empty array to avoid a duplicate run. If no tests ran, say so. Separate confirmed cases, stale results and inferred impact.
+6. Review `get_selection` with `compare: true` and the actual per-path `git_diff` with `base` equal to `comparison.base`. Compare with the approved paths in this chat and account for pre-existing Git changes. Report planned changes, unexpected files, untouched targets and test evidence separately. Never attribute concurrent changes to an author based only on Git status. Do not stage, undo or publish changes without authorization.
+
+Use this workflow for repository edits. For a question, read-only audit or urgent directed action, follow the user's scope. Never persist a plan or transfer it between sessions. A closed view can be rebuilt from the approved paths in this conversation using `propose` with the original `startCommit` and `preexisting` paths. Preserve the originally approved paths even after navigation. Actions `focus`, `check` and `uncheck` never replace the comparison. `review` opens Diff alone. If the agent cannot reach the graph, disclose this in chat.
+
+## Native Goals (optional)
+
+When the coding harness has its own Goal and TODO features and the work genuinely needs a multi-turn continuation, use that native system; CodeForest does not create or control one. First inspect the repository and make the opening CodeForest `focus_files` proposal with the exact files, tests and Entities. Give the native Goal a self-contained objective from the user's request and that inspected scope: intended outcome, constraints, acceptance criteria, verification and exclusions. Keep the native TODOs as the task plan, and let only the harness pause, resume, complete, or stop its Goal. A CodeForest checkbox is not authorization or proof of completion.
+
+The optional DeepSeek Harness integration reads its existing `goal` and `todos` session projections and shows them read-only in CodeForest. It records only the opening CodeForest selection for that native Goal; other harnesses simply continue to use CodeForest's portable MCP workflow.
+
+When a human-directed Harness step begins with an open CodeForest selection, the adapter adds that selected graph object and its proposed/checked scope as read-only context. Treat it as proposed focus, not approval to edit or permission to expand scope.
+
+## CodeGraph and navigation
+
+Apply the codegraphing skill to every new or edited first-party source in scope. Call `validate_knowledge` with `scope: "changed"`, `scope: "selected"` or one `file`. Keep accurate pairs. Tagging remains optional for repositories without this convention.
+
+Use `focus_files` with `action: "focus"`, the selected `file` or `anchors`, `rangeMode` (depth, strength, impact, full), `lower`, `upper` or `all`. Direction is incoming, outgoing or both. Impact follows consumers. Strength uses a normalized 0–1 interval. For multiple failures select `anchorGroup: "failures"`. To select verified regression candidates, set `checkAffected: true` in impact mode. Read `get_selection` with `navigation: true` for the actual paths, candidates and active explanation. Wait for the matching view to report readiness. Respect manual navigation and the user's Follow agent choice.
+
+## Shared ChatGPT connection
+
+The existing LiquidAIty connection provides project tools. Use Main for project questions. For software engineering, use connection_status and the exact CodeForest repository and dedicated Codex thread. An ordinary LiquidAIty login grants no repository rights. Never route a platform request to the Trading team. Only submit an explicitly approved prompt to the selected repository. Preserve its request ID and check the recorded outcome before any retry. See the Agent Integration Wiki for scopes and evidence.

@@ -1,0 +1,3 @@
+- insert:
+    - id: codeforest-dsh-mcp
+      name: '@codeforest/dsh-mcp'

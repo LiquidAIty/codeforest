@@ -1,0 +1,13 @@
+{
+  "name": "codeforest",
+  "version": "1.2.2",
+  "description": "Explore a local repository, propose implementation targets, inspect Git changes and review test evidence with the coding agent.",
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "CodeForest",
+    "shortDescription": "Plan changes on a live graph and review Git and tests.",
+    "brandColor": "#60d995",
+    "logo": "./assets/hex.svg"
+  }
+}

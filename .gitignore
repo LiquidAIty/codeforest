@@ -1,0 +1,30 @@
+# Dependencies and generated output
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+.vite/
+coverage/
+*.tsbuildinfo
+*.log
+.tsbuildinfo
+
+# Local runtime state and secrets
+.env*
+**/.env*
+.venv/
+__pycache__/
+.codeforest/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.db
+
+# Host-specific generated plugin bundles
+graph-ui/integrations/dsh/lib/
+graph-ui/integrations/dsh-mcp/node_modules/
+
+# Migration / acceptance artifacts are kept outside this repository.
+Acceptance-*/
+verification/
+recovered/
