@@ -32,6 +32,38 @@ async function bridge(route,{method='GET',body,timeoutMs=30000}={}){
   return value;
 }
 
+const surfaceFile=path.join(path.dirname(bridgeFile),'open-dsh-sessions.json');
+const surfaceTtl=20000;
+const canonicalRoot=value=>{try{return fs.realpathSync.native(value);}catch{return path.resolve(value);}};
+const sameRoot=(a,b)=>{try{return canonicalRoot(a)===canonicalRoot(b);}catch{return false;}};
+function surfaceState(){
+  try{
+    const state=JSON.parse(fs.readFileSync(surfaceFile,'utf8'));
+    return state?.version===1&&Array.isArray(state.surfaces)?state.surfaces:[];
+  }catch{return [];}
+}
+function saveSurfaceState(surfaces){
+  fs.mkdirSync(path.dirname(surfaceFile),{recursive:true,mode:0o700});
+  const draft=surfaceFile+'.'+randomUUID();
+  fs.writeFileSync(draft,JSON.stringify({version:1,surfaces}),{mode:0o600,flag:'wx'});
+  fs.renameSync(draft,surfaceFile);
+}
+/** Record one actually mounted CodeForest surface. This is an expiring presence signal, not a session binding. */
+export function rememberOpenDshSurface(root,token,sessionId,now=Date.now()){
+  if(typeof token!=='string'||!/^[a-f0-9-]{20,80}$/i.test(token))throw Error('invalid_surface_token');
+  const key=canonicalRoot(root);
+  const current=surfaceState().filter(item=>now-item.at<=surfaceTtl&&item.token!==token);
+  if(sessionId!==null){
+    if(typeof sessionId!=='string'||!/^[A-Za-z0-9_-]{8,200}$/.test(sessionId))throw Error('invalid_session');
+    current.push({root:key,token,sessionId,at:now});
+  }
+  saveSurfaceState(current);
+}
+function openDshSurfaces(root,now=Date.now()){
+  return surfaceState().filter(item=>now-item.at<=surfaceTtl&&item.root===canonicalRoot(root));
+}
+export const __testing={surfaceFile,surfaceTtl};
+
 const textOf=content=>Array.isArray(content)?content.filter(part=>part?.type==='text'&&typeof part.text==='string').map(part=>part.text).join('\n'):'';
 const reasoningOf=content=>Array.isArray(content)?content.filter(part=>part?.type==='reasoning'&&typeof part.text==='string').map(part=>part.text).join('\n'):'';
 const marker=id=>'[CodeForest request '+id+']';
@@ -78,74 +110,75 @@ export class DeepSeekCoder{
   constructor(binding,store){
     this.binding=binding;this.store=store;this.root=binding.root;
     this.directory=stateRoot(binding.root,binding.repositoryId);
-    this.file=path.join(this.directory,'deepseek-session.json');
-    this.sessionId=this.#load()?.sessionId||null;
-    this.sessionCwd=this.#load()?.cwd||null;
-    this.creating=null;
+    this.sessionId=null;
     this.current=null;
   }
-  #load(){try{return JSON.parse(fs.readFileSync(this.file,'utf8'));}catch{return null;}}
-  #save(){fs.writeFileSync(this.file,JSON.stringify({sessionId:this.sessionId,cwd:this.sessionCwd}),{mode:0o600});}
   report(job){
-    return {repositoryId:this.binding.repositoryId,coderId:'deepseek',threadId:this.sessionId,requestId:job.requestId,
+    return {repositoryId:this.binding.repositoryId,coderId:'deepseek',threadId:job.threadId,requestId:job.requestId,
       state:job.state,progress:job.progress,finalResponse:job.finalResponse,activity:job.activity,
       prompt:job.prompt,created:job.created,updated:job.updated,completedAt:job.completedAt||null,
       approval:job.approval||'approved',approvedAt:job.approvedAt||null,failure:job.failure||null,mode:job.mode||'task'};
   }
-  async ensureSession(){
-    if(this.sessionId)return this.sessionId;
-    if(this.creating)return this.creating;
-    this.creating=(async()=>{
-      const created=await bridge('/create',{method:'POST',body:{cwd:this.root}});
-      if(typeof created.sessionId!=='string'||!created.sessionId)throw Error('deepseek_session_unavailable');
-      this.sessionId=created.sessionId;this.sessionCwd=this.root;this.#save();
-      return this.sessionId;
-    })();
-    try{return await this.creating;}finally{this.creating=null;}
-  }
-  async discover(create=false){
+  async discover(){
+    const base={repositoryId:this.binding.repositoryId,label:this.binding.label,coderId:'deepseek',harness:'deepseek',
+      threadId:null,sessionId:null,state:'unavailable',messagePolicy:'approved',nativeGoal:true,goal:null,todos:[],candidates:[]};
+    this.sessionId=null;
     const config=bridgeConfig();
-    if(!config)return {repositoryId:this.binding.repositoryId,label:this.binding.label,coderId:'deepseek',threadId:this.sessionId,
-      state:'unavailable',reason:'dsh_bridge_unavailable',messagePolicy:'approved'};
+    if(!config)return {...base,reason:'dsh_bridge_unavailable'};
+    let candidates=[];
     try{
-      if(!this.sessionId&&create)await this.ensureSession();
-      if(!this.sessionId)return {repositoryId:this.binding.repositoryId,label:this.binding.label,coderId:'deepseek',threadId:null,
-        state:'unavailable',reason:'no_deepseek_session',messagePolicy:'approved'};
       const sessions=await bridge('/sessions');
-      const found=(sessions.items||[]).find(item=>item.sessionId===this.sessionId);
-      if(!found)return {repositoryId:this.binding.repositoryId,label:this.binding.label,coderId:'deepseek',threadId:this.sessionId,
-        state:'unavailable',reason:'session_not_found',messagePolicy:'approved'};
-      const state=await bridge('/state?sessionId='+encodeURIComponent(this.sessionId));
-      const events=await bridge('/events?sessionId='+encodeURIComponent(this.sessionId)+'&maxMessages=24');
+      candidates=(Array.isArray(sessions.items)?sessions.items:[]).filter(item=>typeof item.cwd==='string'&&sameRoot(item.cwd,this.root)).map(item=>{
+        const values=item.projections?.values||{};
+        const selection=values.modelSelection?.next||values.modelSelection?.lastUsed||null;
+        return {sessionId:item.sessionId,harness:'deepseek',repository:this.root,cwd:item.cwd,title:values.title||null,
+          model:selection?.model||null,available:item.agentAvailable!==false,running:!!item.running,
+          taskStatus:item.running?'running':item.agentAvailable===false?'unavailable':'idle',nativeGoal:true,
+          goalPhase:values.goal?.goal?.phase||null,connected:false};
+      });
+      const open=[...new Set(openDshSurfaces(this.root).map(item=>item.sessionId))].filter(id=>candidates.some(item=>item.sessionId===id));
+      if(open.length>1)return {...base,reason:'multiple_open_sessions',candidates};
+      if(!open.length)return {...base,reason:candidates.length?'open_codeforest_in_session':'no_session_for_repository',candidates};
+      const sessionId=open[0];
+      const found=candidates.find(item=>item.sessionId===sessionId);
+      if(!found?.available)return {...base,reason:'session_unavailable',candidates};
+      const state=await bridge('/state?sessionId='+encodeURIComponent(sessionId));
+      const events=await bridge('/events?sessionId='+encodeURIComponent(sessionId)+'&maxMessages=24');
       const activity=activityFrom(events.records,state);
       let details={};
-      try{details=(await bridge('/projections?sessionId='+encodeURIComponent(this.sessionId)))?.values||{};}catch{}
+      try{details=(await bridge('/projections?sessionId='+encodeURIComponent(sessionId)))?.values||{};}catch{}
       const selection=details.modelSelection?.next||details.modelSelection?.lastUsed||null;
-      this.sessionCwd=found.cwd||this.sessionCwd;this.#save();
-      return {repositoryId:this.binding.repositoryId,label:this.binding.label,coderId:'deepseek',threadId:this.sessionId,
-        harness:'deepseek',sessionId:this.sessionId,state:'ready',cwd:found.cwd||details.workingDirectory||null,
-        repository:found.cwd||details.workingDirectory||this.sessionCwd,title:details.title||null,model:selection?.model||null,
+      this.sessionId=sessionId;
+      return {...base,threadId:sessionId,sessionId,state:'ready',cwd:found.cwd,repository:found.cwd,
+        title:details.title||found.title,model:selection?.model||null,
         modelSelection:selection,permission:details.permissions?.currentValue||null,
         active:!!state.running,taskStatus:state.running?'running':Array.isArray(state.pendingInput)&&state.pendingInput.length?'waiting_for_input':'idle',
-        goal:details.goal||null,todos:Array.isArray(details.todos)?details.todos:[],messagePolicy:'approved',activity};
+        goal:details.goal||null,todos:Array.isArray(details.todos)?details.todos:[],activity,
+        candidates:candidates.map(item=>({...item,connected:item.sessionId===sessionId}))};
     }catch(error){
-      return {repositoryId:this.binding.repositoryId,label:this.binding.label,coderId:'deepseek',threadId:this.sessionId,
-        state:'unavailable',reason:String(error?.message||error).slice(0,180),messagePolicy:'approved'};
+      return {...base,reason:String(error?.message||error).slice(0,180),candidates};
     }
   }
-  assertSession(a){
-    if(a.repositoryId!==this.binding.repositoryId||a.threadId!==this.sessionId||
+  assertRequest(a){
+    if(!a||typeof a.requestId!=='string'||!a.requestId)throw Error('uuid_required');
+    if(a.repositoryId!==this.binding.repositoryId||typeof a.threadId!=='string'||!a.threadId||
       a.coderId!==undefined&&a.coderId!=='deepseek')throw Error('target_mismatch');
   }
   assertTarget(a){
-    if(!a||typeof a.requestId!=='string'||!a.requestId)throw Error('uuid_required');
-    this.assertSession(a);
+    this.assertRequest(a);
+    if(a.threadId!==this.sessionId)throw Error('target_mismatch');
+  }
+  assertThread(a){
+    if(!a||a.repositoryId!==this.binding.repositoryId||typeof a.threadId!=='string'||!a.threadId||
+      a.coderId!==undefined&&a.coderId!=='deepseek'||a.threadId!==this.sessionId)throw Error('target_mismatch');
   }
   async authorGoal(a){
-    this.assertSession(a);
+    // Native Goal calls carry no requestId; validate their exact live session instead.
+    this.assertThread(a);
+    const sessionId=a.threadId;
     let result;
     try{
-      result=await bridge('/goal',{method:'POST',body:{sessionId:this.sessionId,objective:a.objective,
+      result=await bridge('/goal',{method:'POST',body:{sessionId,objective:a.objective,
         ...(a.maxGoalRounds===undefined?{}:{maxGoalRounds:a.maxGoalRounds}),
         ...(a.expectedGoalId===undefined?{}:{expectedGoalId:a.expectedGoalId}),
         ...(a.expectedRevision===undefined?{}:{expectedRevision:a.expectedRevision})},timeoutMs:30000});
@@ -154,9 +187,9 @@ export class DeepSeekCoder{
       if(message==='goal_conflict')throw Error('goal_conflict');
       throw Error('provider_unavailable');
     }
-    if(!result?.ok)return {repositoryId:this.binding.repositoryId,coderId:'deepseek',threadId:this.sessionId,
+    if(!result?.ok)return {repositoryId:this.binding.repositoryId,coderId:'deepseek',threadId:sessionId,
       error:result?.error||'goal_unavailable',goal:result?.goal||null};
-    return {repositoryId:this.binding.repositoryId,coderId:'deepseek',threadId:this.sessionId,
+    return {repositoryId:this.binding.repositoryId,coderId:'deepseek',threadId:sessionId,
       action:result.action,goal:result.goal};
   }
   digest(a){
@@ -165,6 +198,7 @@ export class DeepSeekCoder{
   }
   async submit(a,sender){
     this.assertTarget(a);
+    const sessionId=a.threadId;
     const prior=this.store.get(a.requestId);
     if(prior){
       if(prior.digest!==this.digest(a)||prior.threadId!==a.threadId)throw Error('request_conflict');
@@ -181,7 +215,7 @@ export class DeepSeekCoder{
       approval:'approved',approvedAt:now,created:now,updated:now,files:a.files||[],tests:a.tests||[],preserve:a.preserve||[]};
     this.store.reserve(job);
     try{
-      await bridge('/prompt',{method:'POST',body:{sessionId:this.sessionId,requestId:a.requestId,
+      await bridge('/prompt',{method:'POST',body:{sessionId,requestId:a.requestId,
         prompt:marker(a.requestId)+'\n\n'+a.prompt,mode:'queue'},timeoutMs:30000});
       job.state='running';job.updated=new Date().toISOString();this.store.update(job);this.current=job;
     }catch(error){
@@ -191,7 +225,7 @@ export class DeepSeekCoder{
     return this.report(job);
   }
   async status(a){
-    this.assertTarget(a);
+    this.assertRequest(a);
     const job=this.store.get(a.requestId);
     if(!job||job.threadId!==a.threadId||job.coderId!=='deepseek')throw Error('unknown_request');
     if(TERMINAL.has(job.state))return this.report(job);
@@ -215,7 +249,7 @@ export class DeepSeekCoder{
     }catch{return this.report({...job,state:'outcome_unknown'});}
   }
   async cancel(a){
-    this.assertTarget(a);
+    this.assertRequest(a);
     const job=this.store.get(a.requestId);
     if(!job||job.threadId!==a.threadId||job.coderId!=='deepseek')throw Error('unknown_request');
     await bridge('/cancel',{method:'POST',body:{sessionId:a.threadId}});

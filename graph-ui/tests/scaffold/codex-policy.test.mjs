@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
-import {mkdtempSync} from 'node:fs';
+import {mkdirSync,mkdtempSync,writeFileSync} from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {CodexSession} from '../../server/codex-session.mjs';
@@ -12,6 +12,11 @@ import {CodexActivity} from '../../server/codex-activity.mjs';
 import {Coding,repositoryIdentity} from '../../server/coding.mjs';
 
 const root=process.cwd();
+function selectThread(folder,repositoryId,threadId){
+  const dir=path.join(folder,'.git','codeforest',repositoryId);
+  mkdirSync(dir,{recursive:true});
+  writeFileSync(path.join(dir,'thread.json'),JSON.stringify({threadId,threadKind:'existing'}));
+}
 test('projects public host progress and exact file actions without MCP calls or raw reasoning',()=>{
   const live=new CodexActivity(root);
   live.observe('item/reasoning/textDelta',{itemId:'summary',delta:'private reasoning'});
@@ -122,6 +127,7 @@ test('task still requires admission and command issues survive later success and
     async connect(){return {threadId,permission:'workspaceWrite'};}
     async submit(){turns++;return turnId;}
   }
+  selectThread(folder,repositoryId,threadId);
   const c=new Coding(binding,()=>{},Transport);await c.connect();
   const a={repositoryId,threadId,requestId:randomUUID(),approved:true,prompt:'Inspect the sample',expectedHead:'a'.repeat(40),expectedBranch:'main'};
   assert.throws(()=>c.offer({...a,approved:false}),/not_authorized/);
@@ -160,6 +166,7 @@ test('trust is opt-in for one identity, repository and thread and cannot promote
     async submit(input,message){sent.push({input,message});return randomUUID();}
     async bindThread(id){return {threadId:id,permission:'workspaceWrite'};}
   }
+  selectThread(folder,repositoryId,threadId);
   const c=new Coding(binding,()=>{},Transport);await c.connect();
   const a={repositoryId,threadId,requestId:randomUUID(),approved:true,mode:'message',prompt:'What changed?',expectedHead:'a'.repeat(40),expectedBranch:'main'};
   const baseline={head:a.expectedHead,branch:'main',entries:[]};
@@ -187,17 +194,26 @@ test('trust is opt-in for one identity, repository and thread and cannot promote
   next.observe('turn/completed',{turn:{id:turnId,status:'completed'}});
   next.setTrust(null);assert.equal(next.trusted(scope),false);
   next.setTrust(scope);await next.selectThread(randomUUID());assert.equal(next.trusted(scope),false);
+  assert.equal((await next.status(b)).finalResponse,'Fixture reply');
   assert.equal(next.store.get(b.requestId).finalResponse,'Fixture reply');
   assert.equal(next.store.get(a.requestId).approval,'declined');
   next.store.close();
 });
-test('a saved session that cannot resume is never silently replaced',async()=>{
+test('a missing selection stays unbound until an existing conversation is chosen, and a saved one that cannot resume is never replaced',async()=>{
   const folder=mkdtempSync(path.join(os.tmpdir(),'cf-missing-'));
   execFileSync('git',['init','-q',folder],{windowsHide:true});
   const b={root:folder,repositoryId:randomUUID(),identity:repositoryIdentity(folder),write:true,managed:false};
-  const id=randomUUID(),seen=[];
-  class Transport{async connect(saved){seen.push(saved);if(saved)throw Error('empty_thread_unavailable');return {threadId:id};}}
-  const first=new Coding(b,()=>{},Transport);await first.connect();first.store.close();
+  const id=randomUUID(),seen=[];let started=0;
+  class Transport{
+    async start(){started++;}
+    async connect(saved){seen.push(saved);if(saved)throw Error('empty_thread_unavailable');throw Error('should_not_auto_start');}
+    async bindThread(threadId){return {threadId,permission:'workspaceWrite',title:'Chosen conversation'};}
+  }
+  const first=new Coding(b,()=>{},Transport);await first.connect();
+  assert.equal(first.connection,'unbound');assert.equal(first.threadId,null);assert.equal(started,1);assert.deepEqual(seen,[]);
+  await first.selectThread(id);
+  assert.equal(first.connection,'ready');assert.equal(first.threadId,id);assert.equal(first.title,'Chosen conversation');
+  first.store.close();
   const next=new Coding(b,()=>{},Transport);await assert.rejects(next.connect(),/empty_thread_unavailable/);
-  assert.deepEqual(seen,[undefined,id]);assert.equal(next.threadId,id);next.store.close();
+  assert.deepEqual(seen,[id]);assert.equal(next.threadId,id);next.store.close();
 });

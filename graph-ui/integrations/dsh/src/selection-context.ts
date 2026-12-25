@@ -64,7 +64,7 @@ function describe(view: SelectionView): string {
 }
 
 export function installSelectionContext(ctx: any): void {
-  const workingDirectory = ctx.get?.('workingDirectory') ?? ctx.workingDirectory;
+  const workingDirectory = ctx.workingDirectory;
   if (!workingDirectory || typeof ctx.on !== 'function') return;
   const base = (process.env.CODEFOREST_WORKSPACE_URL || DEFAULT_BASE).replace(/\/$/, '');
   const delivered = new WeakMap<object, string>();

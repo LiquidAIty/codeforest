@@ -65,6 +65,8 @@ codex plugin add codeforest@codeforest-local
 
 Start a new Codex session and open the printed URL in Codex Preview. The Codex plugin loads its stdio bridge (`scripts/mcp.mjs`), which targets the same local HTTP endpoint and can launch the shared service if it is not running.
 
+CodeForest does not create a Codex conversation for discovery. Until an existing idle native conversation is explicitly selected from the Inspector's conversation list, Codex reports `unbound` with no session ID and cannot receive messages or Goals. Changing the selected conversation keeps older receipts readable by their original `threadId`; a new task is pinned to the conversation selected when it was submitted.
+
 Without the plugin, Codex can connect directly to the HTTP MCP endpoint:
 
 ```toml
@@ -84,7 +86,7 @@ The DeepSeek adapter is provided by:
 
 The host profile links those directories to the CodeForest workspace. Both adapters point at the same server and endpoints as Codex. The DSH adapter keeps a legacy `deepgraph` MCP registration for already-installed skills while publishing the new `codeforest` registration.
 
-The DSH adapter also exposes an authenticated loopback bridge to DSH's native `sessionController`. The provider uses it to discover a ready DeepSeek Harness session for the repository, send approved `submit_prompt` messages, read real session activity, and retrieve the completed reply through `work_status` and `recent_requests`. DSH owns the session and the native queue. CodeForest keeps its existing per-worktree receipt store and Goal specification; it does not copy DSH transcripts, create a second Goal database, or replace DSH's messaging runtime. `connected_coder` returns both the Codex thread and the DeepSeek session in its `coders` list, including actual repository, session, harness, model, permissions, native Goal/TODOs where supported, task status, public Activity and completed response. Codex remains available when the DSH window is closed; the DeepSeek coder shows `unavailable` until DSH is running.
+The DSH adapter also exposes an authenticated loopback bridge to DSH's native `sessionController`. While a CodeForest surface is open in a DeepSeek session, it publishes an expiring local presence signal for the session and its verified repository. Discovery targets only that exact open session; it never reads a stored session ID, creates a background session, or selects among same-repository sessions when more than one CodeForest surface is open. Sessions without an open CodeForest surface remain `candidates`, not connected coders. The Settings tab shows the active session title; switching sessions in DSH changes the target. The provider uses the bridge to send approved `submit_prompt` messages and read real session Activity and the completed reply through `work_status` and `recent_requests`. DSH owns sessions, Goals and the native queue; CodeForest keeps its per-worktree receipt store and does not copy DSH transcripts or create a second Goal database. Receipts stay pinned to their original session ID after a switch. `connected_coder` returns both the Codex selection and the DeepSeek session in `coders`, including repository, session, harness, title, model, permissions, native Goal capability and TODOs where supported, task status, public Activity and completed response. Codex remains available when the DSH window is closed; DeepSeek reports `unavailable` when its open surface cannot be verified.
 
 The reusable DeepSeek PromptSpec skill is `.agents/skills/promptspec/SKILL.md`. It covers reading a Goal's PromptSpec, authoring a right-sized one from the human's request and CodeForest selection, and placing the full text in the native Goal for execution. It leaves the native DSH Goal loop in charge and never writes a separate specification file.
 
@@ -94,7 +96,7 @@ The reusable DeepSeek PromptSpec skill is `.agents/skills/promptspec/SKILL.md`. 
 cd C:\Projects\CodeForest\graph-ui
 npm run check
 npm run test:unit
-node --test tests/scaffold/codex-policy.test.mjs tests/scaffold/comparison.test.mjs tests/scaffold/connected-coder.test.mjs tests/scaffold/dsh-workspace-origin.test.mjs tests/scaffold/entity-discovery.test.mjs tests/scaffold/graph-rail.test.mjs tests/scaffold/graph-store.test.mjs tests/scaffold/repo-watch.test.mjs tests/scaffold/repository-editor.test.mjs tests/scaffold/review-policy.test.mjs
+node --test tests/scaffold/codex-policy.test.mjs tests/scaffold/comparison.test.mjs tests/scaffold/connected-coder.test.mjs tests/scaffold/deepseek-binding.test.mjs tests/scaffold/dsh-workspace-origin.test.mjs tests/scaffold/entity-discovery.test.mjs tests/scaffold/graph-rail.test.mjs tests/scaffold/graph-store.test.mjs tests/scaffold/repo-watch.test.mjs tests/scaffold/repository-editor.test.mjs tests/scaffold/review-policy.test.mjs
 ```
 
 `npm run build` runs the TypeScript check and the production Vite build. Generated `dist/`, `node_modules/`, `.vite/`, and the built DSH surface are intentionally ignored by Git.

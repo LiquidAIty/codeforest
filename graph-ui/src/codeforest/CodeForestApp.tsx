@@ -75,8 +75,8 @@ function combineWork(...sources:(LiveWorkSnapshot|null|undefined)[]):LiveWorkSna
   return {available:true,commands:activeCommands,messages:[...messages.values()],active:activeCommands.filter(command=>command.state==='running').length};
 }
 
-type NativeContext={sessionId?:string;nativeGoal?:NativeGoalProjection|null;nativeTodos?:readonly NativeTodo[]|null;liveWork?:LiveWorkSnapshot|null};
-export default function CodeForestApp({sessionId,nativeGoal,nativeTodos,liveWork}:NativeContext={}){
+type NativeContext={sessionId?:string;sessionTitle?:string;nativeGoal?:NativeGoalProjection|null;nativeTodos?:readonly NativeTodo[]|null;liveWork?:LiveWorkSnapshot|null};
+export default function CodeForestApp({sessionId,sessionTitle,nativeGoal,nativeTodos,liveWork}:NativeContext={}){
   const [folder,setFolder]=useState('');
   function switchFolder(root:string){
     if(!window.__CODEFOREST_API_BASE__){
@@ -86,10 +86,10 @@ export default function CodeForestApp({sessionId,nativeGoal,nativeTodos,liveWork
     rememberRepository(root);
     bindWorkspace(root);setFolder(root);
   }
-  return <Repository key={folder} switchFolder={switchFolder} sessionId={sessionId} nativeGoal={nativeGoal} nativeTodos={nativeTodos} liveWork={liveWork}/>;
+  return <Repository key={folder} switchFolder={switchFolder} sessionId={sessionId} sessionTitle={sessionTitle} nativeGoal={nativeGoal} nativeTodos={nativeTodos} liveWork={liveWork}/>;
 }
 
-function Repository({switchFolder,sessionId,nativeGoal,nativeTodos,liveWork}:{switchFolder:(f:string)=>void}&NativeContext){
+function Repository({switchFolder,sessionId,sessionTitle,nativeGoal,nativeTodos,liveWork}:{switchFolder:(f:string)=>void}&NativeContext){
   const initialized=useRef(false);
   const [repo,setRepo]=useState<RepoInfo|null>(null);
   const [inventory,setInventory]=useState<Inventory|null>(null);
@@ -937,7 +937,7 @@ function Repository({switchFolder,sessionId,nativeGoal,nativeTodos,liveWork}:{sw
     </>}
     {!inspected&&tab==='Project'&&<>
       <CoderReview connection={connection} show={highlight}/>
-      <SettingsView switchFolder={folder=>{if(!drafts.length||window.confirm('Discard '+drafts.length+' unsaved drafts and switch repository?'))switchFolder(folder);}} repo={repo} indexInfo={index} indexError={indexError} busy={busy} loading={loading} refresh={full=>setRequest(r=>({revision:r.revision+1,full}))}>
+      <SettingsView switchFolder={folder=>{if(!drafts.length||window.confirm('Discard '+drafts.length+' unsaved drafts and switch repository?'))switchFolder(folder);}} repo={repo} indexInfo={index} indexError={indexError} busy={busy} loading={loading} refresh={full=>setRequest(r=>({revision:r.revision+1,full}))} sessionId={sessionId} sessionTitle={sessionTitle}>
       <small>Conversation · {connection.coder?.threadId||'None'}<br/>Sandbox · {connection.coder?.permission||'Unavailable'}
       {connection.coder?.incoming&&<><br/>Request · {connection.coder.incoming.id}<br/>Revision · {connection.coder.incoming.head}</>}</small>
       {inventory&&<details><summary>CodeGraph · {missing.length} missing or malformed</summary>

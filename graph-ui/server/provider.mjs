@@ -178,7 +178,15 @@ export class Destination {
   async local(action,id,answer){
     const c=this.coder;
     if(action==='status')return this.localState();
-    if(['trust','revoke-trust','threads','select-thread'].includes(action)){
+    if(action==='session-status')return {deepseek:await this.deepseek.discover()};
+    if(action==='threads'||action==='select-thread'){
+      required(this.b.write&&!this.b.managed&&(c.connection==='ready'||c.connection==='unbound')&&!c.current&&!this.pending,'thread_busy');
+      c.check();
+      if(action==='threads')return {...this.localState(),threads:await c.session.conversations()};
+      await c.selectThread(answer);
+      return this.localState();
+    }
+    if(['trust','revoke-trust'].includes(action)){
       required(id&&id===c.threadId,'target_mismatch');
       c.check();
       if(action==='revoke-trust')c.setTrust(null);
@@ -186,10 +194,6 @@ export class Destination {
         const m=this.localState().messaging;
         required(m?.canTrust&&answer===m.key&&this.caller&&c.connection==='ready','invalid_identity');
         c.setTrust(this.caller);
-      }else{
-        required(this.b.write&&!this.b.managed&&c.connection==='ready'&&!c.current&&!this.pending,'thread_busy');
-        if(action==='threads')return {...this.localState(),threads:await c.session.conversations()};
-        await c.selectThread(answer);
       }
       return this.localState();
     }
@@ -242,9 +246,9 @@ export class Destination {
     }
     if(name==='connected_coder'){
       const codexInfo=coder.info(),codexActivity=coder.liveActivity.snapshot(coder.connection==='ready',!!coder.current);
-      const deepseek=await this.deepseek.discover(!!scope);
+      const deepseek=await this.deepseek.discover();
       const codex={...codexInfo,coderId:'codex',harness:'codex',repository:root,sessionId:codexInfo.threadId,
-        permission:codexInfo.permission||null,goal:null,
+        title:codexInfo.title||null,permission:codexInfo.permission||null,nativeGoal:false,goal:null,
         taskStatus:coder.current?.state||(coder.connection==='ready'?'idle':coder.connection),
         completedResponse:lastCompleted(coder.store,coder.threadId),activity:codexActivity};
       const deepseekCoder={...deepseek,
@@ -253,15 +257,16 @@ export class Destination {
         activity:codexActivity,coders:[codex,deepseekCoder]};
     }
     if(name==='recent_requests'){
-      required(a.threadId===coder.threadId||a.threadId===this.deepseek.sessionId,'target_mismatch');
+      required(a.threadId===coder.threadId||a.threadId===this.deepseek.sessionId||coder.store.list(a.threadId,0,sender).length>0,'target_mismatch');
       const selected=coder.store.list(a.threadId,a.offset,sender);
-      if(a.threadId!==this.deepseek.sessionId)for(const item of selected)if(!terminalState(item.state)&&item.approval!=='pending'&&item.requestId!==coder.current?.requestId)item.state='outcome_unknown';
+      for(const item of selected)if(item.coderId==='codex'&&item.threadId!==coder.threadId&&!terminalState(item.state)&&
+        item.approval!=='pending'&&item.requestId!==coder.current?.requestId)item.state='outcome_unknown';
       return {repositoryId:b.repositoryId,threadId:a.threadId,items:selected};
     }
     if(name==='author_goal'){
       required(a.approved===true,'execution_not_authorized');
       required(a.coderId==='deepseek','coder_does_not_support_native_goal');
-      const info=await this.deepseek.discover(false);
+      const info=await this.deepseek.discover();
       required(info.state==='ready'&&info.threadId===a.threadId,'coder_unavailable');
       return this.deepseek.authorGoal(a);
     }
@@ -270,7 +275,7 @@ export class Destination {
         required(a.approved===true,'execution_not_authorized');
         const current=await this.invoke('repository_status',{repositoryId:b.repositoryId});
         required(current.branch===a.expectedBranch&&current.head===a.expectedHead&&current.head,'stale_revision');
-        const info=await this.deepseek.discover(false);
+        const info=await this.deepseek.discover();
         required(info.state==='ready'&&info.threadId===a.threadId,'coder_unavailable');
         return this.deepseek.submit(a,senderKey(scope));
       }
@@ -300,16 +305,16 @@ export class Destination {
       try{a={...a,view:(await view(root)).view};}catch{/* The owner can open the Inspector later. */}
       return coder.offer({...a,sender});
     }
-    if(name==='work_status'||name==='cancel_work'){
-      if(a.coderId==='deepseek')return name==='work_status'?await this.deepseek.status(a):await this.deepseek.cancel(a);
-      coder.assertTarget(a);
-      if(this.pending?.requestId===a.requestId){
-        if(name==='work_status')return coder.status(a);
-        this.reject(this.pending);
-      }
-      const result=name==='cancel_work'&&coder.current?.requestId===a.requestId?await coder.cancel(a):await coder.status(a);
+    if(name==='work_status'){
+      const result=a.coderId==='deepseek'?await this.deepseek.status(a):await coder.status(a);
       if(result.question)result.question={kind:result.question.kind,questions:result.question.questions,localDecisionRequired:true};
       return result;
+    }
+    if(name==='cancel_work'){
+      if(a.coderId==='deepseek')return this.deepseek.cancel(a);
+      coder.assertTarget(a);
+      if(this.pending?.requestId===a.requestId)this.reject(this.pending);
+      return coder.current?.requestId===a.requestId?await coder.cancel(a):await coder.status(a);
     }
     if(name==='verification_results'){
       if(a.requestId&&this.tests.has(a.requestId))return this.tests.get(a.requestId);

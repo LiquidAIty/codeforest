@@ -8,7 +8,7 @@ type Thread={id:string;name?:string;updatedAt:number};
 type Messaging={account:string;connector:string;key:string;canTrust:boolean;enabled:boolean;canRevoke:boolean};
 type Message={id:string;threadId:string;mode?:string;prompt:string;files?:string[];tests?:string[];preserve?:string[];branch:string;head:string};
 type Question={kind:string;reason?:string;questions?:string[];command?:string;paths?:string[];cwd?:string};
-type State={threadId?:string;label:string;state:string;permission?:string;requestId?:string;liveWork?:LiveWorkSnapshot;
+type State={threadId?:string;title?:string|null;label:string;state:string;permission?:string;requestId?:string;liveWork?:LiveWorkSnapshot;
   messaging?:Messaging;threadKind?:'dedicated'|'existing';threads?:Thread[];incoming?:Message;waiting?:{requestId:string;question:Question}};
 export function useCoder(view:string,enabled:boolean){
   const [coder,set]=useState<State|null>(null);
@@ -63,11 +63,11 @@ export function CoderReview({connection,show}:{connection:ReturnType<typeof useC
   const ready=coder?.state==='ready';
   const label=r?'Waiting for review':q?'Codex needs your attention':
     connection.status==='checking'?'Checking connection…':connection.status==='unavailable'?'Unavailable':
-    !ready?'Disconnected':m?.enabled?'Trusted messages enabled':m?.canTrust?'Connected':'Codex connected';
+    coder?.state==='unbound'?'No Codex conversation selected':!ready?'Disconnected':m?.enabled?'Trusted messages enabled':m?.canTrust?'Connected':'Codex connected';
   const button=(action:string,title:string,disabled=false)=><button type="button" className="dg-inline-button" disabled={busy||disabled}
     onClick={()=>void act(action,answer)}>{title}</button>;
   const missing=q?.kind==='item/fileChange/requestApproval'?!q.paths?.length:!q?.cwd||!q.command;
-  const thread=coder?.threadKind==='existing'?'Selected conversation':'Dedicated conversation';
+  const thread=coder?.state==='unbound'?'No conversation selected':coder?.threadKind==='existing'?'Selected conversation':'Dedicated conversation';
   return <details className="cf-access" open key={r?.id||coder?.waiting?.requestId||'status'}>
     <summary>ChatGPT and Codex</summary>
     <div className={r||q?'cf-amber':'cf-counts'} role="status">{label}</div>
@@ -79,7 +79,7 @@ export function CoderReview({connection,show}:{connection:ReturnType<typeof useC
       <strong>{r.mode==='message'?'Read-only message':'Coding task'}</strong>
       <div>From the shared ChatGPT connector</div>
       <div>{coder.label} / {r.branch}</div>
-      <div title={r.threadId}>{thread} · {r.threadId?.slice(-8)}</div>
+      <div title={r.threadId}>{coder.title?coder.title+' · ':''}{thread} · {r.threadId?.slice(-8)}</div>
       <small>Request {r.id.slice(0,8)}</small>
       <p className="cf-message">{r.prompt}</p>
       {!!r.files?.length&&<button className="dg-inline-button cf-path" onClick={()=>show(r.files!)}>Files · {r.files.join(', ')}</button>}
@@ -114,10 +114,10 @@ export function CoderReview({connection,show}:{connection:ReturnType<typeof useC
     {m?.canTrust?<small>{m.enabled?'Future ordinary messages go straight to Codex.':'Ask for each message. Trust applies only to future read-only messages on this thread.'} Coding tasks need approval.</small>:
       <small>In ChatGPT, ask the connected LiquidAIty plugin to check this repository’s messaging access.</small>}
     <details><summary>Conversation and permissions</summary>
-      <p>{thread} · {coder.threadId?.slice(-8)}</p>
+      {coder.threadId&&<p title={coder.threadId}>{coder.title?coder.title+' · ':''}{thread} · {coder.threadId.slice(-8)}</p>}
       {m&&<small>Account {m.account} · Connector {m.connector}</small>}
       <p>Accept sends one message. Authorize starts one task in the workspace sandbox. Neither grants elevated permissions.</p>
-    {coder.threadId&&coder.state==='ready'&&!r&&!q&&!coder.requestId&&<div className="cf-line">
+    {(coder.state==='ready'||coder.state==='unbound')&&!r&&!q&&!coder.requestId&&<div className="cf-line">
       <button className="dg-inline-button" disabled={busy} onClick={()=>void act('threads')}>List conversations</button>
       {threads&&<><select aria-label="Existing Codex conversation" value={choice} onChange={e=>pick(e.target.value)}>
         <option value="">Choose an idle conversation</option>

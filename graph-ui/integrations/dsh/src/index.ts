@@ -10,6 +10,10 @@ import { installDshBridge } from './dsh-bridge.ts';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const graphUi = path.resolve(here, '..', '..', '..');
 export const codeforestPort = 5288;
+// Cordis only exposes services declared here on the plugin context. Without
+// these injections, reading workingDirectory throws and prevents the bridge
+// (the DeepSeek connection path) from ever starting.
+export const inject = ['workingDirectory', 'sessionController', 'goals'];
 
 export function apply(ctx: any): void {
   ctx.effect(() => {

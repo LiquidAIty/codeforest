@@ -68,7 +68,8 @@ export class CodexSession {
     this.pending.clear();
     child.stdin.end();child.kill();this.observe('disconnect',{});
   }
-  async connect(saved,write,existing=false){
+  async start(write){
+    if(this.child)return;
     const env={...process.env};
     for(const name of ['OPENAI_API_KEY','CODEX_API_KEY','OPENAI_BASE_URL','CODEFOREST_TOKEN'])delete env[name];
     // A standalone CLI started from Codex Desktop does not inherit its OS package identity.
@@ -92,8 +93,11 @@ export class CodexSession {
       this.send({method:'initialized'});
       const account=await this.call('account/read',{refreshToken:false});
       if(account.account?.type!=='chatgpt')throw Error('chatgpt_sign_in_required');
-      return await this.bindThread(saved,write,existing);
     }catch(e){close();throw e;}
+  }
+  async connect(saved,write,existing=false){
+    await this.start(write);
+    return await this.bindThread(saved,write,existing);
   }
   async conversations(id){
     const result=await this.call('thread/list',{cwd:this.root,archived:false,currentAccountOnly:true,useStateDbOnly:true,modelProviders:['openai'],
@@ -111,8 +115,9 @@ export class CodexSession {
       if(!saved||!(await this.conversations(saved)).length)throw Error('thread_unavailable');
       delete params.developerInstructions;
     }
+    let old=null;
     if(saved){
-      const old=await this.call('thread/read',{threadId:saved});
+      old=await this.call('thread/read',{threadId:saved});
       if(!old.thread?.cwd||fs.realpathSync.native(old.thread.cwd)!==fs.realpathSync.native(this.root))throw Error('repository_mismatch');
       if(old.thread.status?.type==='active')throw Error('thread_busy');
     }
@@ -123,7 +128,8 @@ export class CodexSession {
     if(session.modelProvider!=='openai'||session.sandbox?.type!==(write?'workspaceWrite':'readOnly'))throw Error('unsupported_permission_profile_'+session.sandbox?.type);
     if(session.approvalPolicy!==approvalPolicy)throw Error('unsupported_approval_policy');
     this.threadId=session.thread.id;this.model=session.model;this.sandbox=session.sandbox;
-    return {threadId:this.threadId,model:this.model,permission:session.sandbox.type,version:this.version};
+    return {threadId:this.threadId,model:this.model,permission:session.sandbox.type,version:this.version,
+      title:old?.thread?.name||session.thread?.name||null};
   }
   async submit(prompt,message=false){
     const sandboxPolicy=message?{type:'readOnly',networkAccess:false}:this.sandbox;

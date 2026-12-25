@@ -62,7 +62,8 @@ export class Coding {
     this.file=path.join(this.directory,'thread.json');
     const saved=load(this.file);
     this.threadId=saved?.threadId||null;
-    this.threadKind=saved?.threadKind||'dedicated';
+    this.threadKind=saved?.threadKind||'existing';
+    this.title=saved?.title||null;
     this.trust=saved?.trust||null;
     this.current=null;this.recent=new Map();
     this.liveActivity=new CodexActivity(this.root);
@@ -74,15 +75,23 @@ export class Coding {
   }
   async connect(){
     this.check();
-    if(this.connection==='ready')return this.info();
+    if(this.connection==='ready'||this.connection==='unbound')return this.info();
     if(this.connecting)return this.connecting;
     this.connection='connecting';
     this.connecting=(async()=>{
       const saved=load(this.file);
       try{
+        if(!saved?.threadId){
+          // Start only the native transport so the owner can list and choose a real conversation.
+          // A missing selection never creates a hidden coding thread.
+          if(typeof this.session.start==='function')await this.session.start(this.binding.write===true);
+          this.threadId=null;this.title=null;this.threadKind='existing';
+          this.connection='unbound';
+          return this.info();
+        }
         // A missing saved conversation must never silently become a new conversation.
         const caps=await this.session.connect(saved?.threadId,this.binding.write===true,this.threadKind==='existing');
-        this.threadId=caps.threadId;this.model=caps.model;this.permission=caps.permission;
+        this.threadId=caps.threadId;this.model=caps.model;this.permission=caps.permission;this.title=caps.title||saved.title||null;
         this.connection='ready';
         this.saveSelection();
         return this.info();
@@ -92,7 +101,7 @@ export class Coding {
     return this.connecting;
   }
   saveSelection(){
-    save(this.file,{threadId:this.threadId,threadKind:this.threadKind,trust:this.trust});
+    save(this.file,{threadId:this.threadId,threadKind:this.threadKind,title:this.title||null,trust:this.trust});
   }
   setTrust(scope){
     this.check();
@@ -107,27 +116,34 @@ export class Coding {
   }
   async selectThread(id){
     this.check();
-    if(!uuid.test(id)||this.connection!=='ready'||this.current||this.store.pending(this.threadId))throw Error('thread_busy');
+    if(!uuid.test(id)||!['ready','unbound'].includes(this.connection)||this.current||(this.threadId&&this.store.pending(this.threadId)))throw Error('thread_busy');
     if(id===this.threadId)return;
+    const previous=this.connection;
     this.connection='switching';
     try{
+      if(typeof this.session.start==='function')await this.session.start(this.binding.write===true);
       const caps=await this.session.bindThread(id,this.binding.write===true,true);
-      this.threadId=caps.threadId;this.model=caps.model;this.permission=caps.permission;
+      this.threadId=caps.threadId;this.model=caps.model;this.permission=caps.permission;this.title=caps.title||null;
       this.threadKind='existing';this.trust=null;this.saveSelection();
       this.liveActivity=new CodexActivity(this.root);
       this.connection='ready';
     }catch(e){
-      this.connection=this.session.threadId===load(this.file)?.threadId?'ready':'disconnected';
+      this.connection=previous==='ready'&&this.session.threadId===load(this.file)?.threadId?'ready':previous;
       throw e;
     }
   }
   info(){
     const {repositoryId,label}=this.binding;
     return {repositoryId,label,coderId:'codex',threadId:this.threadId||load(this.file)?.threadId||null,
-      threadKind:this.threadKind,state:this.connection,model:this.model,permission:this.permission,requestId:this.current?.requestId||null};
+      threadKind:this.threadKind,title:this.title||null,state:this.connection,model:this.model,permission:this.permission,requestId:this.current?.requestId||null};
+  }
+  assertRequest(a){
+    if(!a||!uuid.test(a.requestId))throw Error('uuid_required');
+    if(a.repositoryId!==this.binding.repositoryId||typeof a.threadId!=='string'||!a.threadId||
+      a.coderId!==undefined&&a.coderId!=='codex')throw Error('target_mismatch');
   }
   assertTarget(a){
-    if(!uuid.test(a.requestId))throw Error('uuid_required');
+    this.assertRequest(a);
     if(a.repositoryId!==this.binding.repositoryId||a.threadId!==this.threadId||!this.threadId||
       a.coderId!==undefined&&a.coderId!=='codex')throw Error('target_mismatch');
   }
@@ -253,7 +269,7 @@ export class Coding {
     }
   }
   async status(a){
-    this.assertTarget(a);
+    this.assertRequest(a);
     const saved=this.store.get(a.requestId);
     const j=terminal.has(saved?.state)||saved?.approval==='pending'?saved:this.recent.get(a.requestId)||saved;
     if(!j||j.threadId!==a.threadId)throw Error('unknown_request');

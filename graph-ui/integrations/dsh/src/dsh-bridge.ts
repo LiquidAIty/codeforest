@@ -33,7 +33,7 @@ function sessionIdOf(value: unknown): string {
 }
 
 export function installDshBridge(ctx: any): void {
-  const sc = ctx.get?.('sessionController') ?? ctx.sessionController;
+  const sc = ctx.sessionController;
   if (!sc) throw new Error('DSH session controller is unavailable.');
 
   const prior = (globalThis as any)[SYMBOL];
@@ -57,12 +57,6 @@ export function installDshBridge(ctx: any): void {
         reply(res, 200, await sc.list({}, signal(20000)));
         return;
       }
-      if (url.pathname === '/create' && req.method === 'POST') {
-        const input = await body(req);
-        if (typeof input.cwd !== 'string' || !input.cwd) throw new Error('invalid_cwd');
-        reply(res, 200, await sc.create({ cwd: input.cwd }, signal(30000)));
-        return;
-      }
       if (url.pathname === '/goal' && req.method === 'POST') {
         const input = await body(req);
         const sessionId = sessionIdOf(input.sessionId);
@@ -78,7 +72,7 @@ export function installDshBridge(ctx: any): void {
           reply(res, 200, { ok: false, error: resolved.error.code || 'session_unavailable' });
           return;
         }
-        const goals = ctx.get?.('goals') ?? ctx.goals;
+        const goals = ctx.goals;
         if (!goals) {
           reply(res, 200, { ok: false, error: 'goal_service_unavailable' });
           return;

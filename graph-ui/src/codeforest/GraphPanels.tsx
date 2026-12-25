@@ -150,7 +150,11 @@ export function GraphPanel(a:{
       const next=new Set(a.types),visible=item.members.some(label=>next.has(label));
       for(const label of item.members)if(visible)next.delete(label);else next.add(label);
       a.setTypes(next);
+      // A type filter has no visible effect while the symbol overlay is Off.
+      // Turning a bucket on should reveal the matching CodeGraph nodes immediately.
+      if(next.size)a.setStructure(true);
     }}/>}
+    <small>Click a pie slice to toggle its files or CodeGraph node types.</small>
     {a.range}
     <label className="cf-symbols">CodeGraph nodes per file <output>{!a.structure?'Off':a.density>=101?'All':a.density}</output>
       <input type="range" aria-label="CodeGraph nodes per file" min={0} max={101} value={a.structure?Math.min(101,a.density):0}
@@ -180,7 +184,7 @@ export function GraphPanel(a:{
         {relations.length>0&&<><small>CodeGraph edges</small><Flags values={relations} active={a.relations} set={a.setRelations}/></>}
       </details>
     </div>
-    {!!a.summaries.length&&<details><summary>Entities · {a.selected.size} / {a.summaries.length}</summary>
+    {!!a.summaries.length&&<details open><summary>Entities · {a.selected.size} / {a.summaries.length}</summary>
       <Flags values={a.summaries.map(v=>v.name)} active={a.selected} set={a.onEntity}/>
     </details>}
     <div className="cf-edit-tools">

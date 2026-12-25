@@ -53,7 +53,7 @@ function ServiceStatus(){
     </small>
   </details>;
 }
-export default function SettingsView({repo,indexInfo,indexError,busy,loading,refresh,switchFolder,children}:{children?:ReactNode;switchFolder:(f:string)=>void;repo:RepoInfo|null;indexInfo:{edges:number;nodes:number;indexed_at:string}|null;
+export default function SettingsView({repo,sessionId,sessionTitle,indexInfo,indexError,busy,loading,refresh,switchFolder,children}:{sessionId?:string;sessionTitle?:string;children?:ReactNode;switchFolder:(f:string)=>void;repo:RepoInfo|null;indexInfo:{edges:number;nodes:number;indexed_at:string}|null;
   indexError:string;busy:boolean;loading:string;refresh:(full:boolean)=>void}) {
   const [prefs, updatePrefs, resetPreferences] = useCodeForestPrefs();
   const film = useLiquidFilmAppearance();
@@ -77,6 +77,7 @@ export default function SettingsView({repo,indexInfo,indexError,busy,loading,ref
   return <div className="dg-settings">
     <details><summary>Repository</summary>
       <small>{repo?.root} · {repo?.branch||'detached'}</small>
+      {sessionId&&<small title={sessionId}>DeepSeek · {sessionTitle||sessionId.slice(-8)}</small>}
       <div className="cf-line">
         {repo?.codeForestRoot&&repo.root!==repo.codeForestRoot&&<button className="dg-inline-button" onClick={()=>void resolveFolder(repo.codeForestRoot!)}>CodeForest source</button>}</div>
       <form className="cf-line" onSubmit={e=>{e.preventDefault();if(path.trim())void resolveFolder(path.trim().replace(/^"|"$/g,''));}}>

@@ -25,6 +25,9 @@ test('a worktree remembers an approved turn and rejects changed inputs without a
     async connect(saved){if(saved)assert.equal(saved,threadId);return {threadId};}
     async submit(){sends++;return turnId;}
   }
+  const stateDir=path.join(root,'.git','codeforest',repositoryId);
+  fs.mkdirSync(stateDir,{recursive:true});
+  fs.writeFileSync(path.join(stateDir,'thread.json'),JSON.stringify({threadId,threadKind:'existing'}));
   const c=new Coding(binding,()=>{},Native);
   t.after(()=>{fs.rmSync(root,{recursive:true,force:true});});
   await c.connect();

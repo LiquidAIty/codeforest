@@ -26,6 +26,7 @@ import { startAssessment, getAssessment, cancelAssessment } from './assessment.m
 import { structuralDependencies } from './structural.mjs';
 import { loadOrBuildIndex, semanticIndexStatus, selectEntities, getFileStructuralConnections, getFileGitStatus, getAssociatedTests, getEntityAtFile } from './semantic-index.mjs';
 import { recordHookActivity, getHookActivity } from './codex-activity.mjs';
+import { rememberOpenDshSurface } from './deepseek-coder.mjs';
 
 const JSON_TYPE = 'application/json; charset=utf-8';
 const CODEGRAPH_UI_ORIGIN = process.env.CODEGRAPH_UI_ORIGIN || 'http://127.0.0.1:9749';
@@ -474,6 +475,17 @@ export function codeForestApi() {
             const {action,requestId,answer}=await body(req,12000);
             try{send(res,200,{coder:await localConnection(root,{action,requestId,answer})});}
             catch(e){send(res,503,{error:/^[a-z_]+$/.test(e.message)?e.message:'Coding connection unavailable.'});}
+            return;
+          }
+          if (url.pathname === '/api/codeforest/dsh-surface' && req.method === 'POST') {
+            if (!origin) { send(res, 403, { error: 'opensurface_origin_required' }); return; }
+            const root=rootOf({},url),payload=await body(req,4096);
+            try{
+              rememberOpenDshSurface(root,payload.token,payload.sessionId??null);
+              send(res,200,{ok:true});
+            }catch(e){
+              send(res,400,{error:/^[a-z_]+$/.test(e.message)?e.message:'invalid_surface'});
+            }
             return;
           }
           if (url.pathname === '/api/codeforest/events' && req.method==='GET') {
