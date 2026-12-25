@@ -637,11 +637,11 @@ function Repository({switchFolder,sessionId,nativeGoal,nativeTodos,liveWork}:{sw
   const activeGitEntry=activeFile?viewGit?.entries.find(entry=>entry.path===activeFile||entry.from===activeFile):undefined;
   const activeGitLabel=!viewGit?'Git status loading…':!activeGitEntry?'Clean':activeGitEntry.deleted?'Deleted':activeGitEntry.untracked?'Untracked':
     activeGitEntry.from?'Renamed':activeGitEntry.staged?'Staged':'Modified';
-  function highlight(files:string[],impactMode=false){
+  function highlight(files:string[],impactMode=false,inspect=true){
     if(!files.length)return;
     remember();setFollow(false);setMode('All');setExtra(new Set(files));
     setRemaining(true);setCurated(true);setFilterEntities(false);setShowEntities(true);setHideTypes(new Set());
-    setNodeId(files.length===1?fileNodeId(files[0]):null);setLinkId(null);setSymbol(null);
+    setNodeId(inspect&&files.length===1?fileNodeId(files[0]):null);setLinkId(null);setSymbol(null);
     setGroup('files');setAnchors(files.map(fileNodeId));
     setFilters({...initialFilters,mode:impactMode?'impact':'depth',depth:[0,0],impact:[0,1],unrestricted:false});
     focus('fit');
@@ -924,7 +924,7 @@ function Repository({switchFolder,sessionId,nativeGoal,nativeTodos,liveWork}:{sw
         </div>}
         <ChangesPanel key={reviewId} plan={reviewPlan} baseline={baseline} setBaseline={setBaseline} status={comparison.status}
           error={signals.gitError||comparison.error} retryGit={signals.retryGit} result={result} projection={projection} inventory={inventory}
-          states={signals.states} checks={checked} toggle={checkedFile} tests={proposedTests} highlight={highlight}
+          states={signals.states} checks={checked} toggle={checkedFile} tests={proposedTests} highlight={(files,impactMode)=>highlight(files,impactMode,false)}
           openSource={openDocument} openTests={()=>{setTab('Review');setReviewMode('tests');}} flags={reviewFlags} toggleFlag={toggleReviewFlag}/>
         <details><summary>CodeGraph · {review.length} to review · {review.filter(e=>e.header!=='review').length} need pairs</summary>
           <div className="cf-line"><select aria-label="CodeGraph scan" value={scanScope} onChange={e=>setScanScope(e.target.value)}>
