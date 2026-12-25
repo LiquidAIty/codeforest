@@ -13,8 +13,8 @@ const MAX_OUTPUT = 6 * 1024 * 1024;
  * paths and the eligible inventory, reads their real bytes and returns facts
  * with hashes and evidence. Persistence stays with graph-store.mjs.
  */
-export function runGraphRail(root, paths, {timeoutMs = 30000} = {}) {
-  const k = knowledge(root, true);
+export function runGraphRail(root, paths, {timeoutMs = 30000, inventorySnapshot} = {}) {
+  const k = inventorySnapshot ?? knowledge(root, true);
   const inventory = new Map(k.inventory.map(item => [item.file, item]));
   const examined = [...new Set(paths)].filter(file => {
     const clean = String(file || '').replaceAll('\\','/').replace(/^\.\//,'');

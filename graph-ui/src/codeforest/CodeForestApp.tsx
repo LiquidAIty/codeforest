@@ -11,7 +11,7 @@
 // Entity: Agent Integration
 // Relationship: Indicates an incoming coding request without moving the graph until the owner opens the local Inspector.
 // Entity: Application Shell
-// Relationship: Keeps the file graph mounted while inline Inspector editing is active, routes Inspector destinations including CLI and surfaces live synchronization state.
+// Relationship: Keeps the file graph mounted during editing and connects host Activity to graph emphasis and camera follow.
 import {EditorGrip} from './WallGrip';
 import {CoderReview,useCoder} from './CoderReview';
 import NativeGoal,{goalSelectionKey,normalizeGoalSelection,readGoalSelection,type NativeGoalProjection,type NativeTodo} from './NativeGoal';
@@ -43,7 +43,7 @@ import {useSignals,type Focus} from './useSignals';
 import {InspectorRange} from './GraphNavigation';
 import {GraphPanel} from './GraphPanels';
 import {rememberRepository, resolveStartupRepository} from './repositoryStartup';
-import CliView,{type LiveWorkSnapshot} from './CliView';
+import CliView,{type LiveWorkSnapshot,type LiveWorkEntry,type LiveWorkMessage} from './CliView';
 import FileContext from './FileContext';
 type Tab='Context'|'CLI'|'Review'|'Project';
 const empty=new Set<string>();
@@ -64,6 +64,17 @@ function fileExtension(file?:string){
   return dot>=0?name.slice(dot).toLowerCase():'Other';
 }
 type Status={nodes:number;edges:number;indexed_at:string;project:string};
+function combineWork(...sources:(LiveWorkSnapshot|null|undefined)[]):LiveWorkSnapshot|null{
+  const available=sources.filter((source):source is LiveWorkSnapshot=>!!source?.available);
+  if(!available.length)return sources.find(Boolean)??null;
+  const commands=new Map<string,LiveWorkEntry>(),messages=new Map<string,LiveWorkMessage>();
+  for(const source of available){
+    for(const command of source.commands)commands.set(command.id,command);
+    for(const message of source.messages||[])messages.set(message.id,message);
+  }
+  const activeCommands=[...commands.values()];
+  return {available:true,commands:activeCommands,messages:[...messages.values()],active:activeCommands.filter(command=>command.state==='running').length};
+}
 
 type NativeContext={sessionId?:string;nativeGoal?:NativeGoalProjection|null;nativeTodos?:readonly NativeTodo[]|null;liveWork?:LiveWorkSnapshot|null};
 export default function CodeForestApp({sessionId,nativeGoal,nativeTodos,liveWork}:NativeContext={}){
@@ -375,7 +386,13 @@ function Repository({switchFolder,sessionId,nativeGoal,nativeTodos,liveWork}:{sw
   },[native,lastFocus]);
   const selectionTarget=node?{kind:node.kind,id:node.id,name:node.name,file:node.file||null,entities:node.entities||[]}
     :link?{kind:'relationship',id:link.id,label:link.label,predicate:link.predicate,source:projection?.byId.get(link.source)?.name||link.source,target:projection?.byId.get(link.target)?.name||link.target}:null;
-  const signals=useSignals(root,graph,receive,{tab,plan,baseline,files:[...checked],tests:proposedTests,entities:[...selected],activeFile,follow,selectionTarget});
+  const signals=useSignals(root,graph,receive,{tab,plan,baseline,files:[...checked],tests:proposedTests,entities:[...selected],activeFile,follow,selectionTarget},(paths,entries)=>{
+    const changed=new Set(paths);
+    const known=new Set(inventory?.inventory.map(file=>file.file));
+    const added=entries.filter(entry=>!known.has(entry.file));
+    if(added.length)setExtra(old=>new Set([...old,...added.map(entry=>entry.file)]));
+    setInventory(old=>old&&{...old,inventory:[...old.inventory.filter(entry=>!changed.has(entry.file)),...entries]});
+  });
   const railEdited=useMemo(()=>new Set(signals.railEvents.flatMap(event=>event.paths||[])),[signals.railEvents]);
   const latestRail=signals.railEvents[0];
   useEffect(()=>{
@@ -385,6 +402,31 @@ function Repository({switchFolder,sessionId,nativeGoal,nativeTodos,liveWork}:{sw
     if(mode!=='All'&&mode!=='Investigation')setMode('All');
   },[latestRail?.id,latestRail?.phase]);
   const connection=useCoder(signals.view,signals.connected&&!window.__CODEFOREST_API_BASE__);
+  const hostWork=liveWork?.available?liveWork:combineWork(connection.coder?.liveWork,signals.activity);
+  const activeWork=useMemo(()=>{
+    if(!hostWork?.available||!root)return [];
+    const now=Date.now(),prefix=root.replaceAll('\\','/')+'/';
+    return hostWork.commands.flatMap(entry=>{
+      if(entry.state==='failed'||entry.state==='complete'&&(!entry.endedAt||now-entry.endedAt>5000))return [];
+      const files=entry.files?.map(value=>{
+        const clean=value.replaceAll('\\','/');
+        return (clean.toLowerCase().startsWith(prefix.toLowerCase())?clean.slice(prefix.length):clean).replace(/^\.\//,'');
+      }).filter(file=>projection?.byId.has(fileNodeId(file)))||[];
+      return files.length?[{...entry,files}]:[];
+    });
+  },[hostWork,projection,root]);
+  const [expiredWork,setExpiredWork]=useState<ReadonlySet<string>>(()=>new Set());
+  useEffect(()=>{
+    const settling=activeWork.filter(entry=>entry.state==='complete');
+    if(!settling.length)return;
+    const elapsed=Date.now();
+    const timer=window.setTimeout(()=>setExpiredWork(old=>new Set([...old,...settling.map(entry=>entry.id)])),
+      Math.max(0,...settling.map(entry=>(entry.endedAt??elapsed)+5000-elapsed)));
+    return ()=>window.clearTimeout(timer);
+  },[activeWork]);
+  const currentWork=activeWork.filter(entry=>!expiredWork.has(entry.id));
+  const activityFiles=new Set(currentWork.flatMap(entry=>entry.files));
+  const activityEdits=new Set(currentWork.filter(entry=>entry.fileEffect==='edit'&&entry.state==='running').flatMap(entry=>entry.files));
   const attention=connection.coder?.incoming||connection.coder?.waiting;
   const comparison=useComparison(signals.git,baseline);
   const result=useMemo(()=>compareFiles(reviewPlan,comparison.status?.entries||[]),[reviewPlan,comparison.status]);
@@ -394,15 +436,16 @@ function Repository({switchFolder,sessionId,nativeGoal,nativeTodos,liveWork}:{sw
     setRemoved(old=>old.length===missing.length&&old.every((e,j)=>e.path===missing[j].path)?old:missing);
   },[comparison.status,inventory]);
   useEffect(()=>{
-    if(!root||signals.treeRevision===0)return;
+    if(!root||signals.inventoryRevision===0)return;
     let current=true;
     const timer=window.setTimeout(()=>{
-      void apiGet<Inventory>('/api/codeforest/graph?refresh=1').then(data=>{
+      const refresh=signals.connected?'':'?refresh=1';
+      void apiGet<Inventory>('/api/codeforest/graph'+refresh).then(data=>{
         if(current&&data.repo===root){setInventory(data);}
       }).catch(e=>{if(current)setProblem(e.message);});
     },35);
     return ()=>{current=false;clearTimeout(timer);};
-  },[root,signals.treeRevision]);
+  },[root,signals.inventoryRevision]);
   const edits=useMemo(()=>new Set(result.changed),[result]);
   const outOfScope=useMemo(()=>[...result.unexpected],[result]);
   const handoffPrompt=reviewPlan?goalHandoffPrompt({goal:nativeGoal,scope:reviewPlan,root,
@@ -411,13 +454,14 @@ function Repository({switchFolder,sessionId,nativeGoal,nativeTodos,liveWork}:{sw
     if(!graph||nodeId||linkId||structuralEdge)return null;
     const files=new Set<string>();
     if(tab==='CLI'){
-      for(const file of signals.writing)files.add(file);
+      for(const entry of activeWork)for(const file of entry.files)files.add(file);
+      for(const file of signals.fresh)files.add(file);
       for(const file of edits)files.add(file);
       if(files.size)for(const link of graph.links){
         const a=link.source.startsWith('file:')?link.source.slice(5):'',b=link.target.startsWith('file:')?link.target.slice(5):'';
         if(files.has(a))files.add(b);if(files.has(b))files.add(a);
       }
-      return files;
+      return files.size?files:null;
     }
     if(tab==='Review'){
       for(const file of result.changed)files.add(file);
@@ -427,7 +471,7 @@ function Repository({switchFolder,sessionId,nativeGoal,nativeTodos,liveWork}:{sw
       return files;
     }
     return null;
-  },[graph,tab,nodeId,linkId,structuralEdge,signals.writing,edits,result,signals.states]);
+  },[graph,tab,nodeId,linkId,structuralEdge,activeWork,signals.fresh,edits,result,signals.states]);
   const verification=useMemo(()=>graph?buildVerificationProjection(graph,signals.states,signals.items):null,[graph,signals.states,signals.items]);
   const eligible=useMemo(()=>{
     if (!graph)return {nodes:[],links:[]};
@@ -524,6 +568,14 @@ function Repository({switchFolder,sessionId,nativeGoal,nativeTodos,liveWork}:{sw
   const review=useMemo(()=>inventory?.inventory.filter(e=>!!e.header&&(scanScope==='all'||(scanScope==='selected'?checked:edits).has(e.file)))||[],[inventory,edits,checked,scanScope]);
   const missing=useMemo(()=>inventory?.inventory.filter(e=>e.header==='missing'||e.header==='malformed')||[],[inventory]);
   const visibleFiles=useMemo(()=>new Set(visible.nodes.flatMap(n=>n.file?[n.file]:[])),[visible]);
+  const lastFollowedWork=useRef('');
+  const target=currentWork.at(-1);
+  const targetFile=target?.files.find(file=>visibleFiles.has(file));
+  useEffect(()=>{
+    if(!follow||editing||freeze||!target||!targetFile||lastFollowedWork.current===target.id)return;
+    lastFollowedWork.current=target.id;
+    setCamera({kind:'focus',id:++seq.current,file:fileNodeId(targetFile)});
+  },[follow,editing,freeze,target,targetFile]);
   const expanded=useMemo(()=>{
     const files=new Set<string>();
     if(structure&&projection)for(const file of visibleFiles){
@@ -653,7 +705,7 @@ function Repository({switchFolder,sessionId,nativeGoal,nativeTodos,liveWork}:{sw
   const readerFile=activeFile&&fileView==='source'&&activeFile===reading?reading:'';
   const contextLabel='Goal';
   const projectTabs:Array<{id:Tab;label:string}>=[
-    {id:'Context',label:contextLabel},{id:'CLI',label:'CLI'},{id:'Review',label:'Review'},{id:'Project',label:'Settings'},
+    {id:'Context',label:contextLabel},{id:'CLI',label:'Activity'},{id:'Review',label:'Review'},{id:'Project',label:'Settings'},
   ];
   const panel=<>
     {!inspected&&<div role="tablist" className="cf-tabs" aria-label="Inspector">
@@ -684,7 +736,7 @@ function Repository({switchFolder,sessionId,nativeGoal,nativeTodos,liveWork}:{sw
     {drafts.length>0&&<div className="cf-drafts">{drafts.map(f=><button key={f} title={'Unsaved · '+f} onClick={()=>{beginEdit(f);}}>● {f.split('/').at(-1)}</button>)}</div>}
     <div key={inspected?'file:'+(nodeId||linkId||structuralEdge)+readerFile:tab==='Project'?tab+attentionVisit:tab} id="cf-panel" role={inspected?undefined:'tabpanel'} aria-labelledby={inspected?undefined:'cf-tab-'+tab}>
     {!projection&&tab!=='Project'&&<small>{problem||'Reading repository…'}</small>}
-      {!inspected&&tab==='CLI'&&<CliView live={liveWork} goal={nativeGoal?.goal||null}/>}
+      {!inspected&&tab==='CLI'&&<CliView live={hostWork} goal={nativeGoal?.goal||null}/>}
     {projection&&inventory&&<>
       {tab==='Context'&&!inspected&&lastFocus?.action==='propose'&&<section aria-label="Proposed changes">
         <div className="cf-line"><strong>Proposed changes</strong><button className="dg-inline-button" onClick={()=>receive(lastFocus,true)}>Show</button></div>
@@ -921,7 +973,7 @@ function Repository({switchFolder,sessionId,nativeGoal,nativeTodos,liveWork}:{sw
           centerFile={centerFile} compass={compass} pose={pose} range={range} onGesture={remember}
           onFrame={id=>{remember();setFollow(false);focus('neighborhood',id);}}
           node={nodeId} edge={linkId} symbol={symbol} camera={camera} checked={plan?result.planned:checked} hasPlan={!!plan} inspected={signals.inspected}
-          changes={edits} fresh={signals.fresh} writing={signals.writing} flash={signals.flash} verification={verification?.statuses}
+          changes={edits} fresh={new Set([...signals.fresh,...activityFiles])} writing={activityEdits} flash={signals.flash} verification={verification?.statuses}
           onSelect={openNode} onLink={pickLink} onDetail={selectDetail}
           onBackground={()=>{if(!editing){remember();if(!impact)setAnchors([]);clearSelection(true);}}} onManual={()=>setFollow(false)}/>}
         {projection&&<GraphNavigation compass={compass} go={navigate} value={filters} update={adjust} maximum={walk.max} ticks={filters.mode==='strength'?new Map():walk.levels}/>}

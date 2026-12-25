@@ -9,6 +9,16 @@ It is one application with two host adapters:
 
 The graph, editor, Git review, verification, and MCP contract are shared. Host-specific session history, goals, activity, and approvals stay with the host.
 
+## Live activity and saves
+
+The **Activity** tab displays the progress and tool activity supplied by the working coder. DeepSeek Harness supplies its visible trajectory. For Codex work launched through CodeForest's connected-coder adapter, CodeForest uses native App Server notifications, including published reasoning summaries. For ordinary Codex sessions that load this plugin, the `PreToolUse`/`PostToolUse` hooks report shell commands and `apply_patch` file paths. Those hooks report no reasoning summaries or command output. Codex may ask you to trust the plugin hooks once after install or update; restart the session to load them.
+
+The companion does not read Codex's private transcript or attach to an already-running Codex Desktop thread. Codex activity is kept in memory and served only through the local Inspector connection. The remote provider and stored coding receipts do not receive command arguments, command output or reasoning summaries from this feed.
+
+An adapter can associate a tool event with exact worktree file paths. Those paths light existing graph nodes, and **Follow agent** can center the view on the current visible file. Shell operations without structured file actions have no reliable node target. A saved file has a separate path to the graph. The filesystem watcher delivers verified inventory changes to the view and the existing Python rail derives source facts in the background. Codebase Memory remains responsible for indexed symbols and relationships.
+
+Other coders can use the portable MCP manifest if their host supports MCP. Automatic Activity and camera following also require a host adapter that supplies its own public events. MCP registration alone provides the repository tools.
+
 ## Requirements
 
 - Git
@@ -49,7 +59,7 @@ codex plugin marketplace add C:\Projects\CodeForest
 codex plugin add codeforest@codeforest-local
 ```
 
-Start a new Codex session and ask Codex to use the `codeforest` MCP tools. Open the URL printed by `npm start` in Codex Preview or a browser for the visual workspace. The plugin's stdio adapter launches the same local CodeForest service if it is not already running.
+Start a new Codex session and open the printed URL in Codex Preview. The Codex plugin loads its stdio bridge (`scripts/mcp.mjs`), which targets the same local HTTP endpoint and can launch the shared service if it is not running.
 
 Without the plugin, Codex can connect directly to the HTTP MCP endpoint:
 
@@ -59,7 +69,7 @@ url = "http://127.0.0.1:5288/api/codeforest/mcp"
 enabled = true
 ```
 
-Do not use both the plugin stdio server and a manual HTTP server under the same name at once.
+Use one registration. When moving from a manual global registration to the plugin, remove the manual entry with `codex mcp remove codeforest` after confirming the installed plugin is enabled. Start a new session to load the plugin registration.
 
 ## Use with DeepSeek Harness
 
@@ -89,7 +99,7 @@ node --test tests/scaffold/codex-policy.test.mjs tests/scaffold/comparison.test.
 - `graph-ui/integrations/dsh-mcp/` — DeepSeek MCP registration.
 - `graph-ui/tests/` — retained focused tests for repository, review, editor, and host boundaries.
 - `graph-ui/tools/` — build/licensing and portable Windows packaging tools.
-- `plugins/codeforest/` — Codex plugin: MCP stdio bridge, skills, and lifecycle hook.
+- `plugins/codeforest/` — Codex plugin: MCP manifest, skills, and lifecycle hooks.
 - `docs/` — CodeForest documentation and the imported CodeGraph authoring chapters.
 - `THIRD_PARTY.md` and `LICENSE` — upstream package and Codebase Memory attribution.
 
@@ -97,5 +107,5 @@ node --test tests/scaffold/codex-policy.test.mjs tests/scaffold/comparison.test.
 
 - CodeForest's semantic candidate retrieval is not wired to CBM's semantic query yet; current CodeForest search remains structural/textual.
 - The standalone React surface is shared with DeepSeek. Codex has the companion window and MCP tools, not a native sidebar slot. Custom in-conversation UI would use MCP Apps, which the installed Codex CLI currently exposes as an under-development feature.
-- Codex read-only MCP annotations and duplicate user-level MCP/server configuration still need completion and are the first handoff items for Codex.
+- The loopback MCP catalog distinguishes read-only queries, investigation events and operations that can replace a proposal or execute tests. The host controls when to prompt, and CodeForest still checks local approval for connected coding tasks.
 - The CodeForest application is ready for development from this checkout; public redistribution still requires the owner's final license review.

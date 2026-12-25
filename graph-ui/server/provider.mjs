@@ -164,6 +164,7 @@ export class Destination {
     const messaging=scope?{account:scope.account.slice(0,16),connector:scope.connector.slice(0,12),
       key:senderKey(scope)+':'+scope.grant,canTrust,enabled:canTrust&&this.coder.trusted(scope),canRevoke:!!this.coder.trust}:undefined;
     return {repositoryId:this.b.repositoryId,label:this.b.label,...this.coder.info(),messaging,incoming:this.pending?approval(this.pending):undefined,
+      liveWork:this.coder.liveActivity.snapshot(this.coder.connection==='ready',!!job),
       waiting:job?.question?{requestId:job.requestId,question:job.question}:undefined};
   }
   async local(action,id,answer){

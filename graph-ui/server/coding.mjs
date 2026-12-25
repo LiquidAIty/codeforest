@@ -1,10 +1,11 @@
 // Entity: Agent Integration
-// Relationship: Binds messages and approved tasks to the selected native thread, preserves request history and prevents duplicate delivery.
+// Relationship: Binds approved work to a native thread and keeps durable receipts separate from local live activity.
 import {Receipts} from './receipts.mjs';
 import {randomUUID,createHash} from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import {CodexSession} from './codex-session.mjs';
+import {CodexActivity} from './codex-activity.mjs';
 import {runGit,gitStatus} from './git-tools.mjs';
 
 // Record outcomes only. Command arguments and output can contain private data.
@@ -64,6 +65,7 @@ export class Coding {
     this.threadKind=saved?.threadKind||'dedicated';
     this.trust=saved?.trust||null;
     this.current=null;this.recent=new Map();
+    this.liveActivity=new CodexActivity(this.root);
     this.session=new Session(this.root,(method,params,msg)=>this.observe(method,params,msg));
     this.connection='disconnected';
   }
@@ -112,6 +114,7 @@ export class Coding {
       const caps=await this.session.bindThread(id,this.binding.write===true,true);
       this.threadId=caps.threadId;this.model=caps.model;this.permission=caps.permission;
       this.threadKind='existing';this.trust=null;this.saveSelection();
+      this.liveActivity=new CodexActivity(this.root);
       this.connection='ready';
     }catch(e){
       this.connection=this.session.threadId===load(this.file)?.threadId?'ready':'disconnected';
@@ -198,6 +201,7 @@ export class Coding {
     job.parentRequestId=prior?.parentRequestId||this.store.parent(a.threadId);
     if(claim)this.store.claim(job);else this.store.reserve(job);
     this.current=job;
+    this.liveActivity=new CodexActivity(this.root);
     if(this.recent.size>=50)this.recent.delete(this.recent.keys().next().value);
     this.recent.set(job.requestId,job);
     let input=a.prompt;
@@ -221,6 +225,7 @@ export class Coding {
     if(!id||j.turnId&&j.turnId!==id)return;
     if(!j.turnId&&method!=='turn/started')return;
     j.turnId=id;
+    this.liveActivity.observe(method,p);
     if(method==='turn/started'){j.state='running';this.record(j);}
     if(method==='permission'){
       j.state=msg.method.includes('requestUserInput')?'waiting_for_input':'waiting_for_approval';

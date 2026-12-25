@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import {execFileSync} from 'node:child_process';
 import {isLiveRepositoryPath} from '../../server/knowledge.mjs';
 import {watchRepository} from '../../server/repo-watch.mjs';
 import {openView,closeViews} from '../../server/visual.mjs';
@@ -50,12 +51,15 @@ test('filesystem events are coalesced and file deletion is reported',async t=>{
 
 test('an open CodeForest view receives working-tree changes without a Git poll',async t=>{
   const root=temporary();
+  execFileSync('git',['init','-q',root],{windowsHide:true});
   const writes=[];
   let close;
   t.after(()=>{closeViews();try{close?.();}catch{}fs.rmSync(root,{recursive:true,force:true});});
   openView(root,'live-view',{writeHead(){},write(chunk){writes.push(String(chunk));},once(_event,fn){close=fn;},end(){}});
   await waitFor(()=>writes.join('').includes('"kind":"connected"'));
   fs.writeFileSync(path.join(root,'new-file.ts'),'// Entity: Agent Integration\n// Relationship: Live file.\nexport const live = true;\n');
-  await waitFor(()=>writes.join('').includes('"kind":"tree-changed"'));
+  await waitFor(()=>writes.join('').includes('"entries":[{"file":"new-file.ts","kind":"file"}]'));
   assert.match(writes.join(''),/"paths":\["new-file\.ts"\]/);
+  fs.rmSync(path.join(root,'new-file.ts'));
+  await waitFor(()=>writes.join('').includes('"entries":[]'));
 });

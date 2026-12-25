@@ -121,13 +121,13 @@ function upsertOne(db,{k,file,hash,kind,status='synced',error=null,now}){
 const message=error=>error instanceof Error?error.message:String(error);
 
 /** Update one or more changed files. Missing files become tombstoned; never copies source text. */
-export function syncGraphPaths(root,paths){
+export function syncGraphPaths(root,paths,inventorySnapshot){
   const file=findGraphStore(root);
   if(!file)return {status:'unavailable',files:0};
   let db;
   try{db=open(file);}catch(error){return {status:'failed',files:0,error:message(error),database:file};}
   try{
-    const k=knowledge(root,true),inventory=new Map(k.inventory.map(item=>[item.file,item]));
+    const k=inventorySnapshot??knowledge(root,true),inventory=new Map(k.inventory.map(item=>[item.file,item]));
     const selected=[...new Set(paths)].filter(item=>typeof item==='string'&&item&&!item.includes('\0'));
     const now=new Date().toISOString();let entities=0,relationships=0,files=0;
     db.exec('BEGIN IMMEDIATE');

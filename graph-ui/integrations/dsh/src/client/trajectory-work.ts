@@ -1,5 +1,5 @@
 // Entity: Agent Integration
-// Relationship: Projects the real Harness trajectory into read-only CLI calls without reading hidden reasoning.
+// Relationship: Projects displayed Harness activity and structured file actions into the shared Activity view.
 import type {LiveWorkEntry, LiveWorkMessage, LiveWorkMessageKind, LiveWorkSnapshot} from '../../../../src/codeforest/CliView.ts';
 
 function textBlocks(content: unknown): string {
@@ -27,6 +27,18 @@ function commandOf(raw: string, name: string): string {
     }
   } catch { /* Some tool arguments are partial while a call is running. */ }
   return raw;
+}
+
+function fileAction(raw:string,name:string):Pick<LiveWorkEntry,'files'|'fileEffect'>{
+  const id=name.toLowerCase();
+  const fileEffect=['read','read_file'].includes(id)?'read':
+    ['edit','edit_file','write','write_file'].includes(id)?'edit':undefined;
+  if(!fileEffect||!raw)return {};
+  try{
+    const args=JSON.parse(raw);
+    const file=args?.file_path??args?.path;
+    return typeof file==='string'&&file?{files:[file],fileEffect}:{};
+  }catch{return {};}
 }
 
 function singleLine(value:string, limit=140):string{
@@ -92,7 +104,7 @@ export function readTrajectoryWork(snapshot: any): LiveWorkSnapshot {
       state:node.isError ? 'failed' : 'complete',
       startedAt:Number.isFinite(node.callTime) ? node.callTime : null,
       endedAt:Number.isFinite(node.time) ? node.time : undefined,
-      output:textBlocks(node.content),
+      output:textBlocks(node.content),...fileAction(raw,name),
     });
   }
   if(Array.isArray(snapshot.partial?.blocks))for(let index=0;index<snapshot.partial.blocks.length;index++){
@@ -111,7 +123,7 @@ export function readTrajectoryWork(snapshot: any): LiveWorkSnapshot {
       id, name, command:commandOf(raw, name), state:'running',
       summary:summaryOf(raw,name),
       startedAt:Number.isFinite(call?.time) ? call.time : null,
-      output:'',
+      output:'',...fileAction(raw,name),
       ...(call?.phase === 'preparing' ? {detail:'Preparing tool call'} : {}),
     });
   }

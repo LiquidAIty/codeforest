@@ -74,6 +74,8 @@ export class CodexSession {
     // A standalone CLI started from Codex Desktop does not inherit its OS package identity.
     // Let the CLI select its own Windows runner. The requested and verified sandbox stays in force.
     if(process.platform==='win32')delete env.CODEX_WINDOWS_REGISTERED_CORE;
+    // The connected-coder path already receives these same tool events through App Server.
+    env.CODEFOREST_MANAGED_CODEX='1';
     const child=this.child=spawn(command(),['app-server','--listen','stdio://'],{
       cwd:this.root,env,windowsHide:true,stdio:['pipe','pipe','ignore']});
     const close=()=>{if(this.child===child)this.close();};

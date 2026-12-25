@@ -25,6 +25,7 @@ import { featureMiniSpec, listSourceFiles } from './features.mjs';
 import { startAssessment, getAssessment, cancelAssessment } from './assessment.mjs';
 import { structuralDependencies } from './structural.mjs';
 import { loadOrBuildIndex, semanticIndexStatus, selectEntities, getFileStructuralConnections, getFileGitStatus, getAssociatedTests, getEntityAtFile } from './semantic-index.mjs';
+import { recordHookActivity, getHookActivity } from './codex-activity.mjs';
 
 const JSON_TYPE = 'application/json; charset=utf-8';
 const CODEGRAPH_UI_ORIGIN = process.env.CODEGRAPH_UI_ORIGIN || 'http://127.0.0.1:9749';
@@ -58,6 +59,24 @@ const tools = [
   ['list_source_files', 'List annotated source/test files, their Entity memberships, and Markdown documents.', { repo: repoProperty }],
   ['get_feature_mini_spec', 'Project a feature Mini Spec from existing Markdown, narrative Relationships, architectural constraints, tests and co-occurring Entities.', { entity: { type: 'string' }, repo: repoProperty }],
 ];
+
+const readOnlyTools = new Set([
+  'get_selection', 'list_entities', 'list_categories', 'get_entity',
+  'get_category_working_set', 'get_file_context', 'get_document_context',
+  'list_documents', 'get_document', 'search_knowledge', 'validate_knowledge',
+  'audit_repository', 'git_status', 'git_diff', 'git_log', 'review_change',
+  'list_source_files', 'get_feature_mini_spec',
+]);
+
+function toolAnnotations(name) {
+  if (readOnlyTools.has(name)) return { readOnlyHint: true, destructiveHint: false };
+  // These reads also publish an investigation event to the open graph.
+  if (name === 'read_source' || name === 'search_cbm') {
+    return { readOnlyHint: false, destructiveHint: false };
+  }
+  // Focus can replace a proposal or finish an armed test run. Repository tests execute local code.
+  return { readOnlyHint: false, destructiveHint: true };
+}
 
 function send(res, status, value, type = JSON_TYPE) {
   res.statusCode = status; res.setHeader('content-type', type); res.setHeader('cache-control', 'no-store');
@@ -460,6 +479,20 @@ export function codeForestApi() {
           if (url.pathname === '/api/codeforest/events' && req.method==='GET') {
             openView(rootOf({},url),url.searchParams.get('view'),res);return;
           }
+          if (url.pathname === '/api/codeforest/activity' && req.method==='GET') {
+            send(res,200,{ok:true,work:getHookActivity(rootOf({},url))});return;
+          }
+          if (url.pathname === '/api/codeforest/activity/hooks' && req.method==='POST') {
+            if(origin||!req.headers['content-type']?.startsWith('application/json')){
+              send(res,403,{error:'Codex activity hooks are local process events.'});return;
+            }
+            const event=await body(req,128000);
+            if(typeof event.repo!=='string'||!event.repo){send(res,400,{error:'repo is required'});return;}
+            const root=rootOf(event,url),work=recordHookActivity(root,event);
+            if(!work){send(res,202,{ok:true,ignored:true});return;}
+            emit(root,{kind:'activity',work});
+            send(res,202,{ok:true,active:work.active});return;
+          }
           if (url.pathname === '/api/codeforest/selection' && req.method==='POST') {
             send(res,200,{ok:reportSelection(rootOf({},url),await body(req))});return;
           }
@@ -478,7 +511,11 @@ export function codeForestApi() {
             }
             if (m.method && String(m.method).startsWith('notifications/')) { res.statusCode = 202; res.end(); return; }
             if (m.method === 'tools/list') {
-              send(res, 200, { jsonrpc: '2.0', id: m.id, result: { tools: tools.map(([name, description, properties]) => ({ name, description, inputSchema: { type: 'object', properties, additionalProperties: true } })) } });
+              const catalog = tools.map(([name, description, properties]) => ({
+                name, description, inputSchema: { type: 'object', properties, additionalProperties: true },
+                annotations: toolAnnotations(name),
+              }));
+              send(res, 200, { jsonrpc: '2.0', id: m.id, result: { tools: catalog } });
               return;
             }
             if (m.method === 'tools/call') {

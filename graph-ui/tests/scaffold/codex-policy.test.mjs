@@ -8,9 +8,51 @@ import {mkdtempSync} from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {CodexSession} from '../../server/codex-session.mjs';
+import {CodexActivity} from '../../server/codex-activity.mjs';
 import {Coding,repositoryIdentity} from '../../server/coding.mjs';
 
 const root=process.cwd();
+test('projects public host progress and exact file actions without MCP calls or raw reasoning',()=>{
+  const live=new CodexActivity(root);
+  live.observe('item/reasoning/textDelta',{itemId:'summary',delta:'private reasoning'});
+  live.observe('item/reasoning/summaryTextDelta',{itemId:'summary',summaryIndex:0,delta:'Checking the source'});
+  live.observe('item/completed',{item:{id:'summary',type:'reasoning',summary:['Checked the source'],content:['private reasoning']}});
+  live.observe('item/completed',{item:{id:'mcp',type:'mcpToolCall',tool:'read_source'}});
+  const read={id:'read',type:'commandExecution',cwd:root,command:'Get-Content src/entry.ts',
+    commandActions:[{type:'read',path:'src/entry.ts'},{type:'read',path:'../outside.ts'},{type:'read',path:'.env'}]};
+  live.observe('item/started',{item:read});
+  assert.equal(live.snapshot(true,true).active,1);
+  live.observe('item/completed',{item:{...read,status:'completed',aggregatedOutput:'private output'}});
+  live.observe('item/started',{item:{id:'edit',type:'fileChange',changes:[{path:'src/new.ts'}]}});
+  assert.deepEqual(live.snapshot(true,true).commands.map(({files,state,fileEffect})=>({files,state,fileEffect})),[
+    {files:['src/entry.ts'],state:'complete',fileEffect:'read'},
+    {files:['src/new.ts'],state:'running',fileEffect:'edit'},
+  ]);
+  const settled=live.snapshot(true,false);
+  assert.equal(settled.commands.length,1);
+  assert.equal(settled.messages[0].text,'Checked the source');
+  assert.doesNotMatch(JSON.stringify(settled),/private reasoning|private output|outside\.ts|\.env/);
+});
+
+test('projects Codex plugin hook calls into shell and edit activity without leaving the worktree',()=>{
+  const live=new CodexActivity(root);
+  assert.equal(live.observeHook({tool:'shell',phase:'start',toolUseId:'hook-1',command:'git status --short'}),true);
+  assert.deepEqual(live.snapshot(true,true).commands.map(({name,command,state})=>({name,command,state})),
+    [{name:'shell',command:'git status --short',state:'running'}]);
+  live.observeHook({tool:'shell',phase:'end',toolUseId:'hook-1',command:'git status --short'});
+  assert.equal(live.observeHook({tool:'edit',phase:'start',toolUseId:'hook-2',cwd:root,
+    files:['src/entry.ts','../outside.ts','.env']}),true);
+  const work=live.snapshot(true,true);
+  assert.equal(work.active,1);
+  assert.deepEqual(work.commands.map(({name,files,fileEffect})=>({name,files,fileEffect})),[
+    {name:'shell',files:[],fileEffect:'read'},
+    {name:'edit',files:['src/entry.ts'],fileEffect:'edit'},
+  ]);
+  live.observeHook({tool:'edit',phase:'end',toolUseId:'hook-2'});
+  assert.equal(live.snapshot(true,true).active,0);
+  assert.doesNotMatch(JSON.stringify(live.snapshot(true,true)),/outside\.ts|\.env/);
+});
+
 for(const write of [true,false])for(const resume of [true,false]){
   test((resume?'resume ':'start ')+(write?'workspace-write':'read-only')+' keeps the sandbox and never asks for commands',async()=>{
     const session=new CodexSession(root,()=>{});

@@ -1,17 +1,17 @@
 // Entity: Agent Integration
-// Relationship: Shows the real Harness CLI trajectory inside its dedicated Inspector tab and links edited files back to the graph.
+// Relationship: Renders public host progress and command activity with shared syntax colors.
 import {useEffect,useMemo,useRef,type CSSProperties} from 'react';
 import {MONACO_SYNTAX as C} from './editorPalette';
 
 export type LiveWorkEntry={id:string;name:string;command:string;summary?:string;state:'running'|'complete'|'failed';
-  startedAt:number|null;endedAt?:number;output:string;detail?:string};
+  startedAt:number|null;endedAt?:number;output:string;detail?:string;files?:string[];fileEffect?:'read'|'edit'};
 export type LiveWorkMessageKind='reasoning'|'assistant'|'user'|'steering'|'context';
 export type LiveWorkMessage={id:string;kind:LiveWorkMessageKind;title:string;text:string;at:number|null;streaming?:boolean;source?:string};
 export type LiveWorkSnapshot={available:boolean;commands:LiveWorkEntry[];messages?:LiveWorkMessage[];active:number};
 export type CommandToken={text:string;kind:'command'|'flag'|'path'|'string'|'number'|'operator'|'plain'};
 
 const MESSAGE_LABEL:Record<LiveWorkMessageKind,string>={
-  reasoning:'Reasoning',assistant:'Agent update',user:'Your message',steering:'Incoming instruction',context:'Context',
+  reasoning:'Reasoning summary',assistant:'Agent update',user:'Your message',steering:'Incoming instruction',context:'Context',
 };
 
 const time=(at:number|null|undefined)=>at?new Date(at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'';
@@ -96,10 +96,10 @@ export default function CliView({live,goal}:{live?:LiveWorkSnapshot|null;goal?:{
         {message.title&&<h4>{message.title}</h4>}{message.text&&<p>{message.text}</p>}
       </article>)}
     </details>}
-    <div ref={scroller} className="cf-cli-trajectory" aria-label="Actual Harness activity" onScroll={event=>{
+    <div ref={scroller} className="cf-cli-trajectory" aria-label="Coder activity" onScroll={event=>{
       const node=event.currentTarget;follow.current=node.scrollHeight-node.scrollTop-node.clientHeight<40;
     }}>
-      {!activity.length&&<p className="cf-cli-empty">No command has run in this session yet.</p>}
+      {!activity.length&&<p className="cf-cli-empty">{live?.available?'No command has run in this session yet.':'No coder activity is connected to this view.'}</p>}
       {activity.map(row=>{
         if(row.message){
           const message=row.message;

@@ -1,13 +1,14 @@
 // Entity: Agent Integration
-// Relationship: Shows ChatGPT access, the exact incoming request, thread selection and native permissions from the local provider.
+// Relationship: Reads local Codex activity and presents ChatGPT access, thread selection and native permissions.
 import {useEffect,useState} from 'react';
 import {apiUrl} from './api';
+import type {LiveWorkSnapshot} from './CliView';
 
 type Thread={id:string;name?:string;updatedAt:number};
 type Messaging={account:string;connector:string;key:string;canTrust:boolean;enabled:boolean;canRevoke:boolean};
 type Message={id:string;threadId:string;mode?:string;prompt:string;files?:string[];tests?:string[];preserve?:string[];branch:string;head:string};
 type Question={kind:string;reason?:string;questions?:string[];command?:string;paths?:string[];cwd?:string};
-type State={threadId?:string;label:string;state:string;permission?:string;requestId?:string;
+type State={threadId?:string;label:string;state:string;permission?:string;requestId?:string;liveWork?:LiveWorkSnapshot;
   messaging?:Messaging;threadKind?:'dedicated'|'existing';threads?:Thread[];incoming?:Message;waiting?:{requestId:string;question:Question}};
 export function useCoder(view:string,enabled:boolean){
   const [coder,set]=useState<State|null>(null);

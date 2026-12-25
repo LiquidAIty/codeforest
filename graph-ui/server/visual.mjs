@@ -2,7 +2,7 @@
 // Relationship: Validates proposals and worktree paths, streams checks and live worktree events, and compares the explicit proposal with Git.
 import path from 'node:path';
 import {gitStatus,compareGit,resolveCommit} from './git-tools.mjs';
-import { knowledge } from './knowledge.mjs';
+import { changedInventory, knowledge, prepareInventory } from './knowledge.mjs';
 import { watchRepository } from './repo-watch.mjs';
 import { reconcileGraphStore,syncGraphPaths } from './graph-store.mjs';
 import { runGraphRail } from './graph-rail.mjs';
@@ -27,38 +27,45 @@ function rememberRail(root,event){
 
 function startRail(root,paths){
   if(!paths.length)return;
-  const id=++railSequence, startedAt=Date.now();
-  rememberRail(root,{kind:'graph-rail',phase:'start',id,startedAt,paths});
   const owner=key(root);
-  const previous=railQueues.get(owner)||Promise.resolve();
-  const job=previous.catch(()=>{}).then(async()=>{
-    let effects;
-    try{effects=await runGraphRail(root,paths);}
-    catch(error){effects={ok:false,error:String(error?.message||error),files:[],counts:{files:0,memberships:0,imports:0,exports:0,tests:0},examined:paths};}
-    const persistence=effects.ok?persistGraphEffects(root,effects):{status:'failed',error:effects.error};
-    rememberRail(root,{
-      kind:'graph-rail',phase:effects.ok?'complete':'error',id,startedAt,endedAt:Date.now(),paths,
-      files:effects.files||[],counts:effects.counts,codegraph:effects.codegraph,persistence,
-      ...(effects.ok?{}:{error:effects.error,detail:effects.detail}),
-    });
-  });
-  railQueues.set(owner,job);
-  job.finally(()=>{if(railQueues.get(owner)===job)railQueues.delete(owner);});
+  const queued=railQueues.get(owner);
+  if(queued){for(const file of paths)queued.add(file);return;}
+  const pending=new Set(paths);
+  railQueues.set(owner,pending);
+  void (async()=>{
+    try{
+      while(pending.size){
+        const batch=[...pending];pending.clear();
+        const id=++railSequence,startedAt=Date.now();
+        rememberRail(root,{kind:'graph-rail',phase:'start',id,startedAt,paths:batch});
+        try{
+          const inventorySnapshot=await prepareInventory(root,true);
+          emit(root,{kind:'graph-sync',inventoryReady:true,...syncGraphPaths(root,batch,inventorySnapshot)});
+          const effects=await runGraphRail(root,batch,{inventorySnapshot});
+          const persistence=effects.ok?persistGraphEffects(root,effects):{status:'failed',error:effects.error};
+          rememberRail(root,{...effects,kind:'graph-rail',phase:effects.ok?'complete':'error',id,startedAt,
+            endedAt:Date.now(),paths:batch,persistence});
+        }catch(error){
+          rememberRail(root,{kind:'graph-rail',phase:'error',id,startedAt,endedAt:Date.now(),paths:batch,
+            error:String(error?.message||error)});
+        }
+      }
+    }finally{railQueues.delete(owner);}
+  })();
 }
 
 function ensureWatcher(root) {
   const id = key(root);
   if (watchers.has(id)) return;
   let entry;
+  let deliveries=Promise.resolve();
   entry = watchRepository(root, change => {
-    emit(root, change);
-    if(!views(root).length)return;
-    setTimeout(()=>{
+    deliveries=deliveries.then(async()=>{
       if(!views(root).length)return;
-      try{emit(root,{kind:'graph-sync',...syncGraphPaths(root,change.paths)});}
-      catch(error){emit(root,{kind:'graph-sync',status:'failed',error:error instanceof Error?error.message:String(error)});}
-      startRail(root,change.paths);
-    },0);
+      try{emit(root,{...change,entries:await changedInventory(root,change.paths)});}
+      catch{emit(root,change);}
+      if(views(root).length)startRail(root,change.paths);
+    });
   }, {
     onError(error) {
       if (watchers.get(id) === entry) watchers.delete(id);

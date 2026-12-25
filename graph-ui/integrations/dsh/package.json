@@ -16,7 +16,7 @@
   ],
   "scripts": {
     "postbuild": "node ../../server/build-info.mjs",
-    "build": "dsh-react-surface-build integrations/dsh"
+    "build": "node scripts/build-surface.mjs"
   },
   "dsh": {
     "bundle": {

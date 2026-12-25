@@ -309,6 +309,22 @@ const listing=new Map();
 const git=promisify(execFile);
 const policyVersion=root=>fs.lstatSync(path.join(root,'.cbmignore'),{throwIfNoEntry:false})?.mtimeMs;
 
+// Check the same Git and filesystem visibility rules as inventory for just this save batch.
+export async function changedInventory(root,paths){
+  const requested=[...new Set(paths)].filter(isLiveRepositoryPath);
+  if(!requested.length)return [];
+  const flags=policyVersion(root)!==undefined?['--exclude-from=.cbmignore']:[];
+  const list=async(...args)=>{
+    const {stdout}=await git('git',['-C',root,'--literal-pathspecs','ls-files','-z',...args,'--',...requested],
+      {windowsHide:true,encoding:'utf8',timeout:5000,maxBuffer:2*1024*1024});
+    return stdout.split('\0');
+  };
+  const [tracked,untracked,ignored]=await Promise.all([
+    list('--cached'),list('--others','--exclude-standard',...flags),flags.length?list('--cached','--ignored',...flags):[],
+  ]);
+  return walk(root,{listed:[...tracked,...untracked],ignored}).inventory;
+}
+
 // Do not block the shared HTTP event loop on a cold worktree or duplicate React loads.
 export async function prepareInventory(root,refresh=false){
   const key=path.resolve(root),previous=cache.get(key),policy=policyVersion(key);

@@ -10,6 +10,8 @@ import {apiUrl,apiGet,type GitStatus,type Proposal} from './api';
 import {fileNodeId,type CodeForest} from './graphModel';
 import {gitMap,markStaleForChangedPaths,statusByTestFile,type VerificationState} from './verification';
 import type {TestItem,TestResult,TestRun} from './TestsView';
+import type {Entry} from './repositoryGraph';
+import type {LiveWorkSnapshot} from './CliView';
 
 export type Focus={plan?:Proposal;anchors?:string[];navigation?:{mode?:Filters['mode'];filters:Partial<Filters>;lower?:number;upper?:number;all?:boolean;group?:AnchorGroup;unrestricted:boolean;checkAffected?:boolean;keepFocus?:boolean};action:'review'|'check'|'uncheck'|'replace'|'focus'|'propose';pages?:string[];files:string[];tests:string[];entities:string[];file?:string;relatedFile?:string;symbol?:string;relationship?:string};
 export type GraphRailFile={file:string;hash:string;kind:string;bytes:number;lines:number;memberships:Array<{entity:string;relationship:string;line:number}>;
@@ -22,18 +24,20 @@ type Event = (Focus & {kind:'focus'}) | {kind:'inspected';files:string[]}
   | {kind:'connected'} | {kind:'case';test:Omit<TestItem,'status'>&{status:TestItem['status']|'running'}}
   | {kind:'run-start';files:string[]} | {kind:'group';files:string[];result:TestRun}
   | {kind:'coverage';file:string;lines:number;total:number} | {kind:'run-end';result:TestResult} | {kind:'run-error';message:string}
-  | {kind:'tree-changed';paths:string[];at:number} | {kind:'watch-error';message:string} | GraphRailEvent;
+  | {kind:'tree-changed';paths:string[];at:number;entries?:Entry[]} | {kind:'graph-sync';inventoryReady?:boolean}
+  | {kind:'activity';work:LiveWorkSnapshot|null}
+  | {kind:'watch-error';message:string} | GraphRailEvent;
 const add=(a:Set<string>,b:string[])=>new Set([...a,...b]);
-export function useSignals(root:string|undefined,graph:CodeForest|null,onFocus:(f:Focus)=>void,selection:object){
+export function useSignals(root:string|undefined,graph:CodeForest|null,onFocus:(f:Focus)=>void,selection:object,onSaved:(paths:string[],entries:Entry[])=>void){
   const view=useRef(crypto.randomUUID()).current;
   const [connected,setConnected]=useState(false);
   const [git,setGit]=useState<GitStatus|null>(null);
   const [gitError,setGitError]=useState('');
   const [watchError,setWatchError]=useState('');
   const [treeRevision,setTreeRevision]=useState(0);
+  const [inventoryRevision,setInventoryRevision]=useState(0);
   const [inspected,setInspected]=useState(new Set<string>());
   const [fresh,setFresh]=useState(new Set<string>());
-  const [writing,setWriting]=useState(new Set<string>());
   const [flash,setFlash]=useState(new Set<string>());
   const [running,setRunning]=useState(false);
   const [lastRun,setLastRun]=useState<TestResult|null>(null);
@@ -42,7 +46,8 @@ export function useSignals(root:string|undefined,graph:CodeForest|null,onFocus:(
   const [items,setItems]=useState<TestItem[]>([]);
   const [coverage,setCoverage]=useState<Record<string,string>>({});
   const [railEvents,setRailEvents]=useState<GraphRailEvent[]>([]);
-  const live=useRef({graph,onFocus,selection});live.current={graph,onFocus,selection};
+  const [hookActivity,setHookActivity]=useState<LiveWorkSnapshot|null>(null);
+  const live=useRef({graph,onFocus,onSaved,connected});live.current={graph,onFocus,onSaved,connected};
   const previous=useRef<GitStatus|null>(null);
   const selected=JSON.stringify({...selection,view,verification:{
     running,summary:lastRun?.summary,stale:Object.values(states).filter(s=>s==='stale').length,
@@ -54,14 +59,8 @@ export function useSignals(root:string|undefined,graph:CodeForest|null,onFocus:(
   },[root,connected,selected]);
   const [refreshGit,setRefreshGit]=useState(0);
   useEffect(()=>{
-    if(!writing.size)return;
-    const timer=window.setTimeout(()=>setWriting(new Set()),30000);
-    return()=>window.clearTimeout(timer);
-  },[writing]);
-  useEffect(()=>{
     if(!root)return;
     let active=true,timer:number,force=refreshGit>0;
-    const markWriting=(paths:string[])=>{if(paths.length)setWriting(a=>add(a,paths));};
     const poll=async()=>{
       let delay=4500;
       try{
@@ -72,13 +71,12 @@ export function useSignals(root:string|undefined,graph:CodeForest|null,onFocus:(
         const changed=!!prev&&(paths.size>0||prev.head!==state.head||prev.branch!==state.branch||prev.excluded!==state.excluded);
         if(paths.size){
           setFresh(paths);window.clearTimeout(timer);timer=window.setTimeout(()=>setFresh(new Set()),1500);
-          markWriting([...paths]);
           const g=live.current.graph;
           if(g)setStates(s=>markStaleForChangedPaths(g,s,paths));
           setCoverage({});
         }
         if(force||!prev||changed)setGit(state);
-        if(changed)setTreeRevision(n=>n+1);
+        if(changed){setTreeRevision(n=>n+1);if(!live.current.connected)setInventoryRevision(n=>n+1);}
         previous.current=state;force=false;setGitError('');
       }catch(e){delay=15000;if(active)setGitError((e as Error).message);}
       if(active)refresh=window.setTimeout(poll,delay);
@@ -95,12 +93,12 @@ export function useSignals(root:string|undefined,graph:CodeForest|null,onFocus:(
     const status:Record<string,VerificationState>={};
     let pulse=0,update=0;
     let clearFresh=0;
+    let closed=false;
     const touched=new Set<string>();
     const markFresh=(paths:string[])=>{
       setFresh(new Set(paths));
       window.clearTimeout(clearFresh);clearFresh=window.setTimeout(()=>setFresh(new Set()),1500);
     };
-    const markWriting=(paths:string[])=>{if(paths.length)setWriting(a=>add(a,paths));};
     function publish(){
       update=0;
       const next={...status};
@@ -114,12 +112,17 @@ export function useSignals(root:string|undefined,graph:CodeForest|null,onFocus:(
     stream.onmessage=({data})=>{
       const e=JSON.parse(data) as Event;
       switch(e.kind){
-        case 'connected':setConnected(true);setWatchError('');setRefreshGit(n=>n+1);break;
+        case 'connected':setConnected(true);setWatchError('');setRefreshGit(n=>n+1);
+          void apiGet<{work:LiveWorkSnapshot|null}>('/api/codeforest/activity')
+            .then(data=>{if(!closed)setHookActivity(data.work??null);}).catch(()=>{});
+          break;
+        case 'activity':setHookActivity(e.work);break;
         case 'watch-error':setWatchError(e.message);break;
+        case 'graph-sync':if(e.inventoryReady)setInventoryRevision(n=>n+1);break;
         case 'tree-changed':{
           if(e.paths.length){
             markFresh(e.paths);
-            markWriting(e.paths);
+            if(e.entries)live.current.onSaved(e.paths,e.entries);
             const g=live.current.graph;
             if(g)setStates(s=>markStaleForChangedPaths(g,s,new Set(e.paths)));
             setCoverage({});
@@ -174,7 +177,7 @@ export function useSignals(root:string|undefined,graph:CodeForest|null,onFocus:(
         }
       }
     };
-    return ()=>{stream.close();clearTimeout(update);clearTimeout(pulse);clearTimeout(clearFresh);};
+    return ()=>{closed=true;stream.close();clearTimeout(update);clearTimeout(pulse);clearTimeout(clearFresh);};
   },[root,view]);
   async function run(paths:string[]){
     if(!paths.length||running)return;
@@ -187,5 +190,5 @@ export function useSignals(root:string|undefined,graph:CodeForest|null,onFocus:(
     }catch(e){setError((e as Error).message);}
     finally{setRunning(false);}
   }
-  return {view,connected,git,gitError,watchError,treeRevision,retryGit:()=>setRefreshGit(n=>n+1),inspected,fresh,writing,flash,running,lastRun,states,items,coverage,error,run,railEvents};
+  return {view,connected,git,gitError,watchError,treeRevision,inventoryRevision,retryGit:()=>setRefreshGit(n=>n+1),inspected,fresh,flash,running,lastRun,states,items,coverage,error,run,railEvents,activity:hookActivity};
 }
