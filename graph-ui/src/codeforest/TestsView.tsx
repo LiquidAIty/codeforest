@@ -25,7 +25,7 @@ const STATUS_LABEL: Record<TestItem['status'], string> = { passed: 'PASS', faile
 
 export default function TestsPanel({bundle,showSelected,selected,statuses,checked,setChecked,running,result,error,run,onOpenTest,onShowGraph,recordedEvidence}:{
   showSelected:()=>void;statuses?:Record<string,string>;bundle:EntityBundle|null; selected:string[]; checked:Record<string,boolean>;setChecked: React.Dispatch<React.SetStateAction<Record<string,boolean>>>;
-  running:boolean;result:TestResult|null;error:string;run:()=>void;onOpenTest:(file:string)=>void;onShowGraph?:()=>void;
+  running:boolean;result:TestResult|null;error:string;run?:()=>void;onOpenTest:(file:string)=>void;onShowGraph?:()=>void;
   recordedEvidence?:RecordedReview|null;
 }) {
   const tests=bundle?.tests||[];
@@ -51,9 +51,9 @@ export default function TestsPanel({bundle,showSelected,selected,statuses,checke
       <button className="dg-inline-button" title="Show selected tests on graph" disabled={!chosen.length} onClick={showSelected}>{chosen.length} selected</button>
       <button type="button" className="dg-inline-button" aria-label="Select all tests" onClick={() => setChecked(Object.fromEntries(tests.map(test => [test.file, true])))}>All</button>
       <button type="button" className="dg-inline-button" aria-label="Deselect all tests" onClick={() => setChecked({})}>None</button>
-      <button type="button" className="dg-button" onClick={() => void run()} disabled={running || chosen.length === 0}>
+      {run&&<button type="button" className="dg-button" onClick={() => void run()} disabled={running || chosen.length === 0}>
         {running ? 'Running…' : `Run ${chosen.length || ''}`}
-      </button>
+      </button>}
     </div>
     {recordedEvidence?.state==='recorded'&&<section className="cf-recorded-tests" aria-label="Recorded Goal tests">
       <div className="cf-line" role="status">

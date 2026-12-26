@@ -1,6 +1,6 @@
 // Entity: Agent Integration
 // Relationship: Renders public host progress and command activity with shared syntax colors.
-import {useEffect,useMemo,useRef,type CSSProperties} from 'react';
+import {useEffect,useMemo,useRef,useState,type CSSProperties,type ReactNode} from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import {MONACO_SYNTAX as C} from './editorPalette';
@@ -129,7 +129,7 @@ function MessageBody({text}:{text:string}){
   }}>{markdown}</ReactMarkdown></div>;
 }
 
-export default function CliView({live,goal,fileAction}:{live?:LiveWorkSnapshot|null;goal?:{objective:string;phase:string}|null;
+export default function CliView({live,goal,goalDetail,fileAction}:{live?:LiveWorkSnapshot|null;goal?:{objective:string;phase:string}|null;goalDetail?:ReactNode;
   fileAction?:(file:string)=>(()=>void)|undefined}){
   const commands=live?.commands||[];
   const messages=live?.messages||[];
@@ -137,7 +137,8 @@ export default function CliView({live,goal,fileAction}:{live?:LiveWorkSnapshot|n
   const follow=useRef(true);
   const prompts=messages.filter(message=>message.kind==='user'||message.kind==='steering'||message.kind==='context');
   const progress=messages.filter(message=>message.kind==='reasoning'||message.kind==='assistant');
-  const latestPrompt=[...prompts].reverse().find(message=>message.kind==='user'||message.kind==='steering');
+  const [requestTab,setRequestTab]=useState<'input'|'goal'|null>(null);
+  const shownRequestTab=requestTab||(goal&&!prompts.length?'goal':'input');
   const activity=useMemo(()=>{
     const rows:Array<{key:string;at:number|null;order:number;message?:LiveWorkMessage;command?:LiveWorkEntry}>= [];
     progress.forEach((message,index)=>rows.push({key:'message:'+message.id,at:message.at,order:index,message}));
@@ -153,14 +154,21 @@ export default function CliView({live,goal,fileAction}:{live?:LiveWorkSnapshot|n
   return <div className="cf-cli-view" data-testid="codeforest-cli" style={syntax}>
     {(goal||prompts.length>0)&&<details className="cf-cli-context">
       <summary>
-        {goal?<><span>Goal</span><b>{goal.objective}</b><small>{goal.phase}</small></>:
-          <><span>Your message</span><b>{latestPrompt?.title||MESSAGE_LABEL[latestPrompt?.kind||'user']}</b></>}
+        <span>Requests</span><b>{prompts.length} input{prompts.length===1?'':'s'}{goal?' · native Goal':''}</b>
       </summary>
-      {goal&&<p className="cf-cli-goal">{goal.objective} <small>{goal.phase}</small></p>}
-      {prompts.map(message=><article key={message.id} className={'cf-cli-message is-'+message.kind}>
-        <header>{message.kind!=='reasoning'&&<span>{message.source||MESSAGE_LABEL[message.kind]}</span>}{message.at&&<small>{time(message.at)}</small>}</header>
-        {message.title&&<h4>{message.title}</h4>}{message.text&&<MessageBody text={message.text}/>}
-      </article>)}
+      <div role="tablist" aria-label="Activity request">
+        <button type="button" role="tab" aria-selected={shownRequestTab==='input'} onClick={()=>setRequestTab('input')}>Input</button>
+        {goal&&<button type="button" role="tab" aria-selected={shownRequestTab==='goal'} onClick={()=>setRequestTab('goal')}>Goal</button>}
+      </div>
+      <div role="tabpanel" aria-label="Input" hidden={shownRequestTab!=='input'}>
+        {prompts.length?prompts.map(message=><article key={message.id} className={'cf-cli-message is-'+message.kind}>
+          <header>{message.kind!=='reasoning'&&<span>{message.source||MESSAGE_LABEL[message.kind]}</span>}{message.at&&<small>{time(message.at)}</small>}</header>
+          {message.title&&<h4>{message.title}</h4>}{message.text&&<MessageBody text={message.text}/>}
+        </article>):<p className="cf-cli-empty">No user or agent input is attached to this view.</p>}
+      </div>
+      {goal&&<div role="tabpanel" aria-label="Goal" hidden={shownRequestTab!=='goal'}>
+        {goalDetail||<p className="cf-cli-goal">{goal.objective} <small>{goal.phase}</small></p>}
+      </div>}
     </details>}
     <div ref={scroller} className="cf-cli-trajectory" aria-label="Coder activity" onScroll={event=>{
       const node=event.currentTarget;follow.current=node.scrollHeight-node.scrollTop-node.clientHeight<40;

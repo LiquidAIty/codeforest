@@ -27,6 +27,8 @@ function readChanges(root,head,file,statusOnly=false){
 }
 import {runTests} from './test-runner.mjs';
 import {DeepSeekCoder} from './deepseek-coder.mjs';
+import {mcpWorkbenchHtml} from './workbench-assets.mjs';
+import {WORKBENCH_OPEN,WORKBENCH_READ,WORKBENCH_URI,readWorkbench} from './workbench-provider.mjs';
 
 export const contract=JSON.parse(fs.readFileSync(new URL('./codeforest_v1.json',import.meta.url),'utf8'));
 export const home=process.env.CODEFOREST_CONNECTION_DIR||path.join(process.env.LOCALAPPDATA||path.join(os.homedir(),'.local','share'),'CodeForest','connections');
@@ -341,11 +343,37 @@ export function provider({port=5292}={}){
         return reply(res,200,await d.local(m.action));
       }
       const send=result=>reply(res,200,{jsonrpc:'2.0',id,result});
-      if(m.method==='initialize')return send({protocolVersion:'2025-03-26',serverInfo:{name:'codeforest',version:'1.2.0'},capabilities:{tools:{}},_meta:{repositoryId:row.repositoryId}});
+      if(m.method==='initialize')return send({protocolVersion:'2025-03-26',serverInfo:{name:'codeforest',version:'1.2.0'},capabilities:{tools:{},resources:{}},_meta:{repositoryId:row.repositoryId}});
       if(m.method==='notifications/initialized'){res.writeHead(202);res.end();return;}
       if(m.method==='ping')return send({});
-      if(m.method==='tools/list')return send({tools:Object.entries(contract).filter(([n])=>permitted(row,n)).map(([name,t])=>({name,description:t.description,inputSchema:t.inputSchema}))});
+      const workbenchAllowed=['metadata.read','structure.read','docs.read'].every(scope=>row.scopes.includes(scope));
+      if(m.method==='resources/list')return send({resources:workbenchAllowed?[{uri:WORKBENCH_URI,name:'CodeForest',mimeType:'text/html;profile=mcp-app'}]:[]});
+      if(m.method==='resources/read'){
+        required(workbenchAllowed&&m.params?.uri===WORKBENCH_URI,'tool_not_granted');
+        const html=await mcpWorkbenchHtml();
+        required(read().some(b=>b.enabled&&JSON.stringify(b)===JSON.stringify(row)),'access_revoked');
+        return send({contents:[{uri:WORKBENCH_URI,mimeType:'text/html;profile=mcp-app',
+          text:html,_meta:{ui:{csp:{connectDomains:[],resourceDomains:[]}}}}]});
+      }
+      if(m.method==='tools/list')return send({tools:[
+        ...Object.entries(contract).filter(([n])=>permitted(row,n)).map(([name,t])=>({name,description:t.description,inputSchema:t.inputSchema})),
+        ...(workbenchAllowed?[WORKBENCH_OPEN,WORKBENCH_READ]:[]),
+      ]});
       if(m.method!=='tools/call')return reply(res,200,{jsonrpc:'2.0',id,error:{code:-32601,message:'Unknown method'}});
+      if(m.params?.name===WORKBENCH_OPEN.name){
+        required(workbenchAllowed&&Object.keys(m.params.arguments||{}).length===0,'invalid_arguments');
+        return send({content:[{type:'text',text:'CodeForest workspace opened.'}]});
+      }
+      if(m.params?.name===WORKBENCH_READ.name){
+        const args=m.params.arguments;
+        required(workbenchAllowed&&args&&typeof args==='object'&&!Array.isArray(args)&&
+          Object.keys(args).every(key=>['resource','query'].includes(key)),'invalid_arguments');
+        required(repositoryIdentity(row.root)===row.identity,'repository_replaced');
+        const data=await readWorkbench(d,args.resource,args.query);
+        required(read().some(b=>b.enabled&&JSON.stringify(b)===JSON.stringify(row)),'access_revoked');
+        required(JSON.stringify(data).length<3000000,'result_too_large');
+        return send({content:[{type:'text',text:'Workspace data ready.'}],structuredContent:data});
+      }
       const result=await d.invoke(m.params?.name,m.params?.arguments,verifiedCaller(row,req.headers,raw));
       required(read().some(b=>b.enabled&&JSON.stringify(b)===JSON.stringify(row)),'access_revoked');
       const text=JSON.stringify(result);

@@ -7,6 +7,7 @@ vi.mock('./api', () => ({
   apiGet: vi.fn(),
   bindWorkspace: vi.fn(),
   workspaceRoot: vi.fn(),
+  workspaceHost: vi.fn(),
 }));
 
 import { apiGet, bindWorkspace, workspaceRoot, type RepoInfo } from './api';

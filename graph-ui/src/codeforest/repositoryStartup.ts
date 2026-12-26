@@ -1,6 +1,6 @@
 // Entity: Repository Selection
 // Relationship: Resolves a session worktree, then the last opened repository, before the configured fallback.
-import { apiGet, bindWorkspace, workspaceRoot, type RepoInfo } from './api';
+import { apiGet, bindWorkspace, workspaceRoot, workspaceHost, type RepoInfo } from './api';
 
 export const LAST_REPOSITORY_KEY = 'codeforest.lastRepository';
 
@@ -9,7 +9,7 @@ export function readLastRepository(): string {
 }
 
 export function rememberRepository(root: string): void {
-  if (!root) return;
+  if (!root || workspaceHost()) return;
   try { localStorage.setItem(LAST_REPOSITORY_KEY, root); } catch { /* optional local preference */ }
 }
 
@@ -19,6 +19,7 @@ export function rememberRepository(root: string): void {
  * straight to CodeForest's installed example.
  */
 export async function resolveStartupRepository(): Promise<RepoInfo> {
+  if(workspaceHost())return apiGet<RepoInfo>('/api/codeforest/repo');
   let currentError: unknown;
   if (workspaceRoot()) {
     try { return await apiGet<RepoInfo>('/api/codeforest/repo'); } catch (error) { currentError = error; }

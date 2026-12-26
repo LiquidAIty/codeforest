@@ -2,11 +2,10 @@
 // Relationship: Combines graph search, sorting, color keys, native symbols and relationship filters without a document inventory.
 import {useState,type ReactNode} from 'react';
 import type {EntitySummary} from './api';
-import {nodeColor,type GraphOrder,type GraphColor} from './GraphCanvas';
+import {nodeColor,languageColorForFile} from './GraphCanvas';
 import type {MaterialColors} from './codeforestPreferences';
 import type {Detail,Lens,Projection} from './repositoryGraph';
 import type {GraphNode as NativeNode} from '../codegraph-galaxy/types';
-import {colorForLabel} from '../codegraph-galaxy/colors';
 type SetList=(next:Set<string>)=>void;
 const flip=(s:Set<string>,v:string)=>{const n=new Set(s);if(n.has(v))n.delete(v);else n.add(v);return n;};
 function Check({label,on,change}:{label:string;on:boolean;change:()=>void}){
@@ -17,7 +16,7 @@ function Flags({values,active,set}:{values:string[];active:Set<string>;set:SetLi
     <button className="dg-inline-button" onClick={()=>set(new Set())}>None</button></div>
     <div className="cf-flags">{values.map(v=><Check key={v} label={v} on={active.has(v)} change={()=>set(flip(active,v))}/>)}</div></>;
 }
-type PieDatum={key:string;label:string;count:number;color:string;selected:boolean;title:string;members:string[]};
+type PieDatum={key:string;label:string;count:number;percent:number;color:string;selected:boolean;title:string;members:string[]};
 function wedge(start:number,end:number){
   const cx=130,cy=122,R=70,r=39,large=end-start>Math.PI?1:0;
   const point=(radius:number,angle:number)=>[cx+Math.cos(angle)*radius,cy+Math.sin(angle)*radius];
@@ -41,7 +40,7 @@ function PieSelector({label,items,toggle,center}:{label:string;items:PieDatum[];
           <title>{item.title}</title>
           <path d={wedge(start,end)} fill={item.selected?item.color:'rgba(169,184,175,.18)'}
             stroke="rgba(5,12,8,.72)" strokeWidth="1.6"/>
-          <text x={lx} y={ly} textAnchor={side} dominantBaseline="middle">{item.label}</text>
+          <text x={lx} y={ly} textAnchor={side} dominantBaseline="middle">{item.label} {item.percent}%</text>
         </g>;
       })}
       <circle cx="130" cy="122" r="33" fill="rgba(4,11,8,.9)"/>
@@ -53,8 +52,9 @@ function PieSelector({label,items,toggle,center}:{label:string;items:PieDatum[];
 export function GraphPanel(a:{
   projection:Projection; visible:Set<string>; summaries:EntitySummary[];
   checked:Set<string>;toggleFile:(f:string)=>void;show:(f:string)=>void;curated:boolean;remaining:boolean;onMembership:(c:boolean,r:boolean)=>void;
-  selected:Set<string>;onEntity:SetList;
+  selected:Set<string>;entityFilter:boolean;onEntity:SetList;
   hideExtensions:Set<string>;toggleExtension:(extension:string)=>void;categories:string[];hidden:Set<string>;toggleCategory:(s:string)=>void;
+  resetSelection:()=>void;
   showEdges:boolean;toggleEdges:()=>void;showEntities:boolean;toggleEntities:()=>void;
   architecture:boolean;documents:boolean;toggleArchitecture:()=>void;toggleDocuments:()=>void;
   mode:string;setMode:(s:string)=>void;pan:boolean;togglePan:()=>void;freeze:boolean;toggleFreeze:()=>void;labels:boolean;toggleLabels:()=>void;
@@ -65,58 +65,53 @@ export function GraphPanel(a:{
   follow:boolean;onFollow:(on:boolean)=>void;onReturn?:()=>void;retry:()=>void;loading:string;
   onDetail:(d:Detail)=>void;ready:boolean;error:string
 
-  colors:MaterialColors;sortBy:GraphOrder;colorBy:GraphColor;onOrder:(v:GraphOrder)=>void;onColor:(v:GraphColor)=>void;
+  colors:MaterialColors;
   range:ReactNode;choose:(id:string)=>void;summary?:ReactNode;
 }){
   const [query,search]=useState('');
   const [limit,more]=useState(24);
   const p=a.projection,needle=query.trim().toLowerCase();
   const relations=[...new Set(p.edges.map(e=>e.type))].sort();
-  const formats=[...new Set(p.graph.nodes.flatMap(n=>n.fileType?[n.fileType]:[]))].sort();
-  const found=needle?p.graph.nodes.filter(n=>[n.name,n.file].join(' ').toLowerCase().includes(needle)).sort((x,y)=>
-    (a.sortBy==='Connections'?(y.nodeImportance?.value||0)-(x.nodeImportance?.value||0):a.sortBy==='File type'?x.kind.localeCompare(y.kind):0)||x.name.localeCompare(y.name)):[];
+  const nodeTypes=[...new Set([...p.byNative.values()].map(n=>n.label).filter(label=>label!=='File'))].sort();
+  const found=needle?p.graph.nodes.filter(n=>[n.name,n.file].join(' ').toLowerCase().includes(needle))
+    .sort((x,y)=>x.name.localeCompare(y.name)):[];
   const symbols=needle?[...p.byNative.values()].filter(n=>p.owner.has(n.id)&&n.label!=='File'&&n.name?.toLowerCase().includes(needle)):[];
-  const extensionBuckets=new Map<string,{count:number;sample:(typeof p.graph.nodes)[number]}>();
-  for(const n of p.graph.nodes){
-    if(!n.file)continue;
-    const name=n.file.split('/').at(-1)||'',dot=name.lastIndexOf('.');
-    const extension=dot>=0?name.slice(dot).toLowerCase():'Other';
-    const bucket=extensionBuckets.get(extension);
-    if(bucket){bucket.count++;if(bucket.sample.kind!=='file'&&n.kind==='file')bucket.sample=n;}
-    else extensionBuckets.set(extension,{count:1,sample:n});
-  }
-  const allExtensions=[...extensionBuckets].map(([extension,bucket])=>({type:extension,extensions:[extension],...bucket,
-    color:nodeColor(bucket.sample,a.colors,'Language')})).sort((left,right)=>right.count-left.count);
-  const typeTotal=allExtensions.reduce((sum,item)=>sum+item.count,0)||1;
-  const filePies:PieDatum[]=allExtensions.slice(0,5).map(item=>({key:item.type,label:item.type,count:item.count,
-    color:item.color,selected:item.extensions.some(extension=>!a.hideExtensions.has(extension)),
-    title:item.count.toLocaleString()+' '+item.type+' files · '+(item.count/typeTotal*100).toFixed(1)+'%',members:item.extensions}));
-  const otherExtensions=allExtensions.slice(5);
-  if(otherExtensions.length){
-    const count=otherExtensions.reduce((sum,item)=>sum+item.count,0);
-    filePies.push({key:'Other',label:'Other',count,color:a.colors.other,
-      selected:otherExtensions.some(item=>item.extensions.some(extension=>!a.hideExtensions.has(extension))),
-      title:count.toLocaleString()+' other files · '+(count/typeTotal*100).toFixed(1)+'%',members:otherExtensions.flatMap(item=>item.extensions)});
-  }
-  const codegraphCounts=new Map<string,number>();
-  for(const n of p.byNative.values())if(n.label!=='File')codegraphCounts.set(n.label,(codegraphCounts.get(n.label)||0)+1);
-  const codegraphAll=[...codegraphCounts].map(([label,count])=>({label,count,color:colorForLabel(label)})).sort((left,right)=>right.count-left.count);
-  const codegraphTotal=codegraphAll.reduce((sum,item)=>sum+item.count,0)||1;
-  const codegraphPies:PieDatum[]=codegraphAll.slice(0,5).map(item=>({key:item.label,label:item.label,count:item.count,
-    color:item.color,selected:a.types.has(item.label),title:item.count.toLocaleString()+' '+item.label+' CodeGraph nodes · '+
-    (item.count/codegraphTotal*100).toFixed(1)+'%',members:[item.label]}));
-  const otherCodegraphTypes=codegraphAll.slice(5);
-  if(otherCodegraphTypes.length){
-    const count=otherCodegraphTypes.reduce((sum,item)=>sum+item.count,0);
-    codegraphPies.push({key:'Other CodeGraph',label:'Other',count,color:'#b1bfb5',
-      selected:otherCodegraphTypes.some(item=>a.types.has(item.label)),title:count.toLocaleString()+' other CodeGraph nodes · '+
-      (count/codegraphTotal*100).toFixed(1)+'%',members:otherCodegraphTypes.map(item=>item.label)});
-  }
   const show=(n:NativeNode)=>{
     const file=p.owner.get(n.id);if(!file)return;
     if(!a.visible.has(file))a.show(file);
     a.setTypes(new Set([...a.types,n.label]));a.setStructure(true);a.onDetail({node:n,file,id:n.id});
   };
+  // The donut is driven by the checked Entities. With none checked it shows the
+  // whole repository. Count each file identity once even when several selected
+  // Entities share it.
+  const entityScope=a.entityFilter;
+  const files=new Map<string,(typeof p.graph.nodes)[number]>();
+  for(const n of p.graph.nodes){
+    if(!n.file)continue;
+    if(entityScope&&!n.entities?.some(name=>a.selected.has(name)))continue;
+    if(!files.has(n.file))files.set(n.file,n);
+  }
+  const extensionBuckets=new Map<string,{count:number;sample:(typeof p.graph.nodes)[number]}>();
+  for(const [file,node] of files){
+    const name=file.split('/').at(-1)||'',dot=name.lastIndexOf('.');
+    const extension=dot>0?name.slice(dot).toLowerCase():'Other';
+    const bucket=extensionBuckets.get(extension);
+    if(bucket)bucket.count++;
+    else extensionBuckets.set(extension,{count:1,sample:node});
+  }
+  const allExtensions=[...extensionBuckets].map(([extension,bucket])=>({type:extension,extensions:[extension],...bucket,
+    color:languageColorForFile(bucket.sample.file||'',a.colors)})).sort((left,right)=>right.count-left.count);
+  const typeTotal=allExtensions.reduce((sum,item)=>sum+item.count,0)||1;
+  const filePies:PieDatum[]=allExtensions.slice(0,5).map(item=>({key:item.type,label:item.type,count:item.count,
+    percent:Math.round(item.count/typeTotal*100),color:item.color,selected:item.extensions.some(extension=>!a.hideExtensions.has(extension)),
+    title:item.count.toLocaleString()+' '+item.type+' files · '+(item.count/typeTotal*100).toFixed(1)+'%',members:item.extensions}));
+  const otherExtensions=allExtensions.slice(5);
+  if(otherExtensions.length){
+    const count=otherExtensions.reduce((sum,item)=>sum+item.count,0);
+    filePies.push({key:'Other',label:'Other',count,percent:Math.round(count/typeTotal*100),color:a.colors.other,
+      selected:otherExtensions.some(item=>item.extensions.some(extension=>!a.hideExtensions.has(extension))),
+      title:count.toLocaleString()+' other files · '+(count/typeTotal*100).toFixed(1)+'%',members:otherExtensions.flatMap(item=>item.extensions)});
+  }
   return <div className="cf-graph-controls">
     {a.summary}
     <input type="search" aria-label="Find on graph" placeholder="Find on graph" className="cf-search" value={query}
@@ -125,36 +120,30 @@ export function GraphPanel(a:{
       {!found.length&&!symbols.length&&<small>No match. Try a filename or Entity.</small>}
       {found.slice(0,limit).map(n=><div className="cf-file" key={n.id}>
         {n.file&&<input type="checkbox" aria-label={'Check '+n.file} checked={a.checked.has(n.file)} onChange={()=>a.toggleFile(n.file!)}/>}
-        <button className="dg-inline-button" style={{color:nodeColor(n,a.colors,a.colorBy)}} onClick={()=>n.file?a.show(n.file):a.choose(n.id)}>{n.file||n.name}</button>
+        <button className="dg-inline-button" style={{color:nodeColor(n,a.colors)}} onClick={()=>n.file?a.show(n.file):a.choose(n.id)}>{n.file||n.name}</button>
       </div>)}
       {symbols.slice(0,limit).map(n=><button className="cf-path dg-inline-button" key={n.id} onClick={()=>show(n)}>{n.name}<small>{n.file_path}</small></button>)}
       {Math.max(found.length,symbols.length)>limit&&<button className="dg-inline-button" onClick={()=>more(limit+40)}>Show more</button>}
     </div>}
-    <div className="cf-fields">
-      <label>Sort by<select value={a.sortBy} onChange={ev=>a.onOrder(ev.target.value as GraphOrder)}>
-        <option>Entity</option><option>Connections</option><option>File type</option></select></label>
-      <label>Color by<select value={a.colorBy} onChange={ev=>a.onColor(ev.target.value as GraphColor)}>
-        <option>Role</option><option>Language</option></select></label>
-    </div>
-    <div className="cf-key">{([['Entity',a.colors.entity],['File',a.colors.file],['Test',a.colors.test]] as const).map(([text,color])=>
-      <span key={text} style={{color}}>● {text}</span>)}</div>
-    {a.colorBy==='Language'&&<div className="cf-key">{formats.filter(t=>!['Wiki','Test'].includes(t)).map(t=>{
-      const n=p.graph.nodes.find(v=>v.fileType===t)!;
-      return <span style={{color:nodeColor(n,a.colors,a.colorBy)}} key={t}>● {t}</span>;
-    })}</div>}
-    <PieSelector label="File extension selector" center="files" items={filePies} toggle={item=>{
+    <small className="cf-pie-heading">FILE TYPES</small>
+    {filePies.length?<PieSelector label="File types selector" center="files" items={filePies} toggle={item=>{
       const visible=item.members.some(extension=>!a.hideExtensions.has(extension));
       for(const extension of item.members)if((!a.hideExtensions.has(extension))===visible)a.toggleExtension(extension);
-    }}/>
-    {codegraphAll.length>0&&<PieSelector label="CodeGraph node type selector" center="CodeGraph" items={codegraphPies} toggle={item=>{
-      const next=new Set(a.types),visible=item.members.some(label=>next.has(label));
-      for(const label of item.members)if(visible)next.delete(label);else next.add(label);
-      a.setTypes(next);
-      // A type filter has no visible effect while the symbol overlay is Off.
-      // Turning a bucket on should reveal the matching CodeGraph nodes immediately.
-      if(next.size)a.setStructure(true);
-    }}/>}
-    <small>Click a pie slice to toggle its files or CodeGraph node types.</small>
+    }}/>:<small>No files for the checked Entity selection.</small>}
+    <small>Click a file-type slice to show or hide those files.</small>
+    {!!a.summaries.length&&<details className="cf-entity-choices" open>
+      <summary>Entities · {a.selected.size} / {a.summaries.length}</summary>
+      <Flags values={a.summaries.map(v=>v.name)} active={a.selected} set={a.onEntity}/>
+    </details>}
+    {!!nodeTypes.length&&<details className="cf-cbm-choices" open>
+      <summary>CodeGraph node types · {nodeTypes.filter(type=>a.types.has(type)).length} / {nodeTypes.length}</summary>
+      <Flags values={nodeTypes} active={a.types} set={a.setTypes}/>
+    </details>}
+    {!!relations.length&&<details className="cf-cbm-choices" open>
+      <summary>CodeGraph edges · {relations.filter(relation=>a.relations.has(relation)).length} / {relations.length}</summary>
+      <Flags values={relations} active={a.relations} set={a.setRelations}/>
+    </details>}
+    <div className="cf-line"><button type="button" className="dg-inline-button" onClick={a.resetSelection}>Reset selection</button></div>
     {a.range}
     <label className="cf-symbols">CodeGraph nodes per file <output>{!a.structure?'Off':a.density>=101?'All':a.density}</output>
       <input type="range" aria-label="CodeGraph nodes per file" min={0} max={101} value={a.structure?Math.min(101,a.density):0}
@@ -181,12 +170,8 @@ export function GraphPanel(a:{
           <Check label="Documentation" on={a.documents} change={a.toggleDocuments}/></div>
         <small>CodeGraph categories</small>
         <div className="cf-flags">{a.categories.map(c=><Check key={c} label={c} on={!a.hidden.has(c)} change={()=>a.toggleCategory(c)}/>)}</div>
-        {relations.length>0&&<><small>CodeGraph edges</small><Flags values={relations} active={a.relations} set={a.setRelations}/></>}
       </details>
     </div>
-    {!!a.summaries.length&&<details open><summary>Entities · {a.selected.size} / {a.summaries.length}</summary>
-      <Flags values={a.summaries.map(v=>v.name)} active={a.selected} set={a.onEntity}/>
-    </details>}
     <div className="cf-edit-tools">
       <button aria-pressed={a.pan} onClick={a.togglePan}>{a.pan?'Orbit':'Pan'}</button>
       <button onClick={a.toggleFreeze}>{a.freeze?'Resume':'Freeze'}</button>

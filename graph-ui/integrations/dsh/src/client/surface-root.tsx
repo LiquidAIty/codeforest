@@ -9,6 +9,11 @@ import { notifyCodeForestWorkspace } from "./workspace-lifecycle.ts";
 import { readTrajectoryWork } from "./trajectory-work.ts";
 
 import "./surface.css";
+import "../../../../src/codeforest/CodeForestApp.css";
+import "../../../../src/codeforest/GraphNavigation.css";
+import "../../../../src/codeforest/NativeGoal.css";
+import "../../../../src/codeforest/liquidFilm.css";
+import "../../../../src/codeforest/editor.css";
 
 // The Surface runs on the Harness origin; CodeForest's existing local service stays on 5288.
 const SURFACE_ID = "codeforest.split";

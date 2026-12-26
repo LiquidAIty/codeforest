@@ -4,8 +4,7 @@
 // Relationship: Edits a single Markdown chapter and optionally shows its live rendered text.
 import {useEffect,useRef,useState,type ReactNode} from 'react';
 import type * as Monaco from 'monaco-editor';
-import {intelligence,language,monaco,post,readFile,type TextFile,type Context} from './editorSupport';
-import './editor.css';
+import {intelligence,language,monaco,post,readFile,releaseHostedMonaco,type TextFile,type Context} from './editorSupport';
 
 type SaveResult=TextFile&{persistence?:{status:'synced'|'failed'|'unavailable';error?:string}};
 
@@ -70,7 +69,7 @@ export default function RepositoryEditor({ctx,file,line,end,preview,onReturn,onE
       setReady(true);
       cleanup=()=>{release();changed.dispose();editor.dispose();ed.current=null;};
     }).catch(e=>{if(!disposed)setError(e.message);});
-    return ()=>{disposed=true;cleanup?.();};
+    return ()=>{disposed=true;cleanup?.();releaseHostedMonaco();};
   },[file,revision]);
   useEffect(()=>{
     if(!ready||!treeRevision)return;

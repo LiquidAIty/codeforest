@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import fs from 'node:fs';
 import path from 'node:path';
 import {editorAsset} from './editor-assets.mjs';
+import {workbenchAsset} from './workbench-assets.mjs';
 import {readEditor,saveEditor,createPage,analyzePython,readImage} from './editor.mjs';
 import {graphStoreSummary,reconcileGraphStore,syncGraphPaths,readGraphEffects} from './graph-store.mjs';
 import {connectedView, openView, closeViews, reportSelection, visualTools, visualTool, emit } from './visual.mjs';
@@ -350,6 +351,13 @@ export function codeForestApi() {
         res.setHeader('access-control-allow-headers', 'content-type, x-codeforest-view, mcp-protocol-version, mcp-session-id');
         if (req.method === 'OPTIONS') { res.statusCode = 204; res.end(); return; }
         try {
+          if(url.pathname==='/api/codeforest/workbench.js'&&req.method==='GET'){
+            const bytes=await workbenchAsset();
+            res.setHeader('content-type','text/javascript; charset=utf-8');
+            res.setHeader('cache-control','no-store');
+            res.setHeader('x-content-type-options','nosniff');
+            res.end(bytes);return;
+          }
           const asset=url.pathname.match(/^\/api\/codeforest\/editor\/(main\.css|(?:main|typescript|editor|html|json|css)\.js)$/);
           if(asset&&req.method==='GET'){
             const bytes=await editorAsset(asset[1]);

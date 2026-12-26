@@ -29,8 +29,9 @@ export const KIND_COLORS = Object.freeze({
   test: '#B8C98B',
   doc: '#E8BC6D',
   skill: '#F39B49',
-  python: '#5BD887', typescript: '#F2A64A', tsx: '#FF8E52', wiki: '#F1DB8C', config: '#9DAAB3',
-  js:'#F7D15B', css: '#B07CF6', html: '#F06BAE', json: '#C2A26B', markdown: '#E8BC6D', other:'#7EB997',
+  // Code languages share one green/teal family; Markdown keeps the established gold.
+  python: '#5BD887', typescript: '#38C7A4', tsx: '#70DDB9', wiki: '#F1DB8C', config: '#79BEA1',
+  js:'#88CE82', css: '#2FA89B', html: '#9ADCA4', json: '#67BF9D', markdown: '#E8BC6D', other:'#6FAF93',
 } as const);
 
 export const NODE_THEME_COLORS = Object.freeze({

@@ -17,8 +17,11 @@ const assets=new Map([['/','text/html'],['/app.js','text/javascript'],['/app.css
 let handler;
 const server=createServer((req,res)=>{
   const host=req.headers.host;
-  if(!['127.0.0.1:'+port,'localhost:'+port].includes(host)||req.headers.origin&&req.headers.origin!=='http://'+host||
-     req.headers['sec-fetch-site']==='cross-site'){
+  const moduleRequest=req.method==='GET'&&/^\/api\/codeforest\/(?:workbench\.js|editor\/(?:main\.css|(?:main|typescript|editor|html|json|css)\.js))$/.test(req.url||'');
+  const localOrigin=/^http:\/\/(?:127\.0\.0\.1|localhost):\d+$/.test(req.headers.origin||'');
+  if(!['127.0.0.1:'+port,'localhost:'+port].includes(host)||
+     req.headers.origin&&req.headers.origin!=='http://'+host&&!(moduleRequest&&localOrigin)||
+     req.headers['sec-fetch-site']==='cross-site'&&!moduleRequest){
     res.writeHead(403).end();return;
   }
   if(req.method==='POST'&&!req.headers['content-type']?.startsWith('application/json')){res.writeHead(415).end();return;}

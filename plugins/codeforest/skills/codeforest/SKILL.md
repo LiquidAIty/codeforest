@@ -7,6 +7,16 @@ description: Lead repository coding tasks with a visual CodeForest proposal, use
 
 USE CODE BASED MEMORY MCP. Follow the selected repository's rules for structural queries and index lifecycle. Treat indexed structure as a map and verify against current files. Keep planning and authorization in the active conversation.
 
+## Use the context the repository actually has
+
+- **CodeGraph and CBM together:** when maintained Entities exist, start from their membership and Wiki context, then use CBM for functions, classes, imports, calls and other verified structural relationships. Read current source before editing.
+- **CBM without CodeGraph:** for an untagged repository, use actual repository files for discovery and CBM for structural context. Do not invent Entity membership or architectural relationships.
+- **Without CBM:** keep working from CodeGraph, repository files, focused search, Git and tests. Start the existing local multi-agent CBM indexing action from Settings when a structural index is needed; do not create a second daemon or retry loop.
+
+## Respect and record scope
+
+Scope is the existing selection context shared by ordinary coding tasks and native Goals. All selected means unrestricted scope; some selected narrows the task; none selected is an empty scope. On handoff, capture the selected scope once. Later selection changes must not rewrite that recorded scope. Review compares the recorded scope with actual inspected and modified files, relevant tests and verification evidence. Out-of-scope changes are shown for attention, never automatically rejected. Read relevant dependencies when required, without silently widening the declared scope.
+
 ## Default workflow for changes
 
 1. Identify the exact Git worktree, branch and HEAD. Use the existing CodeForest service on port 5288. Start with the installed plugin's `scripts/launch.mjs` if necessary. Use Codex Preview or the open DeepSeek Harness view. Always pass the exact root as `repo`. Read `get_selection` first and choose the correct `view`. Respect existing human checks and manual camera control.

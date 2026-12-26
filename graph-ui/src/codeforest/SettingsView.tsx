@@ -7,13 +7,13 @@
 // Entity: Agent Integration
 // Relationship: Keeps endpoint health and connection identifiers in expandable diagnostics.
 import {useState,useEffect,type ReactNode} from 'react';
-import {apiGet,type RepoInfo} from './api';
+import {apiGet,workspaceHost,type RepoInfo} from './api';
 import { LiquidFilmSettings, useLiquidFilmAppearance } from './LiquidFilmSettings';
 import { useCodeForestPrefs, type MaterialColors } from './codeforestPreferences';
 
 const COLOR_ROWS: Array<{ key: keyof MaterialColors; label: string }> = [
-  { key: 'entity', label: 'Entity' }, {key:'python',label:'Python'}, { key: 'file', label: 'TypeScript' },{key:'tsx',label:'TSX'}, {key:'js',label:'JavaScript'}, {key:'other',label:'Other code'}, {key:'config',label:'Config'}, { key: 'doc', label: 'Markdown' }, {key:'wiki',label:'Wiki'},
-  { key: 'skill', label: 'Skill' }, { key: 'test', label: 'Test' },
+  { key: 'entity', label: 'Entity' }, {key:'python',label:'Python'}, { key: 'typescript', label: 'TypeScript' },{key:'tsx',label:'TSX'}, {key:'js',label:'JavaScript'},
+  {key:'css',label:'CSS'}, {key:'html',label:'HTML'}, {key:'json',label:'JSON'}, {key:'other',label:'Other code'}, {key:'config',label:'Config'}, { key: 'markdown', label: 'Markdown' },
 ];
 
 function RangeRow({ label, value, min, max, step, onChange, display }: {
@@ -27,7 +27,7 @@ function RangeRow({ label, value, min, max, step, onChange, display }: {
 
 type ServiceCheck={host?:string;chatgpt?:string;liquidaity?:string;tunnel?:string;provider?:string;
   connectedCoders?:number;sourceCurrent?:boolean;revision?:string;lastExternalRequest?:number;monitor?:string};
-function ServiceStatus(){
+export function ServiceStatus(){
   const [check,set]=useState<ServiceCheck>();
   useEffect(()=>{
     let active=true,timer=0;
@@ -45,7 +45,7 @@ function ServiceStatus(){
   if(check.monitor==='local')return <small>ChatGPT · local only</small>;
   if(check.monitor)return <small>Plugin status · {check.monitor}</small>;
   return <details>
-    <summary>ChatGPT endpoint · {check.chatgpt||'unchecked'}</summary>
+    <summary>LiquidAIty · {check.liquidaity||'unchecked'}</summary>
     <small>MCP · {check.host||'unchecked'}　Source · {check.sourceCurrent===true?'current':check.sourceCurrent===false?'stale':'unknown'} {check.revision?.slice(0,8)}<br/>
       LiquidAIty · {check.liquidaity||'unchecked'}　Tunnel · {check.tunnel||'unchecked'}<br/>
       CodeForest · {check.provider||'unchecked'}　Coders · {check.connectedCoders??0}<br/>
@@ -55,6 +55,7 @@ function ServiceStatus(){
 }
 export default function SettingsView({repo,sessionId,sessionTitle,indexInfo,indexError,busy,loading,refresh,switchFolder,children}:{sessionId?:string;sessionTitle?:string;children?:ReactNode;switchFolder:(f:string)=>void;repo:RepoInfo|null;indexInfo:{edges:number;nodes:number;indexed_at:string}|null;
   indexError:string;busy:boolean;loading:string;refresh:(full:boolean)=>void}) {
+  const host=workspaceHost();
   const [prefs, updatePrefs, resetPreferences] = useCodeForestPrefs();
   const film = useLiquidFilmAppearance();
   const [path,setPath]=useState(repo?.root||'');
@@ -69,15 +70,21 @@ export default function SettingsView({repo,sessionId,sessionTitle,indexInfo,inde
     }catch{setProblem('Choose a folder inside a local Git worktree.');}
   }
   const [build,setBuild]=useState<{source:string;bundle?:string;current:boolean;standalone?:boolean}>();
-  useEffect(()=>{void apiGet<NonNullable<typeof build>>('/api/codeforest/build').then(setBuild).catch(()=>{});},[]);
+  useEffect(()=>{if(!host)void apiGet<NonNullable<typeof build>>('/api/codeforest/build').then(setBuild).catch(()=>{});},[host]);
   const totalNodes=indexInfo?.nodes||0;
   const maxNodes=Math.max(500,Math.min(10000,totalNodes||10000));
   const nodeBudget=Math.min(maxNodes,Math.max(500,prefs.nodeBudget??(totalNodes?Math.min(totalNodes,2000):2000)));
   const resetDefaults = (): void => { resetPreferences(); film?.update(null); };
   return <div className="dg-settings">
     <details><summary>Repository</summary>
-      <small>{repo?.root} · {repo?.branch||'detached'}</small>
-      {sessionId&&<small title={sessionId}>DeepSeek · {sessionTitle||sessionId.slice(-8)}</small>}
+      <small>{host?repo?.name:repo?.root} · {repo?.branch||(host?'branch unavailable':'detached')}</small>
+      {sessionId&&<small title={sessionId}>{host?'Builder':'DeepSeek'} · {sessionTitle||sessionId.slice(-8)}</small>}
+      {host?<div className="cf-line">
+        <select aria-label="Repository" value={repo?.root||''} onChange={event=>switchFolder(event.target.value)}>
+          {host.repositories.map(item=><option key={item.id} value={item.id}>{item.label}</option>)}
+        </select>
+        <button className="dg-inline-button" disabled={busy} onClick={()=>refresh(false)}>Refresh repository</button>
+      </div>:<>
       <div className="cf-line">
         {repo?.codeForestRoot&&repo.root!==repo.codeForestRoot&&<button className="dg-inline-button" onClick={()=>void resolveFolder(repo.codeForestRoot!)}>CodeForest source</button>}</div>
       <form className="cf-line" onSubmit={e=>{e.preventDefault();if(path.trim())void resolveFolder(path.trim().replace(/^"|"$/g,''));}}>
@@ -88,6 +95,7 @@ export default function SettingsView({repo,sessionId,sessionTitle,indexInfo,inde
         <button className="dg-inline-button" onClick={()=>switchFolder(preview.root)}>Open repository</button>:<small>Already open</small>}</div>}
       <div className="cf-line">{repo?.exampleRoot&&repo.exampleRoot!==repo.root&&<button className="dg-inline-button" onClick={()=>switchFolder(repo.exampleRoot!)}>CodeForest example</button>}
         <button className="dg-inline-button" disabled={busy} onClick={()=>refresh(false)}>Refresh repository</button></div>
+      </>}
       {problem&&<p className="dg-error">{problem}</p>}
     </details>
     <details><summary>Liquid Film</summary><LiquidFilmSettings /></details>
@@ -127,9 +135,8 @@ export default function SettingsView({repo,sessionId,sessionTitle,indexInfo,inde
         display={totalNodes?nodeBudget.toLocaleString()+' of '+totalNodes.toLocaleString():nodeBudget.toLocaleString()}/>
       <div className="cf-line"><small>{indexError || (busy?loading:indexInfo?'Code Based Memory · '+indexInfo.nodes.toLocaleString()+' nodes · '+indexInfo.edges.toLocaleString()+' edges · '+new Date(indexInfo.indexed_at).toLocaleString():'Code Based Memory unavailable')}</small>
 
-        <button className="dg-inline-button" disabled={busy} onClick={()=>{if(window.confirm('Full reindex of '+repo?.root+'?'))refresh(true);}}>Reindex repository…</button>
+        {!host&&<button className="dg-inline-button" disabled={busy} onClick={()=>{if(window.confirm('Full reindex of '+repo?.root+'?'))refresh(true);}}>Reindex repository…</button>}
       </div>
-      <ServiceStatus/>
       {build&&<small>CodeForest {build.source}{!build.standalone&&(build.current?' · DeepSeek bundle current':' · Rebuild the DeepSeek bundle')}</small>}
       {children}
       <div className="dg-settings-actions"><button type="button" className="dg-button" onClick={resetDefaults}>Restore appearance defaults</button></div>

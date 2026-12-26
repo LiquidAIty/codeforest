@@ -130,7 +130,7 @@ export function ChangesPanel({plan,baseline,setBaseline,status,error,retryGit,re
       return <button key={name} disabled={!available} aria-pressed={which===name} onClick={()=>show(name)}
         aria-label={name==='Verification'?`Verification · ${passed.length} passed, ${failed.length} failed, ${pending} outstanding test files`:undefined}
         title={name==='Verification'?'Test files · passed / failed / outstanding':name+' files'}>
-        {name==='Verification'?'Test files':name==='Planned'?'Goal':name==='Changed'?'Changes':name}<strong style={{color:tone[name]}}>{!available?'—':name==='Verification'?<>{failed.length?<span className="cf-red">{failed.length} failed</span>:passed.length?passed.length+'/'+relevant.length+' passed':pending?pending+' outstanding':'No results'}</>:groups[name].length}</strong>
+        {name==='Verification'?'Test files':name==='Planned'?'Scope':name==='Changed'?'Changes':name}<strong style={{color:tone[name]}}>{!available?'—':name==='Verification'?<>{failed.length?<span className="cf-red">{failed.length} failed</span>:passed.length?passed.length+'/'+relevant.length+' passed':pending?pending+' outstanding':'No results'}</>:groups[name].length}</strong>
       </button>;
     })}</div>
     <details><summary>Baseline · {baseline==='HEAD'?'HEAD':short(baseline)}</summary>
@@ -146,14 +146,14 @@ export function ChangesPanel({plan,baseline,setBaseline,status,error,retryGit,re
     </div>
     </details>
     <div className="cf-line cf-switch">
-      {!plan&&<button className="dg-inline-button" disabled title="Select files and tests for the Goal">Goal</button>}
+      {!plan&&<button className="dg-inline-button" disabled title="Select files and tests for the task">Scope</button>}
       <button className="dg-inline-button" disabled={!plan||!status} aria-pressed={which==='Compare'} onClick={()=>show('Compare')}>Compare</button>
       <button className="dg-inline-button" disabled={!list.length} onClick={()=>highlight(selected?[selected]:list,true)}>Impact</button>
     </div>
     {(error||refError)&&<p role="alert">{error&&status?'Showing the last Git snapshot. ':''}{error||refError} <button className="dg-inline-button" onClick={()=>{retryGit();setRevision(r=>r+1);}}>Retry</button></p>}
-    {!plan?<small>No Goal scope yet. Select files and tests.</small>:<>
+    {!plan?<small>No recorded scope yet. Select files and tests.</small>:<>
       {plan.preexisting===null?<small>Earlier edits unknown.</small>:!!earlier.length&&<button className="dg-inline-button" onClick={()=>show('Earlier')}>Already edited at start · {earlier.length}</button>}
-      {(which==='Unexpected'||selected&&classification(selected)==='Unexpected')&&<p className="dg-note">Git reports changes outside the Goal scope. Flagged for review; not rejected. Git cannot identify who made them.</p>}
+      {(which==='Unexpected'||selected&&classification(selected)==='Unexpected')&&<p className="dg-note">Git reports changes outside the recorded scope. Flagged for review; not rejected. Git cannot identify who made them.</p>}
     </>}
     {!!status?.excluded&&<details><summary>{status.excluded} excluded</summary><small>Private, ignored or unsupported paths are withheld from this comparison.</small></details>}
     {selected?<div className="cf-file-review">
@@ -167,7 +167,7 @@ export function ChangesPanel({plan,baseline,setBaseline,status,error,retryGit,re
       {which==='Verification'?<div className="cf-line"><button className="dg-inline-button" disabled={!passed.length} onClick={()=>highlight(passed)}>{passed.length} passed</button>
         <button className="dg-inline-button" disabled={!failed.length} onClick={()=>highlight(failed)}>{failed.length} failed</button>
         <button className="dg-inline-button" disabled={!pending} onClick={()=>highlight(relevant.filter(f=>!passed.includes(f)&&!failed.includes(f)))}>{pending} outstanding</button><button className="dg-inline-button" onClick={openTests}>Test results</button></div>
-        :which==='Planned'&&plan&&!!plan.tests.length&&<button className="dg-inline-button" onClick={()=>show('Verification')}>{plan.tests.length} Goal tests</button>}
+        :which==='Planned'&&plan&&!!plan.tests.length&&<button className="dg-inline-button" onClick={()=>show('Verification')}>{plan.tests.length} scope tests</button>}
       {which==='Planned'&&plan&&<div className="cf-line">{plan.entities.map(n=>{
         const page=inventory.summaries.find(e=>e.name===n)?.page;
         return page?<button key={n} className="dg-inline-button" onClick={()=>openSource(page)}>{n} Wiki</button>:null;

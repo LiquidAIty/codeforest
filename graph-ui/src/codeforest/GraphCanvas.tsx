@@ -7,7 +7,7 @@
 import {useLayoutEffect,useRef} from 'react';
 import {PerspectiveCamera,Vector3,Matrix4,MOUSE,Quaternion} from 'three';
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
-import '../vendor/engraphis/engraphis-graph.js';
+import {codeForestMaterial} from './engraphisMaterial';
 import {EdgeExposure} from './edgeExposure';
 import {FileLayout} from './fileLayout';
 import {fileNodeId,type CodeForest,type GraphNode} from './graphModel';
@@ -37,28 +37,31 @@ type Segment={a:Point;b:Point;id:string;title:string};
 type LabelHit={x:number;y:number;w:number;h:number;key:string;title:string};
 export type GraphColor='Role'|'Language';
 export type GraphOrder='Entity'|'Connections'|'File type';
-export function nodeColor(node:GraphNode,colors:CodeForestPrefs['colors'],by:GraphColor='Language'){
-  if(by==='Role'||node.kind==='entity'||node.kind==='test')return colors[node.kind];
-  switch(node.fileType){
-    case 'Python':return colors.python;
-    case 'TypeScript':return colors.typescript;
-    case 'TSX':return colors.tsx;
-    case 'JavaScript':return colors.js;
-    case 'CSS':return colors.css;
-    case 'HTML':return colors.html;
-    case 'JSON':return colors.json;
-    case 'Markdown':return colors.markdown;
-    case 'Config':return colors.config;
-    case 'Wiki':return colors.wiki;
-    case 'Other':return colors.other;
-    default:return colors[node.kind];
-  }
+function languageColorFor(file:string,colors:CodeForestPrefs['colors']){
+  const name=file.split('/').at(-1)?.toLowerCase()||'';
+  if(/\.(?:md|mdx|markdown)$/.test(name))return colors.markdown;
+  if(/\.pyi?$/.test(name))return colors.python;
+  if(/\.tsx$/.test(name))return colors.tsx;
+  if(/\.(?:ts|mts|cts)$/.test(name))return colors.typescript;
+  if(/\.(?:js|jsx|mjs|cjs)$/.test(name))return colors.js;
+  if(/\.css$/.test(name))return colors.css;
+  if(/\.html?$/.test(name))return colors.html;
+  if(/\.jsonc?$/.test(name))return colors.json;
+  if(/\.(?:ya?ml|toml|ini|cfg|conf)$/.test(name))return colors.config;
+  return colors.other;
+}
+export function languageColorForFile(file:string,colors:CodeForestPrefs['colors']){
+  return languageColorFor(file,colors);
+}
+export function nodeColor(node:GraphNode,colors:CodeForestPrefs['colors'],_by:GraphColor='Language'){
+  if(node.kind==='entity')return colors.entity;
+  if(node.file)return languageColorFor(node.file,colors);
+  return node.fileType?languageColorFor('.'+node.fileType.toLowerCase(),colors):colors.other;
 }
 function surface(color:string,background:string){
   const image=document.createElement('canvas');image.width=image.height=96;
   const ctx=image.getContext('2d')!;
-  const renderer=(window as unknown as {EngraphisGraph:{paintKnowledgeMaterial:(c:CanvasRenderingContext2D,x:number,y:number,r:number,n:unknown)=>boolean}}).EngraphisGraph;
-  renderer.paintKnowledgeMaterial(ctx,48,48,39,{material_kind:'joined-cyber',material_role:'CODE_MATERIAL',color,material_surface:background});
+  codeForestMaterial.paintKnowledgeMaterial(ctx,48,48,39,{material_kind:'joined-cyber',material_role:'CODE_MATERIAL',color,material_surface:background});
   return image;
 }
 function install(canvas:HTMLCanvasElement,props:()=>CanvasProps) {
@@ -487,7 +490,9 @@ function install(canvas:HTMLCanvasElement,props:()=>CanvasProps) {
       }
       if(range?.anchors.has(n.id)&&!hot)ring(h,8,'#ffdb96',true);
       if(selected===n.id)ring(h,10,'#ff9a44');
-      if(emphasized(h)||direct||related||!muted&&!dim&&(prefs.showLabels||anchor(n)&&h.r>=5||range&&range.nodes.size<=30))labels.push(h);
+      // Selection dims unrelated nodes, but zoomed names remain readable and keep
+      // competing for label space instead of collapsing the graph to one caption.
+      if(emphasized(h)||direct||related||!muted&&(prefs.showLabels||anchor(n)||h.r>=4||range&&range.nodes.size<=30))labels.push(h);
     }
     ctx.globalAlpha=1;ctx.font='500 '+prefs.labelSize+'px system-ui';ctx.textBaseline='middle';
     const score=(h:Hit)=>h.key===selected||h.detail?.id===focusSymbol?1000:
@@ -504,7 +509,11 @@ function install(canvas:HTMLCanvasElement,props:()=>CanvasProps) {
       if(occupied.length>=prefs.labelDensity)break;
       const node=projection.byId.get(h.key);
       const name=h.detail?.node.name||node?.name||'';
-      const curved=!!node&&anchor(node)&&h.r>=5;
+      const direct=work.get(h.key)||0,related=adjacentWork.get(h.key)||0;
+      const connected=emphasized(h)||direct>0||related>0||near.has(h.key);
+      // Curved labels are focus-only: the hovered/selected node and its visible
+      // connections. The rest of the graph keeps its readable straight labels.
+      const curved=!!node&&h.r>=5&&connected;
       const size=curved?Math.min(prefs.labelSize,Math.max(10,h.r*.6+7)):prefs.labelSize;
       ctx.font='500 '+size+'px system-ui';
       const w=ctx.measureText(name).width;
@@ -520,23 +529,23 @@ function install(canvas:HTMLCanvasElement,props:()=>CanvasProps) {
         const placement=[1,-1].map(side=>{
           const y=h.y+side*(h.r+size*.6+5);
           return {side,y,box:{x:h.x-half,y:y-size*.65+(side<0?-bend:0),w:2*half,h:size*1.3+bend,key:h.key,title:h.title}};
-        }).find(({box})=>fits(box)&&!hits.some(other=>other!==h&&
-          other.x+other.r>box.x&&other.x-other.r<box.x+box.w&&other.y+other.r>box.y&&other.y-other.r<box.y+box.h));
-        if(!placement)continue;
-        const {side,y,box}=placement;
-        let left=-w/2;
-        for(const glyph of name){
-          const advance=ctx.measureText(glyph).width;
-          const middle=left+advance/2, u=middle/half;
-          ctx.save();
-          ctx.translate(h.x+middle,y+side*bend*(1-u*u));
-          ctx.rotate(Math.atan(-2*side*bend*u/half));
-          paint(glyph,-advance/2,0);
-          ctx.restore();
-          left+=advance;
+        }).find(({box})=>fits(box));
+        if(placement){
+          const {side,y,box}=placement;
+          let left=-w/2;
+          for(const glyph of name){
+            const advance=ctx.measureText(glyph).width;
+            const middle=left+advance/2, u=middle/half;
+            ctx.save();
+            ctx.translate(h.x+middle,y+side*bend*(1-u*u));
+            ctx.rotate(Math.atan(-2*side*bend*u/half));
+            paint(glyph,-advance/2,0);
+            ctx.restore();
+            left+=advance;
+          }
+          occupied.push(box);labelHits.push(box);
+          continue;
         }
-        occupied.push(box);labelHits.push(box);
-        continue;
       }
       const x=Math.max(2,Math.min(width-w-2,h.x+h.r+5)),y=h.y;
       const box={x,y:y-size*.65,w,h:size*1.3,key:h.key,title:h.title};

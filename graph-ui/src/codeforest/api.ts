@@ -137,6 +137,22 @@ declare global {
   interface Window { __CODEFOREST_API_BASE__?: string }
 }
 
+export type WorkspaceHost = {
+  repositories: readonly {id:string;label:string}[];
+  read: (repositoryId:string, resource:string, query:URLSearchParams, signal?:AbortSignal)=>Promise<unknown>;
+  inspectFile?: (repositoryId:string, file:string)=>Promise<void>;
+  watchGit?: boolean;
+  editorOrigin?: string;
+};
+
+let host:WorkspaceHost|undefined;
+export function bindWorkspaceHost(value:WorkspaceHost, repositoryId:string) {
+  host=value;
+  bindWorkspace(repositoryId);
+}
+export function clearWorkspaceHost(){host=undefined;}
+export function workspaceHost(){return host;}
+
 let workspace = typeof window !== 'undefined' && !window.__CODEFOREST_API_BASE__
   ? new URLSearchParams(window.location.search).get('repo') || '' : '';
 
@@ -153,6 +169,15 @@ export function apiUrl(url: string): string {
 }
 
 export async function apiGet<T>(url: string,signal?:AbortSignal): Promise<T> {
+  if(host){
+    const prefix='/api/codeforest/';
+    if(!url.startsWith(prefix))throw Error('Workspace resource unavailable.');
+    const resource=new URL(url,'https://codeforest.invalid');
+    const requested=resource.searchParams.get('repo')||workspace;
+    if(!host.repositories.some(repo=>repo.id===requested))throw Error('Repository unavailable.');
+    resource.searchParams.delete('repo');
+    return host.read(requested,resource.pathname.slice(prefix.length),resource.searchParams,signal) as Promise<T>;
+  }
   const response = await fetch(apiUrl(url),{signal});
   if (!response.ok) {
     let detail = `HTTP ${response.status}`;

@@ -1,7 +1,7 @@
 // Entity: Agent Integration
 // Relationship: Shows the live DeepSeek session and the frozen review handoff that an ordinary Codex session can pick up through MCP.
-import {useEffect,useState} from 'react';
-import {apiUrl} from './api';
+import {useEffect,useState,type ReactNode} from 'react';
+import {apiGet,apiUrl,workspaceHost} from './api';
 
 export type ReviewFinding={title:string;severity?:string;summary?:string;file?:string;line?:number;[key:string]:unknown};
 export type ReviewHandoff={
@@ -61,16 +61,21 @@ export function useReviewAssignment(root:string|undefined,enabled:boolean){
     setAssignment(null);
     const poll=async()=>{
       try{
-        const response=await fetch(apiUrl('/api/codeforest/mcp'),{method:'POST',headers:{'content-type':'application/json'},
-          body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name:'review_assignment',arguments:{repo:root}}})});
-        const payload=await response.json();
-        const result=payload?.result;
-        if(!response.ok||!result||result.isError)throw Error(String(result?.content?.[0]?.text||payload?.error||'review_unavailable'));
-        const value=JSON.parse(result.content?.[0]?.text||'{}');
+        let value:{available?:boolean;assignment?:ReviewHandoff};
+        if(workspaceHost()){
+          value=await apiGet('/api/codeforest/review-assignment');
+        }else{
+          const response=await fetch(apiUrl('/api/codeforest/mcp'),{method:'POST',headers:{'content-type':'application/json'},
+            body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name:'review_assignment',arguments:{repo:root}}})});
+          const payload=await response.json();
+          const result=payload?.result;
+          if(!response.ok||!result||result.isError)throw Error(String(result?.content?.[0]?.text||payload?.error||'review_unavailable'));
+          value=JSON.parse(result.content?.[0]?.text||'{}');
+        }
         const next=(value?.available?value.assignment:null) as ReviewHandoff|null;
         if(active)setAssignment(old=>JSON.stringify(old)===JSON.stringify(next)?old:next);
       }catch{/* Keep the last verified frozen handoff on a transient read failure. */}
-      if(active)timer=window.setTimeout(poll,4000);
+      if(active&&!workspaceHost())timer=window.setTimeout(poll,4000);
     };
     void poll();
     return ()=>{active=false;window.clearTimeout(timer);};
@@ -78,7 +83,7 @@ export function useReviewAssignment(root:string|undefined,enabled:boolean){
   return assignment;
 }
 function shortSha(value?:string|null){return value?value.slice(0,10):'working tree';}
-export function CoderReview({connection}:{connection:ReturnType<typeof useCoder>}){
+export function CoderReview({connection,children}:{connection:ReturnType<typeof useCoder>;children?:ReactNode}){
   const {coder,error,status}=connection;
   const ready=coder?.state==='ready';
   const review=coder?.review||null;
@@ -112,5 +117,6 @@ export function CoderReview({connection}:{connection:ReturnType<typeof useCoder>
         :<small>No completed DeepSeek task is waiting for Codex review.</small>}
     </>}
     {error&&<p role="alert">{error}</p>}
+    {children}
   </details>;
 }

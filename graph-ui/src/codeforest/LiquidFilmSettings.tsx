@@ -2,13 +2,12 @@
 // Relationship: Applies the selected film to the Inspector and optionally to the graph surface.
 import { createContext, useContext, useEffect, useMemo, useState, type HTMLAttributes } from 'react';
 import { blackGlass, films, filmPreferenceKey, filmTokens, readFilm, templateFilm, validFilm, type Film } from './liquidFilm';
-import './liquidFilm.css';
 
 type Settings = { film: Film; update: (value: Film | null) => void; saved: boolean; temporary: boolean };
 const Appearance = createContext<Settings | null>(null);
 export function useLiquidFilmAppearance() { return useContext(Appearance); }
 
-export function WorkspaceFilm({ projectId, style, children, ...props }: HTMLAttributes<HTMLDivElement> & { projectId: string }) {
+export function WorkspaceFilm({ projectId, hostFilm, style, children, ...props }: HTMLAttributes<HTMLDivElement> & { projectId: string; hostFilm?: Film }) {
   const key = filmPreferenceKey(projectId);
   const [choice, setChoice] = useState(() => ({ key, override: readFilm(key), temporary: false }));
   const [defaults, setDefaults] = useState({ key: '', film: blackGlass });
@@ -24,7 +23,7 @@ export function WorkspaceFilm({ projectId, style, children, ...props }: HTMLAttr
     return () => { current = false; window.removeEventListener('storage', sync); };
   }, [key, projectId]);
   const override = choice.key === key ? choice.override : null;
-  const film = useMemo(() => ({...(override ?? (defaults.key === key ? defaults.film : blackGlass)), reduced:false}),[override,defaults,key]);
+  const film = useMemo(() => hostFilm??{...(override ?? (defaults.key === key ? defaults.film : blackGlass)), reduced:false},[hostFilm,override,defaults,key]);
   const tokens = useMemo(() => filmTokens(film), [film]);
   const update = (value: Film | null) => {
     if (!key) return;
@@ -36,7 +35,7 @@ export function WorkspaceFilm({ projectId, style, children, ...props }: HTMLAttr
     setChoice({ key, override: value, temporary });
   };
   return (
-    <Appearance.Provider value={key ? { film, update, saved: !!override, temporary: choice.temporary } : null}>
+    <Appearance.Provider value={!hostFilm&&key ? { film, update, saved: !!override, temporary: choice.temporary } : null}>
       <div {...props} data-liquid-film={film.preset} data-film-graph={film.graph?'on':'off'} data-reduce-transparency={film.reduced || undefined}
         style={{ ...style, ...tokens }}>
         {children}

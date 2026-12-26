@@ -69,12 +69,15 @@ describe('Inspector CLI surface',()=>{
     expect(assistant).toMatch(/^<article class="cf-cli-message is-assistant"><header><small>\d{1,2}:\d{2}:\d{2}[^<]*<\/small><\/header><h4>/);
   });
 
-  it('puts the latest message in a closed context row without hiding reasoning',()=>{
+  it('pins one expandable Input/Goal section and keeps reasoning in the chronological feed',()=>{
     const html=renderToStaticMarkup(<CliView live={{available:true,active:0,commands:[],messages:[
       {id:'u1',kind:'user',title:'Please inspect the parser',text:'',at:900},
       {id:'r1',kind:'reasoning',title:'Inspecting the parser',text:'I will read its callers.',at:1000},
     ]}}/>);
     const context=html.match(/<details class="cf-cli-context">.*?<\/details>/)?.[0]||'';
+    expect(context).toContain('aria-label="Activity request"');
+    expect(context).toContain('>Input</button>');
+    expect(context).not.toContain('>Goal</button>');
     expect(context).toContain('Please inspect the parser');
     expect(context).not.toContain('Inspecting the parser');
     expect(html).toContain('<details class="cf-cli-context">');
@@ -82,13 +85,16 @@ describe('Inspector CLI surface',()=>{
     expect(html).toContain('is-reasoning');
   });
 
-  it('prefers the active Goal over the message in the context row',()=>{
+  it('adds the Goal tab only when a native Goal exists and keeps inputs in their own Input tab',()=>{
     const html=renderToStaticMarkup(<CliView goal={{objective:'Make CodeForest work',phase:'active'}} live={{available:true,active:0,commands:[],messages:[
       {id:'u1',kind:'user',title:'go',text:'',at:900},
     ]}}/>);
     const context=html.match(/<details class="cf-cli-context">.*?<\/details>/)?.[0]||'';
-    expect(context).toContain('<summary><span>Goal</span>');
+    expect(context).toContain('>Input</button>');
+    expect(context).toContain('>Goal</button>');
     expect(context).toContain('Make CodeForest work');
+    expect(context).toContain('go');
+    expect(renderToStaticMarkup(<CliView live={{available:true,active:0,commands:[]}}/>)).not.toContain('>Goal</button>');
   });
 
   it('uses compact native-style tool disclosures and colors by tool activity',()=>{

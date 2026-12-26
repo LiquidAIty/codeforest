@@ -6,7 +6,7 @@
 // Relationship: Reports the active visual selection and receives the agent's requests via the local event stream.
 import type {AnchorGroup,Filters} from './relationships';
 import {useEffect,useRef,useState} from 'react';
-import {apiUrl,apiGet,type GitStatus,type Proposal} from './api';
+import {apiUrl,apiGet,workspaceHost,type GitStatus,type Proposal} from './api';
 import {fileNodeId,type CodeForest} from './graphModel';
 import {gitMap,markStaleForChangedPaths,statusByTestFile,type VerificationState} from './verification';
 import type {TestItem,TestResult,TestRun} from './TestsView';
@@ -28,7 +28,7 @@ type Event = (Focus & {kind:'focus'}) | {kind:'inspected';files:string[]}
   | {kind:'activity';work:LiveWorkSnapshot|null}
   | {kind:'watch-error';message:string} | GraphRailEvent;
 const add=(a:Set<string>,b:string[])=>new Set([...a,...b]);
-export function useSignals(root:string|undefined,graph:CodeForest|null,onFocus:(f:Focus)=>void,selection:object,onSaved:(paths:string[],entries:Entry[])=>void){
+export function useSignals(root:string|undefined,graph:CodeForest|null,onFocus:(f:Focus)=>void,selection:object,onSaved:(paths:string[],entries:Entry[])=>void,hostRevision=0){
   const view=useRef(crypto.randomUUID()).current;
   const [connected,setConnected]=useState(false);
   const [git,setGit]=useState<GitStatus|null>(null);
@@ -48,6 +48,11 @@ export function useSignals(root:string|undefined,graph:CodeForest|null,onFocus:(
   const [coverage,setCoverage]=useState<Record<string,string>>({});
   const [railEvents,setRailEvents]=useState<GraphRailEvent[]>([]);
   const [hookActivity,setHookActivity]=useState<LiveWorkSnapshot|null>(null);
+  useEffect(()=>{
+    if(!root||!workspaceHost()||!hostRevision)return;
+    setTreeRevision(value=>value+1);
+    setInventoryRevision(value=>value+1);
+  },[root,hostRevision]);
   const live=useRef({graph,onFocus,onSaved,connected});live.current={graph,onFocus,onSaved,connected};
   const previous=useRef<GitStatus|null>(null);
   const selected=JSON.stringify({...selection,view,verification:{
@@ -61,6 +66,7 @@ export function useSignals(root:string|undefined,graph:CodeForest|null,onFocus:(
   const [refreshGit,setRefreshGit]=useState(0);
   useEffect(()=>{
     if(!root)return;
+    const host=workspaceHost();
     let active=true,timer:number,force=refreshGit>0;
     const poll=async()=>{
       let delay=4500;
@@ -80,14 +86,14 @@ export function useSignals(root:string|undefined,graph:CodeForest|null,onFocus:(
         if(changed){setTreeRevision(n=>n+1);if(!live.current.connected)setInventoryRevision(n=>n+1);}
         previous.current=state;force=false;setGitError('');
       }catch(e){delay=15000;if(active)setGitError((e as Error).message);}
-      if(active)refresh=window.setTimeout(poll,delay);
+      if(active&&(!host||host.watchGit))refresh=window.setTimeout(poll,delay);
     };
     let refresh=0;
     void poll();
     return ()=>{active=false;clearTimeout(timer);clearTimeout(refresh);setFresh(new Set());};
   },[root,refreshGit]);
   useEffect(()=>{
-    if(!root)return;
+    if(!root||workspaceHost())return;
     const stream=new EventSource(apiUrl('/api/codeforest/events?view='+view));
     const observed=new Map<string,TestItem>();
     const working=new Set<string>();

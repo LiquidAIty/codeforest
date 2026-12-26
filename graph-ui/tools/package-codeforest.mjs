@@ -5,6 +5,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {build} from 'esbuild';
 import {createHash} from 'node:crypto';
+import {buildWorkbench} from '../server/workbench-assets.mjs';
 
 const root=fileURLToPath(new URL('..',import.meta.url));
 const out=path.resolve(process.argv[2]),phase=process.argv[3];
@@ -42,6 +43,16 @@ if(phase==='ui'){
     }}]});
   for(const f of res.outputFiles)put(target,'workspace/'+path.basename(f.path),f.contents);
   legal(phase,res);
+  const workbench=await buildWorkbench();
+  const module=workbench.outputFiles.find(file=>file.path.endsWith('workbench.js'));
+  if(!module)throw Error('Workbench bundle unavailable');
+  put(target,'workspace/workbench.js',module.contents);
+  legal('workbench',workbench);
+  const mcpWorkbench=await buildWorkbench('src/mcp-workbench.tsx');
+  const mcpModule=mcpWorkbench.outputFiles.find(file=>file.path.endsWith('workbench.js'));
+  if(!mcpModule)throw Error('MCP workbench bundle unavailable');
+  put(target,'workspace/mcp-workbench.js',mcpModule.contents);
+  legal('mcp-workbench',mcpWorkbench);
   put(target,'workspace/hex.svg',icon);
   put(target,'workspace/index.html',load('index.html')
     .replace(/<link rel="icon"[^>]+>/,'<link rel="icon" href="/hex.svg"><link rel="stylesheet" href="/app.css">')
@@ -55,7 +66,7 @@ if(phase==='ui'){
     legal('editor-'+name,res);
   }
 }else if(phase==='app'){
-  const allow='active-repo assessment build-info codegraph-session codegraph coding codeforest-api editor-assets editor features git-review-worker git-tools goal-review knowledge launch node-reporter provider receipts review-handoffs semantic-index structural test-evidence test-reporter test-runner visual workspace'.split(' ').map(f=>f+'.mjs');
+  const allow='active-repo assessment build-info codegraph-session codegraph coding codeforest-api editor-assets editor features git-review-worker git-tools goal-review knowledge launch node-reporter provider receipts review-handoffs semantic-index structural test-evidence test-reporter test-runner visual workbench-assets workbench-provider workspace'.split(' ').map(f=>f+'.mjs');
   allow.push('codeforest_v1.json','cf_pytest_reporter.py','python-intelligence.py');
   const sum=createHash('sha256');
   for(const name of allow){const src=load('server/'+name);sum.update(name).update(src);put(target,'server/'+name,src);}

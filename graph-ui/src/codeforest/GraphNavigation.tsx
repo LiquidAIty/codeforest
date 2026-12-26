@@ -4,7 +4,6 @@ import {useImperativeHandle,useRef,useState,type Ref} from 'react';
 import type {Matrix4} from 'three';
 import type {CameraAction} from './GraphCanvas';
 import type {Filters} from './relationships';
-import './GraphNavigation.css';
 
 export type Compass={orient:(matrix:Matrix4)=>void};
 type Go=(kind:CameraAction['kind'])=>void;

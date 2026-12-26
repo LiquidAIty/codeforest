@@ -7,6 +7,14 @@ description: Maintain CodeGraph feature groups and file-specific Entity and Rela
 
 An Entity is a stable feature a person can look up. Its adjacent Relationship states exactly what this file contributes. The repository owns those declarations and its Wiki. CodeGraph supplies structural evidence. Native file navigation, Git and supported tests also work on untagged repositories.
 
+## Maintain the architectural layer
+
+1. Inspect existing Entities, categories and Wiki pages before naming a new group. Reuse a real feature name; do not create a group from a folder, framework, language or coincidence.
+2. When organizing an existing repository, keep one Markdown page per meaningful Entity. Its first heading must match the Entity name exactly. Link only files and tests with evidence of that feature responsibility.
+3. In first-party source, keep the leading adjacent `Entity:` and `Relationship:` pair truthful. Describe the feature contribution, not a file's location or structural callers.
+4. Treat these pairs as authored membership. Use CBM for separate structural evidence such as functions, classes, imports, calls, tests and dependency paths. A call edge alone does not add Entity membership.
+5. When code changes, update only the affected pair, Markdown page and real test relationships. Leave generated files, dependencies, secrets, untagged upstream code and unrelated history alone. Validate changed knowledge and review the actual Git diff.
+
 ## Find the relevant files
 
 Identify the Git worktree root. Use native Codebase Memory as the repository permits. Read source, callers, tests and existing documentation before interpreting ownership. Pass the absolute worktree as `repo` to the CodeForest MCP tools.

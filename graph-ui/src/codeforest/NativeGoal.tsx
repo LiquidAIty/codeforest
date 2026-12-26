@@ -1,11 +1,10 @@
 // Entity: Agent Integration
 // Relationship: Displays the optional native Goal/TODO projection and preserves its opening CodeForest selection as a Goal draft while code is selected.
 import { useEffect, useState } from 'react';
-import './NativeGoal.css';
 
 export type NativeGoalSnapshot = {
   readonly id: string;
-  readonly revision: number;
+  readonly revision: number | string;
   readonly objective: string;
   readonly phase: 'active' | 'paused' | 'blocked' | 'complete';
   readonly blockedReason?: { readonly code: string; readonly message: string };
@@ -17,6 +16,7 @@ export type NativeGoalProjection = {
   readonly roundsStarted: number;
   readonly createdAt: number;
   readonly updatedAt: number;
+  readonly unit?: 'turns';
 };
 
 export type NativeTodo = {
@@ -181,7 +181,7 @@ export default function NativeGoal({ goal, todos, selection, sessionId, root, br
       <header>
         <span className={'cf-native-goal-phase is-' + goal.goal.phase}>{PHASES[goal.goal.phase]}</span>
         <strong>Goal</strong>
-        <small>{goal.roundsStarted} / {goal.goal.maxGoalRounds} goal rounds</small>
+        <small>{goal.roundsStarted} / {goal.goal.maxGoalRounds} {goal.unit==='turns'?'goal turns':'goal rounds'}</small>
       </header>
       <p className="cf-native-goal-objective">{goal.goal.objective}</p>
       {goal.goal.blockedReason && <p className="cf-native-goal-blocked">

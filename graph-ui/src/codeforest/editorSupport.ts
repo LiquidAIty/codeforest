@@ -4,7 +4,7 @@
 // Relationship: Offers authored feature names and header templates while marking incomplete comment pairs.
 import type * as Monaco from 'monaco-editor';
 import type {Projection} from './repositoryGraph';
-import {apiGet,apiUrl,enc} from './api';
+import {apiGet,apiUrl,enc,workspaceHost} from './api';
 import {MONACO_SYNTAX as C} from './editorPalette';
 export type Engine=typeof Monaco;
 export type TextFile={file:string;content:string;revision:string;encoding:string;bom:boolean};
@@ -21,21 +21,29 @@ export async function post<T>(view:string,data:object){
   return result as T;
 }
 let engine:Promise<Engine>|undefined;
-function asset(name:string){return new URL(base+'/'+name,window.__CODEFOREST_API_BASE__||location.origin).href;}
+function asset(name:string){return new URL(base+'/'+name,workspaceHost()?.editorOrigin||window.__CODEFOREST_API_BASE__||location.origin).href;}
+let previousEnvironment:typeof self.MonacoEnvironment;
+const codeForestEnvironment={getWorker:(_module:string,label:string)=>{
+  const name=['typescript','javascript'].includes(label)?'typescript':['json','css','html'].includes(label)?label:'editor';
+  const url=asset(name+'.js');
+  if(new URL(url).origin===location.origin)return new Worker(url,{type:'module'});
+  const src=URL.createObjectURL(new Blob(['import '+JSON.stringify(url)],{type:'text/javascript'}));
+  const worker=new Worker(src,{type:'module'});URL.revokeObjectURL(src);return worker;
+}};
+export function releaseHostedMonaco(){
+  if(workspaceHost()&&self.MonacoEnvironment===codeForestEnvironment)self.MonacoEnvironment=previousEnvironment;
+}
 export async function monaco(host:HTMLElement){
   const scope=host.getRootNode() as Document|ShadowRoot;
   if(!scope.querySelector('link[data-editor-style]')){
     const link=document.createElement('link');link.rel='stylesheet';link.href=asset('main.css');link.dataset.editorStyle='';
     (scope instanceof Document?scope.head:scope).appendChild(link);
   }
+  if(self.MonacoEnvironment!==codeForestEnvironment){
+    if(workspaceHost())previousEnvironment=self.MonacoEnvironment;
+    self.MonacoEnvironment=codeForestEnvironment;
+  }
   if(!engine){
-    self.MonacoEnvironment={getWorker:(_module,label)=>{
-      const name=['typescript','javascript'].includes(label)?'typescript':['json','css','html'].includes(label)?label:'editor';
-      const url=asset(name+'.js');
-      if(new URL(url).origin===location.origin)return new Worker(url,{type:'module'});
-      const src=URL.createObjectURL(new Blob(['import '+JSON.stringify(url)],{type:'text/javascript'}));
-      const worker=new Worker(src,{type:'module'});URL.revokeObjectURL(src);return worker;
-    }};
     engine=(import(/* @vite-ignore */ asset('main.js')) as Promise<Engine>).then(m=>{
       const ts=m.typescript;
       for(const d of [ts.typescriptDefaults,ts.javascriptDefaults]){
@@ -106,9 +114,10 @@ export function intelligence(m:Engine,ctx:Context,b:BufferState,report:(v:string
     }));
     report('TypeScript service · local imports');
   }else report(lang==='python'?'Checking Jedi…':lang==='markdown'?'Markdown · repository links':lang+' · syntax');
-  const python=(operation:string,pos:Monaco.IPosition={lineNumber:1,column:1})=>post<PyResult>(ctx.view,{
-    action:'python',operation,file,text:model.getValue(),line:pos.lineNumber,column:pos.column
-  }).catch(()=>({available:false,items:[]} as PyResult));
+  const python=(operation:string,pos:Monaco.IPosition={lineNumber:1,column:1})=>workspaceHost()
+    ?Promise.resolve({available:false,items:[]} as PyResult)
+    :post<PyResult>(ctx.view,{action:'python',operation,file,text:model.getValue(),line:pos.lineNumber,column:pos.column})
+      .catch(()=>({available:false,items:[]} as PyResult));
   const locationFor=(v:PyResult['items'][number])=>({uri:uri(v.file),range:new m.Range(v.line,v.column,v.line,v.column+v.name.length)});
   if(lang==='python'){
     disposables.push(m.languages.registerHoverProvider(lang,{async provideHover(md,pos){

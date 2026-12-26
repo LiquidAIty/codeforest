@@ -3,11 +3,11 @@
 import {useEffect,useMemo,useRef,useState} from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import {apiUrl,enc} from './api';
+import {apiUrl,enc,workspaceHost} from './api';
 import {type Context,readFile,resolveLink,post} from './editorSupport';
 import type {Inventory} from './repositoryGraph';
 
-type Props={ctx:Context;inventory:Inventory;file?:string;checked:Set<string>;selected:Set<string>;edit:(file:string)=>void};
+type Props={ctx:Context;inventory:Inventory;file?:string;checked:Set<string>;selected:Set<string>;edit?:(file:string)=>void};
 type Chapter=Inventory['documents'][number];
 const label=(d:Chapter)=>d.title||d.file.split('/').pop();
 const markdown=(f:string)=>/\.(?:mdx?|markdown|wiki)$/i.test(f);
@@ -35,7 +35,7 @@ export function Markdown({file,text,ctx}:{file:string;text:string;ctx:Context}){
       },
       img:({src,alt})=>{
         const path=typeof src==='string'?resolveLink(file,src):'';
-        return path&&/\.(png|jpe?g|webp|gif)$/i.test(path)?<img loading="lazy" alt={alt||''} src={apiUrl('/api/codeforest/image?file='+enc(path))}/>:<span>{alt||'Image'}</span>;
+        return !workspaceHost()&&path&&/\.(png|jpe?g|webp|gif)$/i.test(path)?<img loading="lazy" alt={alt||''} src={apiUrl('/api/codeforest/image?file='+enc(path))}/>:<span>{alt||'Image'}</span>;
       }
     }}>{text}</ReactMarkdown>
   </article>;
@@ -151,7 +151,7 @@ export default function Wiki({ctx,inventory,file,checked,selected,edit}:Props){
           const headings=Array.from((text||'').matchAll(/^#{1,6}\s+(.+)$/gm));
           return <section data-chapter={d.file} key={d.file} className="cf-chapter">
             <div className="cf-edit-tools"><button title="Focus document" className="cf-edit-path" onClick={()=>ctx.open(d.file)}>{d.file}</button>
-              {mode==='Book'&&<button onClick={()=>edit(d.file)}>Edit chapter</button>}</div>
+              {mode==='Book'&&edit&&<button onClick={()=>edit(d.file)}>Edit chapter</button>}</div>
             {headings.length>1&&<details><summary>Contents</summary>{headings.map((h,i)=><button key={i} className="dg-inline-button cf-path"
               onClick={e=>e.currentTarget.closest('.cf-chapter')?.querySelectorAll('article :is(h1,h2,h3,h4,h5,h6)')[i]?.scrollIntoView({block:'start'})}>{h[1]}</button>)}</details>}
             {readErrors[d.file]&&<p role="alert">{readErrors[d.file]} <button className="dg-inline-button" onClick={()=>retry(n=>n+1)}>Retry</button></p>}
@@ -163,12 +163,12 @@ export default function Wiki({ctx,inventory,file,checked,selected,edit}:Props){
           files.length>0&&<details key={title}><summary>{title} · {files.length}</summary>
           {files.map(d=><button key={d.file} title={d.file} className="dg-inline-button cf-path" onClick={()=>ctx.open(d.file)}>{d.file}</button>)}</details>)}
       </div>
-    <details><summary>New Entity page</summary>
+    {edit&&<details><summary>New Entity page</summary>
       <form className="cf-line" onSubmit={e=>{e.preventDefault();error('');
         void post<{file:string}>(ctx.view,{action:'create',name}).then(v=>ctx.refreshed(v.file)).catch(e=>error(e.message));}}>
         <input aria-label="New Entity name" placeholder="Feature name" required value={name} onChange={e=>newName(e.target.value)}/>
         <button className="dg-inline-button">Create</button>
       </form>
-    </details>
+    </details>}
   </section>;
 }
