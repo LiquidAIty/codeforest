@@ -14,6 +14,8 @@ import type {Entry} from './repositoryGraph';
 import type {LiveWorkSnapshot} from './CliView';
 
 export type Focus={plan?:Proposal;anchors?:string[];navigation?:{mode?:Filters['mode'];filters:Partial<Filters>;lower?:number;upper?:number;all?:boolean;group?:AnchorGroup;unrestricted:boolean;checkAffected?:boolean;keepFocus?:boolean};action:'review'|'check'|'uncheck'|'replace'|'focus'|'propose';pages?:string[];files:string[];tests:string[];entities:string[];file?:string;relatedFile?:string;symbol?:string;relationship?:string};
+export type SharedScope={selected:string[];filterEntities:boolean;hiddenExtensions:string[];types:string[];relations:string[]};
+export type SharedScopeSource={id:string;label:string;kind:string};
 export type GraphRailFile={file:string;hash:string;kind:string;bytes:number;lines:number;memberships:Array<{entity:string;relationship:string;line:number}>;
   imports:Array<{line:number;specifier:string;target:string|null;verified:boolean;names:string[];evidence:string}>;exports:Array<{name:string;line:number}>;
   tests:Array<{name:string;line:number;kind:string;description?:string}>;issues:string[]};
@@ -21,14 +23,16 @@ export type GraphRailEvent={kind:'graph-rail';id:number;phase:'start'|'complete'
   files?:GraphRailFile[];counts?:{files:number;memberships:number;imports:number;exports:number;tests:number};
   codegraph?:{exists:boolean;valid:boolean;stats:unknown};persistence?:{status:string;files:number;changed?:number;error?:string};error?:string;detail?:string};
 type Event = (Focus & {kind:'focus'}) | {kind:'inspected';files:string[]}
-  | {kind:'connected'} | {kind:'case';test:Omit<TestItem,'status'>&{status:TestItem['status']|'running'}}
+  | {kind:'connected';scope?:SharedScope|null;scopeRevision?:number;scopeSource?:SharedScopeSource}
+  | {kind:'scope-sync';revision:number;scope:SharedScope;source?:SharedScopeSource;at:number}
+  | {kind:'case';test:Omit<TestItem,'status'>&{status:TestItem['status']|'running'}}
   | {kind:'run-start';files:string[]} | {kind:'group';files:string[];result:TestRun}
   | {kind:'coverage';file:string;lines:number;total:number} | {kind:'run-end';result:TestResult} | {kind:'run-error';message:string}
   | {kind:'tree-changed';paths:string[];at:number;entries?:Entry[]} | {kind:'graph-sync';inventoryReady?:boolean}
   | {kind:'activity';work:LiveWorkSnapshot|null}
   | {kind:'watch-error';message:string} | GraphRailEvent;
 const add=(a:Set<string>,b:string[])=>new Set([...a,...b]);
-export function useSignals(root:string|undefined,graph:CodeForest|null,onFocus:(f:Focus)=>void,selection:object,onSaved:(paths:string[],entries:Entry[])=>void,hostRevision=0){
+export function useSignals(root:string|undefined,graph:CodeForest|null,onFocus:(f:Focus)=>void,selection:object,onSaved:(paths:string[],entries:Entry[])=>void,hostRevision=0,onSharedScope?:(scope:SharedScope)=>void){
   const view=useRef(crypto.randomUUID()).current;
   const [connected,setConnected]=useState(false);
   const [git,setGit]=useState<GitStatus|null>(null);
@@ -53,7 +57,7 @@ export function useSignals(root:string|undefined,graph:CodeForest|null,onFocus:(
     setTreeRevision(value=>value+1);
     setInventoryRevision(value=>value+1);
   },[root,hostRevision]);
-  const live=useRef({graph,onFocus,onSaved,connected});live.current={graph,onFocus,onSaved,connected};
+  const live=useRef({graph,onFocus,onSaved,connected,onSharedScope});live.current={graph,onFocus,onSaved,connected,onSharedScope};
   const previous=useRef<GitStatus|null>(null);
   const selected=JSON.stringify({...selection,view,verification:{
     running,summary:lastRun?.summary,stale:Object.values(states).filter(s=>s==='stale').length,
@@ -128,10 +132,11 @@ export function useSignals(root:string|undefined,graph:CodeForest|null,onFocus:(
     stream.onmessage=({data})=>{
       const e=JSON.parse(data) as Event;
       switch(e.kind){
-        case 'connected':setConnected(true);setWatchError('');setRefreshGit(n=>n+1);
+        case 'connected':if(e.scope)live.current.onSharedScope?.(e.scope);setConnected(true);setWatchError('');setRefreshGit(n=>n+1);
           void apiGet<{work:LiveWorkSnapshot|null}>('/api/codeforest/activity')
             .then(data=>{if(!closed)setHookActivity(data.work??null);}).catch(()=>{});
           break;
+        case 'scope-sync':live.current.onSharedScope?.(e.scope);break;
         case 'activity':setHookActivity(e.work);break;
         case 'watch-error':setWatchError(e.message);break;
         case 'graph-sync':if(e.inventoryReady)setInventoryRevision(n=>n+1);break;

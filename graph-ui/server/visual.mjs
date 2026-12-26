@@ -7,13 +7,14 @@ import { watchRepository } from './repo-watch.mjs';
 import { reconcileGraphStore,syncGraphPaths } from './graph-store.mjs';
 import { runGraphRail } from './graph-rail.mjs';
 import { persistGraphEffects } from './graph-store.mjs';
+import { workspaceKey as key } from './workspace-activity.mjs';
 
 const clients = new Set();
 const watchers = new Map();
 const railQueues = new Map();
 const railHistory = new Map();
 let railSequence = 0;
-const key = root => process.platform === 'win32' ? path.resolve(root).toLowerCase() : path.resolve(root);
+const sharedScopes = new Map();
 const views = (root, id) => [...clients].filter(c => c.root === key(root) && (!id || c.id === id));
 const send = (c, message) => c.response.write('data: ' + JSON.stringify(message) + '\n\n');
 
@@ -88,7 +89,8 @@ export function openView(root, id, response) {
   response.writeHead(200, {'Content-Type':'text/event-stream', 'Cache-Control':'no-store', 'Connection':'keep-alive'});
   const client = {id,root:key(root),response};
   clients.add(client);
-  send(client,{kind:'connected'});
+  const shared=sharedScopes.get(client.root);
+  send(client,{kind:'connected',scope:shared?.scope??null,scopeRevision:shared?.revision??0,...(shared?.source?{scopeSource:shared.source}:{})});
   for(const event of railHistory.get(key(root))||[])send(client,event);
   ensureWatcher(root);
   setTimeout(()=>{
@@ -113,11 +115,32 @@ export function emit(root, event, id) {
 
 export function connectedView(root,id){return !!id&&views(root,id).length>0;}
 
+function cleanScope(value){
+  if(!value||typeof value!=='object'||Array.isArray(value))return null;
+  const names=list=>Array.isArray(list)?[...new Set(list.filter(item=>typeof item==='string').slice(0,20000))]:[];
+  return {selected:names(value.selected),filterEntities:value.filterEntities===true,
+    hiddenExtensions:names(value.hiddenExtensions),types:names(value.types),relations:names(value.relations)};
+}
+
 export function reportSelection(root, args) {
   const client=views(root,args.view)[0];
   if (!client) return false;
   if(args.navigation){client.navigation=args.navigation;return true;}
-  client.selection={plan:args.plan,baseline:args.baseline,entities:args.entities, files:args.files, tests:args.tests, tab:args.tab,activeFile:args.activeFile,follow:args.follow,verification:args.verification,selectionTarget:args.selectionTarget??null};
+  const scope=cleanScope(args.scope);
+  client.selection={plan:args.plan,baseline:args.baseline,entities:args.entities, files:args.files, tests:args.tests, tab:args.tab,activeFile:args.activeFile,follow:args.follow,verification:args.verification,selectionTarget:args.selectionTarget??null,
+    ...(scope?{scope}:{}),...(args.source?{source:args.source}:{})};
+  if(scope){
+    const previous=sharedScopes.get(client.root);
+    const signature=JSON.stringify(scope);
+    if(!previous||previous.signature!==signature){
+      const source=args.source&&typeof args.source==='object'
+        ?{id:String(args.source.id||'').slice(0,200),label:String(args.source.label||'CodeForest').slice(0,160),kind:String(args.source.kind||'agent').slice(0,60)}
+        :null;
+      const record={revision:(previous?.revision||0)+1,scope,signature,...(source?{source}:{}),at:Date.now()};
+      sharedScopes.set(client.root,record);
+      for(const target of views(root))if(target.id!==client.id)send(target,{kind:'scope-sync',revision:record.revision,scope,...(source?{source}:{}),at:record.at});
+    }
+  }
   return true;
 }
 

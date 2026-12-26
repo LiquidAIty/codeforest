@@ -26,7 +26,8 @@ import { featureMiniSpec, listSourceFiles } from './features.mjs';
 import { startAssessment, getAssessment, cancelAssessment } from './assessment.mjs';
 import { structuralDependencies } from './structural.mjs';
 import { loadOrBuildIndex, semanticIndexStatus, selectEntities, getFileStructuralConnections, getFileGitStatus, getAssociatedTests, getEntityAtFile } from './semantic-index.mjs';
-import { recordHookActivity, getHookActivity } from './codex-activity.mjs';
+import { recordHookActivity } from './codex-activity.mjs';
+import { getWorkspaceActivity, publishWorkspaceActivity } from './workspace-activity.mjs';
 import { rememberOpenDshSurface } from './deepseek-coder.mjs';
 import { ReviewHandoffs } from './review-handoffs.mjs';
 import { recordTestEvidence } from './test-evidence.mjs';
@@ -553,7 +554,17 @@ export function codeForestApi() {
             openView(rootOf({},url),url.searchParams.get('view'),res);return;
           }
           if (url.pathname === '/api/codeforest/activity' && req.method==='GET') {
-            send(res,200,{ok:true,work:getHookActivity(rootOf({},url))});return;
+            send(res,200,{ok:true,work:getWorkspaceActivity(rootOf({},url))});return;
+          }
+          if (url.pathname === '/api/codeforest/activity/publish' && req.method==='POST') {
+            const payload=await body(req,800000);
+            if(!payload.source||typeof payload.source.id!=='string'||!payload.source.id){
+              send(res,400,{error:'activity_source_required'});return;
+            }
+            const root=rootOf(payload,url);
+            publishWorkspaceActivity(root,payload.source,payload.work??null);
+            emit(root,{kind:'activity',work:getWorkspaceActivity(root)});
+            send(res,202,{ok:true});return;
           }
           if (url.pathname === '/api/codeforest/activity/hooks' && req.method==='POST') {
             if(origin||!req.headers['content-type']?.startsWith('application/json')){
@@ -563,7 +574,8 @@ export function codeForestApi() {
             if(typeof event.repo!=='string'||!event.repo){send(res,400,{error:'repo is required'});return;}
             const root=rootOf(event,url),work=recordHookActivity(root,event);
             if(!work){send(res,202,{ok:true,ignored:true});return;}
-            emit(root,{kind:'activity',work});
+            publishWorkspaceActivity(root,{id:'codex-hooks',label:'Codex',kind:'codex'},work);
+            emit(root,{kind:'activity',work:getWorkspaceActivity(root)});
             send(res,202,{ok:true,active:work.active});return;
           }
           if (url.pathname === '/api/codeforest/selection' && req.method==='POST') {

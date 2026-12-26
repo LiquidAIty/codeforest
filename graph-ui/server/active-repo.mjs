@@ -25,7 +25,8 @@ function gitRootOf(dir) {
 function candidate(value) {
   if (!value||!isDirectory(value)) return null;
   const resolved = gitRootOf(value);
-  return resolved || null;
+  if(!resolved)return null;
+  try{return fs.realpathSync.native(resolved);}catch{return resolved;}
 }
 
 

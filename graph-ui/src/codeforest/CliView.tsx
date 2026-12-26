@@ -7,7 +7,7 @@ import {MONACO_SYNTAX as C} from './editorPalette';
 import {baseName} from './graphModel';
 
 export type LiveWorkEntry={id:string;name:string;command:string;summary?:string;state:'running'|'complete'|'failed';
-  startedAt:number|null;endedAt?:number;output:string;detail?:string;files?:string[];fileEffect?:'read'|'edit'};
+  startedAt:number|null;endedAt?:number;output:string;detail?:string;files?:string[];fileEffect?:'read'|'edit';source?:string};
 export type LiveWorkMessageKind='reasoning'|'assistant'|'user'|'steering'|'context';
 export type LiveWorkMessage={id:string;kind:LiveWorkMessageKind;title:string;text:string;at:number|null;streaming?:boolean;source?:string};
 export type LiveWorkSnapshot={available:boolean;commands:LiveWorkEntry[];messages?:LiveWorkMessage[];active:number};
@@ -178,7 +178,8 @@ export default function CliView({live,goal,goalDetail,fileAction}:{live?:LiveWor
         if(row.message){
           const message=row.message;
           return <article key={row.key} className={'cf-cli-message is-'+message.kind}>
-            {(message.at||message.streaming)&&<header>
+            {(message.at||message.streaming||message.source)&&<header>
+              {message.source&&<span>{message.source}</span>}
               {message.at&&<small>{time(message.at)}</small>}
               {message.streaming&&<small>streaming</small>}
             </header>}
@@ -200,6 +201,7 @@ export default function CliView({live,goal,goalDetail,fileAction}:{live?:LiveWor
               {openFile?<button type="button" className="cf-cli-command-summary cf-cli-file" title={file||undefined}
                 onClick={event=>{event.preventDefault();openFile();}}>{description}</button>:
                 <span className="cf-cli-command-summary" title={file||description}>{description}</span>}
+              {command.source&&<small className="cf-cli-source">{command.source}</small>}
               <small title={[status,ended,duration].filter(Boolean).join(' · ')}>{command.state==='failed'&&duration?'Failed · ':''}{duration||status}</small>
             </summary>
             {command.command&&<pre className="cf-cli-command-input" aria-label="Tool arguments"><CommandText command={command.command}/></pre>}

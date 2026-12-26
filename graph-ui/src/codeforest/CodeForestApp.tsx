@@ -37,7 +37,7 @@ import {useCodeForestPrefs} from './codeforestPreferences';
 import {GraphPaperBackground} from './GraphPaperBackground';
 import {buildVerificationProjection} from './verification';
 import {projectFiles,lensDetails,type NativeGraph,type Inventory,type Detail} from './repositoryGraph';
-import {useSignals,type Focus} from './useSignals';
+import {useSignals,type Focus,type SharedScope} from './useSignals';
 import {InspectorRange} from './GraphNavigation';
 import {GraphPanel} from './GraphPanels';
 import {rememberRepository, resolveStartupRepository} from './repositoryStartup';
@@ -79,10 +79,12 @@ export type NativeContext={
   liveWork?:LiveWorkSnapshot|null;film?:Film;
   hostRevision?:number;
   shareContext?:(text:string)=>Promise<void>;draftPrompt?:(text:string)=>Promise<void>;
+  onRepositoryChange?:(root:string)=>void;
 };
 export default function CodeForestApp(context:NativeContext={}){
   const [folder,setFolder]=useState('');
   function switchFolder(root:string){
+    if(context.onRepositoryChange){context.onRepositoryChange(root);return;}
     if(!workspaceHost()&&!window.__CODEFOREST_API_BASE__){
       const url=new URL(window.location.href);url.searchParams.set('repo',root);
       window.history.replaceState(null,'',url);
@@ -153,6 +155,7 @@ function Repository({switchFolder,sessionId,sessionTitle,nativeGoal,nativeTodos,
   const [types,setTypes]=useState(new Set<string>());
   const [relationTypes,setRelationTypes]=useState(new Set<string>());
   const [selectionHydrated,setSelectionHydrated]=useState(false);
+  const pendingSharedScope=useRef<SharedScope|null>(null);
   const [density,setDensity]=useState(12);
   const [proposalLabels,setProposalLabels]=useState(true);
   const [lastFocus,setLastFocus]=useState<Focus|null>(null);
@@ -178,6 +181,14 @@ function Repository({switchFolder,sessionId,sessionTitle,nativeGoal,nativeTodos,
   const focus=(kind:CameraAction['kind'],file?:string)=>setCamera({kind,id:++seq.current,file});
   const root=repo?.root;
   const selectionKey=root?`codeforest.selection.v1:${root}`:'';
+  function applySharedScope(scope:SharedScope){
+    if(!selectionHydrated){pendingSharedScope.current=scope;return;}
+    setSelected(new Set(scope.selected));
+    setFilterEntities(scope.filterEntities===true);
+    setHideExtensions(new Set(scope.hiddenExtensions));
+    setTypes(new Set(scope.types));
+    setRelationTypes(new Set(scope.relations));
+  }
   useEffect(()=>{
     if(selectionHydrated||!root||!inventory||!native)return;
     const availableTypes=[...new Set(native.nodes.map(node=>node.label).filter(label=>label!=='File'))];
@@ -185,6 +196,17 @@ function Repository({switchFolder,sessionId,sessionTitle,nativeGoal,nativeTodos,
     let saved:Record<string,unknown>={};
     try{saved=JSON.parse(localStorage.getItem(selectionKey)||'null')||{};}catch{/* selection storage optional */}
     const names=inventory.summaries.map(entity=>entity.name);
+    const incoming=pendingSharedScope.current;
+    if(incoming){
+      pendingSharedScope.current=null;
+      setSelected(new Set(incoming.filterEntities?incoming.selected.filter(name=>names.includes(name)):names));
+      setFilterEntities(incoming.filterEntities===true);
+      setHideExtensions(new Set(incoming.hiddenExtensions));
+      setTypes(new Set(incoming.types.filter(type=>availableTypes.includes(type))));
+      setRelationTypes(new Set(incoming.relations.filter(type=>availableRelations.includes(type))));
+      setSelectionHydrated(true);
+      return;
+    }
     const savedEntityList=Array.isArray(saved.entities)?saved.entities:null;
     const savedEntities=savedEntityList?names.filter(name=>savedEntityList.includes(name)):null;
     setSelected(new Set(savedEntities??names));
@@ -438,13 +460,28 @@ function Repository({switchFolder,sessionId,sessionTitle,nativeGoal,nativeTodos,
   },[native,lastFocus]);
   const selectionTarget=node?{kind:node.kind,id:node.id,name:node.name,file:node.file||null,entities:node.entities||[]}
     :link?{kind:'relationship',id:link.id,label:link.label,predicate:link.predicate,source:projection?.byId.get(link.source)?.name||link.source,target:projection?.byId.get(link.target)?.name||link.target}:null;
-  const signals=useSignals(root,graph,receive,{tab,plan,baseline,...selectionContext,activeFile,follow,selectionTarget},(paths,entries)=>{
+  const selectionSource=sessionId?{id:sessionId,label:sessionTitle||'CodeForest',kind:sessionTitle==='Builder'?'builder':'agent'}:null;
+  const signals=useSignals(root,graph,receive,{
+    tab,plan,baseline,...selectionContext,activeFile,follow,selectionTarget,
+    ...(selectionHydrated?{scope:{selected:[...selected],filterEntities,hiddenExtensions:[...hideExtensions],types:[...types],relations:[...relationTypes]}}:{}),
+    ...(selectionSource?{source:selectionSource}:{}),
+  },(paths,entries)=>{
     const changed=new Set(paths);
     const known=new Set(inventory?.inventory.map(file=>file.file));
     const added=entries.filter(entry=>!known.has(entry.file));
     if(added.length)setExtra(old=>new Set([...old,...added.map(entry=>entry.file)]));
     setInventory(old=>old&&{...old,inventory:[...old.inventory.filter(entry=>!changed.has(entry.file)),...entries]});
-  },hostRevision);
+  },hostRevision,applySharedScope);
+  useEffect(()=>{
+    if(!root||!signals.connected||!liveWork?.available)return;
+    const source={id:sessionId||'view:'+signals.view,label:sessionTitle||'CodeForest',
+      kind:sessionTitle==='Builder'?'builder':'agent'};
+    const timer=window.setTimeout(()=>{
+      void fetch(apiUrl('/api/codeforest/activity/publish'),{method:'POST',headers:{'content-type':'application/json'},
+        body:JSON.stringify({repo:root,source,work:liveWork})}).catch(()=>{});
+    },120);
+    return ()=>window.clearTimeout(timer);
+  },[root,signals.connected,signals.view,sessionId,sessionTitle,liveWork]);
   const scopeCaptureGuard=useRef('');
   function captureScope(){
     if(!root)return;
@@ -505,7 +542,7 @@ function Repository({switchFolder,sessionId,sessionTitle,nativeGoal,nativeTodos,
   useEffect(()=>{
     if(reviewPlan?.startCommit&&!frozenReviewKey&&manualBaseline.current!=='pending')setBaseline(reviewPlan.startCommit);
   },[reviewPlan?.startCommit,frozenReviewKey]);
-  const hostWork=useMemo(()=>liveWork?.available?liveWork:combineWork(signals.activity),[liveWork,signals.activity]);
+  const hostWork=useMemo(()=>combineWork(liveWork,signals.activity),[liveWork,signals.activity]);
   const latestRequest=[...(hostWork?.messages||[])].reverse().find(message=>message.kind==='user'||message.kind==='steering'||message.kind==='context');
   const originalRequestText=nativeGoal?.goal.objective||latestRequest?.text||'';
   function workFile(value:string){
