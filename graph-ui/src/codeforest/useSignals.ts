@@ -37,6 +37,7 @@ export function useSignals(root:string|undefined,graph:CodeForest|null,onFocus:(
   const [treeRevision,setTreeRevision]=useState(0);
   const [inventoryRevision,setInventoryRevision]=useState(0);
   const [inspected,setInspected]=useState(new Set<string>());
+  const [observedActivity,setObservedActivity]=useState(new Map<string,number>());
   const [fresh,setFresh]=useState(new Set<string>());
   const [flash,setFlash]=useState(new Set<string>());
   const [running,setRunning]=useState(false);
@@ -95,6 +96,15 @@ export function useSignals(root:string|undefined,graph:CodeForest|null,onFocus:(
     let clearFresh=0;
     let closed=false;
     const touched=new Set<string>();
+    const markActivity=(files:Iterable<string>,running=false)=>{
+      const now=Date.now(),until=running?Infinity:now+5000;
+      const paths=new Set([...files].slice(0,8));
+      if(!paths.size)return;
+      setObservedActivity(old=>new Map([
+        ...[...paths].map(file=>[file,until] as const),
+        ...[...old].filter(([file,end])=>end>now&&!paths.has(file)),
+      ].slice(0,16)));
+    };
     const markFresh=(paths:string[])=>{
       setFresh(new Set(paths));
       window.clearTimeout(clearFresh);clearFresh=window.setTimeout(()=>setFresh(new Set()),1500);
@@ -108,7 +118,7 @@ export function useSignals(root:string|undefined,graph:CodeForest|null,onFocus:(
       clearTimeout(pulse);pulse=window.setTimeout(()=>setFlash(new Set()),800);
     }
     const schedule=()=>{if(!update)update=window.setTimeout(publish,55);};
-    stream.onerror=()=>{setConnected(false);setRunning(false);setStates(s=>Object.fromEntries(Object.entries(s).map(([k,v])=>[k,v==='running'?'incomplete':v])));};
+    stream.onerror=()=>{markActivity(working);setConnected(false);setRunning(false);setStates(s=>Object.fromEntries(Object.entries(s).map(([k,v])=>[k,v==='running'?'incomplete':v])));};
     stream.onmessage=({data})=>{
       const e=JSON.parse(data) as Event;
       switch(e.kind){
@@ -134,12 +144,13 @@ export function useSignals(root:string|undefined,graph:CodeForest|null,onFocus:(
             .sort((a,b)=>b.id-a.id).slice(0,16));break;
         }
         case 'focus':if(e.action==='review')setRefreshGit(n=>n+1);live.current.onFocus(e);break;
-        case 'inspected':markFresh(e.files);setInspected(a=>add(a,e.files));break;
+        case 'inspected':markActivity(e.files);setInspected(a=>add(a,e.files));break;
         case 'coverage':setCoverage(v=>({...v,[e.file]:e.lines+' / '+e.total+' lines observed'}));break;
         case 'run-start':{
           setError('');setRunning(true);setLastRun(null);working.clear();
           for(const file of Object.keys(status))delete status[file];
           for(const file of e.files)working.add(file);
+          markActivity(working,true);
           for(const [id,t] of observed)if(working.has(t.file||''))observed.delete(id);
           setStates(old=>Object.fromEntries(Object.entries(old).filter(([file])=>!working.has(file))));
           setItems([...observed.values()]);
@@ -165,14 +176,17 @@ export function useSignals(root:string|undefined,graph:CodeForest|null,onFocus:(
           schedule();break;
         }
         case 'run-end':{
+          markActivity(working);
           setRefreshGit(n=>n+1);
           setRunning(false);setLastRun(e.result);
           for(const [id,t] of observed)if(working.has(t.file||'') && e.result.tests.some(item=>item.file===t.file))observed.delete(id);
           for(const item of e.result.tests)observed.set((item.file||'')+'\0'+(item.fullName||item.name),item);
+          working.clear();
           Object.assign(status,statusByTestFile(e.result));schedule();break;
         }
         case 'run-error':{
           for(const file of working)if(!status[file]||status[file]==='running')status[file]='incomplete';
+          markActivity(working);working.clear();
           setRunning(false);setError(e.message);schedule();break;
         }
       }
@@ -190,5 +204,5 @@ export function useSignals(root:string|undefined,graph:CodeForest|null,onFocus:(
     }catch(e){setError((e as Error).message);}
     finally{setRunning(false);}
   }
-  return {view,connected,git,gitError,watchError,treeRevision,inventoryRevision,retryGit:()=>setRefreshGit(n=>n+1),inspected,fresh,flash,running,lastRun,states,items,coverage,error,run,railEvents,activity:hookActivity};
+  return {view,connected,git,gitError,watchError,treeRevision,inventoryRevision,retryGit:()=>setRefreshGit(n=>n+1),inspected,observedActivity,fresh,flash,running,lastRun,states,items,coverage,error,run,railEvents,activity:hookActivity};
 }

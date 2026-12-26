@@ -31,13 +31,15 @@ function commandOf(raw: string, name: string): string {
 
 function fileAction(raw:string,name:string):Pick<LiveWorkEntry,'files'|'fileEffect'>{
   const id=name.toLowerCase();
-  const fileEffect=['read','read_file'].includes(id)?'read':
+  const fileEffect=['read','read_file','read_source','grep','search','run_tests'].includes(id)?'read':
     ['edit','edit_file','write','write_file'].includes(id)?'edit':undefined;
   if(!fileEffect||!raw)return {};
   try{
     const args=JSON.parse(raw);
-    const file=args?.file_path??args?.path;
-    return typeof file==='string'&&file?{files:[file],fileEffect}:{};
+    const file=args?.file_path??args?.file??args?.path;
+    const values=id==='run_tests'&&Array.isArray(args?.paths)?args.paths:[file];
+    const files=values.filter((value:unknown):value is string=>typeof value==='string'&&value.length>0);
+    return files.length?{files,fileEffect}:{};
   }catch{return {};}
 }
 

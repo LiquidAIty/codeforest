@@ -2,6 +2,8 @@
 // Relationship: Projects file positions, arrows and native details using the same orbit camera for picking and navigation.
 // Entity: Verification Impact
 // Relationship: Draws distinct rings for observed verification and possible downstream impact.
+// Entity: Agent Integration
+// Relationship: Reveals recent tool targets and their visible, verified graph connections.
 import {useLayoutEffect,useRef} from 'react';
 import {PerspectiveCamera,Vector3,Matrix4,MOUSE,Quaternion} from 'three';
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
@@ -25,7 +27,7 @@ export type CanvasProps={
   sortBy:GraphOrder;colorBy:GraphColor;root:string;pan:boolean;projection:Projection; visible:CodeForest;lens:Lens; prefs:CodeForestPrefs; freeze:boolean;
   node:string|null; edge:string|null; symbol:number|null; camera:CameraAction|null;
   hasPlan:boolean;checked:Set<string>; inspected:Set<string>; changes:Set<string>; fresh:Set<string>; writing:Set<string>; reading:Set<string>; written:Set<string>; newFiles:Set<string>;
-  verification?:Record<string,VerificationState>;flash:Set<string>;
+  verification?:Record<string,VerificationState>;flash:Set<string>;activity:ReadonlyMap<string,number>;
   onSelect:(id:string)=>void;onLink:(id:string)=>void;onDetail:(item:Detail)=>void;
   onBackground:()=>void;onManual:()=>void;
 };
@@ -326,6 +328,36 @@ function install(canvas:HTMLCanvasElement,props:()=>CanvasProps) {
     const focusEdge=hot?null:hoverEdge||state.edge;
     const focusSymbol=hot?(hovered.startsWith('symbol:')?Number(hovered.slice(7)):null):state.symbol;
     const range=state.range;
+    const work=new Map<string,number>();
+    const adjacentWork=new Map<string,number>();
+    const workEdges=new Map<string,number>();
+    const now=Date.now();
+    let fading=false;
+    for(const [id,until] of state.activity){
+      const point=points.get(id);
+      if(!point||range&&!range.nodes.has(id)||until<=now)continue;
+      work.set(id,Math.min(1,(until-now)/2400));
+      fading||=Number.isFinite(until);
+    }
+    if(work.size){
+      const candidates=visible.links.flatMap(link=>{
+        if(range&&!range.links.has(link.id))return [];
+        const alpha=Math.max(work.get(link.source)||0,work.get(link.target)||0);
+        if(!alpha)return [];
+        const priority=link.kind==='code'||link.kind==='covers'||link.kind==='test'?3:
+          link.kind==='structural'||link.kind==='import'?2:link.category==='Authored'?1:0;
+        const other=work.has(link.source)?link.target:link.source;
+        const point=points.get(other);
+        return priority&&point&&onScreen(point)?[{link,other,alpha,priority}]:[];
+      }).sort((a,b)=>b.priority-a.priority||b.alpha-a.alpha||b.link.relationship_strength-a.link.relationship_strength);
+      for(const {link,other,alpha} of candidates){
+        if(workEdges.size>=10)break;
+        if(adjacentWork.has(other))continue;
+        workEdges.set(link.id,alpha);
+        adjacentWork.set(other,alpha);
+      }
+    }
+    if(fading)request();
     if(range?.impact&&previousWalk!==range){
       rippleLayer=previousWalk?.impact===range.impact?0:1;
       rippleAt=performance.now();previousWalk=range;
@@ -358,15 +390,17 @@ function install(canvas:HTMLCanvasElement,props:()=>CanvasProps) {
       const strong=l.kind==='structural'||l.kind==='import';
       const failed=(l.kind==='covers'||l.kind==='test')&&
         (state.verification?.[l.source]==='failed'||state.verification?.[l.target]==='failed');
-      const priority=lit||pulse||wave||failed||!!(within&&range?.impact)||
+      const workAlpha=workEdges.get(l.id)||0;
+      const priority=lit||pulse||wave||failed||workAlpha>0||!!(within&&range?.impact)||
         (state.inspected.has(l.source.slice(5))&&state.inspected.has(l.target.slice(5)));
       const fade=exposure.factor(a,b,l.relationship_strength,priority);
       const color=l.kind==='code'?prefs.colors.entity:l.kind==='doc'||l.kind==='reference'?prefs.colors.doc:l.kind==='skill'?prefs.colors.skill:l.kind==='test'||l.kind==='covers'?prefs.colors.test:l.material_color;
       const highlight=selected===l.source?'#8effcb':'#ffd58b';
       const impactColor=range?.impact&&within?(range.anchors.has(l.source)?'#ffa75c':'#eabe70'):color;
+      const lineAlpha=lit||pulse?.98:dim?.014:range?within?.78:.009:strong?.17:l.kind==='code'?.19:.07;
       direction(a,b,wave?'#ffe4ac':lit?highlight:pulse?'#adffdf':impactColor,wave?2.45:lit||pulse?1.65:Math.max(.45,l.visual_width*.56),
         lit?Math.max(7,l.directional_arrow_length):l.directional_arrow_length,
-        (lit||pulse?.98:dim?.014:range?within?.78:.009:strong?.17:l.kind==='code'?.19:.07)*fade,l.line_dash,l.kind==='import');
+        Math.max(lineAlpha,workAlpha*.78)*fade,l.line_dash,l.kind==='import');
       if((!range||within||lit)&&(onScreen(a)||onScreen(b)))lines.push({a,b,id:l.id,title:l.hover_label});
     }
     const perFile=new Map<string,number>(),index=new Map<string,number>();
@@ -404,6 +438,7 @@ function install(canvas:HTMLCanvasElement,props:()=>CanvasProps) {
       ctx.strokeStyle=color;ctx.lineWidth=1.4;ctx.stroke();ctx.setLineDash([]);
     };
     const labels=[] as Hit[];
+    const anchor=(node:GraphNode)=>node.kind==='entity'||node.etype==='Category';
     const emphasized=(h:Hit)=>h.key===selected||h.detail?.id===focusSymbol||near.has(h.key);
     hits.sort((a,b)=>Number(emphasized(a))-Number(emphasized(b))||b.z-a.z);
     for(const h of hits){
@@ -421,6 +456,7 @@ function install(canvas:HTMLCanvasElement,props:()=>CanvasProps) {
       if(!n)continue;
       const f=n.file||'';
       const color=nodeColor(n,prefs.colors,state.colorBy);
+      const direct=work.get(n.id)||0, related=adjacentWork.get(n.id)||0;
       const checked=state.checked.has(f), changed=state.changes.has(f);
       ctx.globalAlpha=(.3+.7*prefs.illumination/100)*opacity;
       if(h.r<2.7){circle(h,h.r);ctx.fillStyle=color;ctx.fill();}
@@ -443,30 +479,82 @@ function install(canvas:HTMLCanvasElement,props:()=>CanvasProps) {
       }
       if(state.writing.has(f))ring(h,8.5,'#ffca68');
       if(state.writing.has(f)&&state.fresh.has(f)&&livePulse)ring(h,8.5+beat*7,`rgba(255,202,104,${((1-beat)*.6).toFixed(2)})`);
+      if(direct||related){
+        const base=opacity;
+        opacity=Math.max(direct,related*.65);
+        ring(h,direct?5:3,direct?'#8cf4f1':color);
+        opacity=base;
+      }
       if(range?.anchors.has(n.id)&&!hot)ring(h,8,'#ffdb96',true);
       if(selected===n.id)ring(h,10,'#ff9a44');
-      if(emphasized(h)||!muted&&!dim&&(prefs.showLabels||range&&range.nodes.size<=30))labels.push(h);
+      if(emphasized(h)||direct||related||!muted&&!dim&&(prefs.showLabels||anchor(n)&&h.r>=5||range&&range.nodes.size<=30))labels.push(h);
     }
     ctx.globalAlpha=1;ctx.font='500 '+prefs.labelSize+'px system-ui';ctx.textBaseline='middle';
-    const score=(h:Hit)=>h.key===selected||h.detail?.id===focusSymbol?1000:near.has(h.key)?100:h.detail?60:h.r;
-    const occupied:number[][]=[];
+    const score=(h:Hit)=>h.key===selected||h.detail?.id===focusSymbol?1000:
+      (work.get(h.key)||0)>.12?300:near.has(h.key)?200:
+      (adjacentWork.get(h.key)||0)>.12?150:h.detail?60:projection.byId.get(h.key)?.kind==='entity'?55+h.r:h.r;
+    const occupied:LabelHit[]=[];
+    const fits=(box:LabelHit)=>box.x>=2&&box.y>=2&&box.x+box.w<=width-2&&box.y+box.h<=height-2&&
+      !occupied.some(b=>box.x<b.x+b.w+3&&box.x+box.w+3>b.x&&box.y<b.y+b.h+2&&box.y+box.h+2>b.y);
+    const paint=(name:string,x:number,y:number)=>{
+      ctx.strokeText(name,x,y);
+      ctx.fillText(name,x,y);
+    };
     for(const h of labels.sort((a,b)=>score(b)-score(a))){
       if(occupied.length>=prefs.labelDensity)break;
-      const name=h.detail?.node.name||projection.byId.get(h.key)?.name||'';
-      const w=ctx.measureText(name).width, x=Math.max(2,Math.min(width-w-2,h.x+h.r+5)), y=h.y;
-      if(occupied.some(([left,top,right])=>Math.abs(top-y)<prefs.labelSize+3&&left<x+w+4&&right>x-4))continue;
-      occupied.push([x,y,x+w]);ctx.strokeStyle='rgba(7,13,15,.92)';ctx.lineWidth=3;ctx.strokeText(name,x,y);
-      ctx.fillStyle='#e5f6ec';ctx.fillText(name,x,y);
+      const node=projection.byId.get(h.key);
+      const name=h.detail?.node.name||node?.name||'';
+      const curved=!!node&&anchor(node)&&h.r>=5;
+      const size=curved?Math.min(prefs.labelSize,Math.max(10,h.r*.6+7)):prefs.labelSize;
+      ctx.font='500 '+size+'px system-ui';
+      const w=ctx.measureText(name).width;
+      const alpha=Math.max(work.get(h.key)||0,adjacentWork.get(h.key)||0);
+      const persistent=emphasized(h)||prefs.showLabels||curved;
+      ctx.globalAlpha=persistent||!alpha?1:alpha;
+      ctx.strokeStyle='rgba(7,13,15,.92)';ctx.lineWidth=3;
+      ctx.fillStyle=curved?nodeColor(node,prefs.colors,state.colorBy):'#e5f6ec';
+      if(curved){
+        const half=w/2+4;
+        const bend=Math.min(9,h.r*.5,w*.12);
+        // The LiquidAIty label bows around the node and can flip above it when space is tight.
+        const placement=[1,-1].map(side=>{
+          const y=h.y+side*(h.r+size*.6+5);
+          return {side,y,box:{x:h.x-half,y:y-size*.65+(side<0?-bend:0),w:2*half,h:size*1.3+bend,key:h.key,title:h.title}};
+        }).find(({box})=>fits(box)&&!hits.some(other=>other!==h&&
+          other.x+other.r>box.x&&other.x-other.r<box.x+box.w&&other.y+other.r>box.y&&other.y-other.r<box.y+box.h));
+        if(!placement)continue;
+        const {side,y,box}=placement;
+        let left=-w/2;
+        for(const glyph of name){
+          const advance=ctx.measureText(glyph).width;
+          const middle=left+advance/2, u=middle/half;
+          ctx.save();
+          ctx.translate(h.x+middle,y+side*bend*(1-u*u));
+          ctx.rotate(Math.atan(-2*side*bend*u/half));
+          paint(glyph,-advance/2,0);
+          ctx.restore();
+          left+=advance;
+        }
+        occupied.push(box);labelHits.push(box);
+        continue;
+      }
+      const x=Math.max(2,Math.min(width-w-2,h.x+h.r+5)),y=h.y;
+      const box={x,y:y-size*.65,w,h:size*1.3,key:h.key,title:h.title};
+      if(!fits(box))continue;
+      occupied.push(box);paint(name,x,y);
+      if(node)labelHits.push(box);
     }
+    ctx.globalAlpha=1;
     ctx.font='700 8px system-ui';ctx.textBaseline='middle';
     for(const h of labels){
       const n=projection.byId.get(h.key);if(!n)continue;
       const shown=nodeIndicators(state,n);if(!shown.length)continue;
       const text=shown.map(item=>item.text).join(' · '),w=ctx.measureText(text).width;
       const x=Math.max(2,Math.min(width-w-2,h.x+h.r+5)),y=h.y+prefs.labelSize+6;
-      ctx.strokeStyle='rgba(7,13,15,.92)';ctx.lineWidth=3;ctx.strokeText(text,x,y);
-      ctx.fillStyle=shown[0].color;ctx.fillText(text,x,y);
-      labelHits.push({x:x-2,y:y-7,w:w+4,h:14,key:n.id,title:(n.file||n.name)+' · '+text});
+      const box={x:x-2,y:y-7,w:w+4,h:14,key:n.id,title:(n.file||n.name)+' · '+text};
+      if(!fits(box))continue;
+      ctx.strokeStyle='rgba(7,13,15,.92)';ctx.lineWidth=3;ctx.fillStyle=shown[0].color;
+      paint(text,x,y);occupied.push(box);labelHits.push(box);
     }
     samples++;totalMs+=performance.now()-begin;
     const b=layout.bodies.get(selected||'') || layout.bodies.get(visible.nodes[0]?.id);

@@ -4,6 +4,7 @@ import {useEffect,useMemo,useRef,type CSSProperties} from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import {MONACO_SYNTAX as C} from './editorPalette';
+import {baseName} from './graphModel';
 
 export type LiveWorkEntry={id:string;name:string;command:string;summary?:string;state:'running'|'complete'|'failed';
   startedAt:number|null;endedAt?:number;output:string;detail?:string;files?:string[];fileEffect?:'read'|'edit'};
@@ -128,7 +129,8 @@ function MessageBody({text}:{text:string}){
   }}>{markdown}</ReactMarkdown></div>;
 }
 
-export default function CliView({live,goal}:{live?:LiveWorkSnapshot|null;goal?:{objective:string;phase:string}|null}){
+export default function CliView({live,goal,fileAction}:{live?:LiveWorkSnapshot|null;goal?:{objective:string;phase:string}|null;
+  fileAction?:(file:string)=>(()=>void)|undefined}){
   const commands=live?.commands||[];
   const messages=live?.messages||[];
   const scroller=useRef<HTMLDivElement>(null);
@@ -178,15 +180,22 @@ export default function CliView({live,goal}:{live?:LiveWorkSnapshot|null;goal?:{
         }
         const command=row.command!;
           const elapsed=command.startedAt&&command.endedAt?Math.max(0,command.endedAt-command.startedAt):null;
-          const description=command.summary||command.command;
+          const file=command.files?.length===1?command.files[0]:null;
+          const openFile=file?fileAction?.(file):undefined;
+          const description=file?baseName(file.replaceAll('\\','/')):command.summary||command.command;
+          const duration=elapsed===null?null:elapsed<1000?elapsed+' ms':(elapsed/1000).toFixed(1)+' s';
+          const status=command.state==='running'?'Running':command.state==='failed'?'Failed':'Complete';
+          const ended=time(command.endedAt);
           return <details key={row.key} className={'cf-cli-command is-'+command.state+' tool-'+toolActivityKind(command.name)} open={command.state==='failed'}>
             <summary>
               <span className="cf-cli-command-name">{toolTitle(command.name)}</span>
-              {description&&<><span className="cf-cli-command-sep" aria-hidden="true"/><span className="cf-cli-command-summary">{description}</span></>}
-              <small>{command.state==='running'?'running':command.endedAt?time(command.endedAt):command.state}
-                {elapsed!==null?' · '+(elapsed<1000?elapsed+' ms':(elapsed/1000).toFixed(1)+' s'):''}</small>
+              {openFile?<button type="button" className="cf-cli-command-summary cf-cli-file" title={file||undefined}
+                onClick={event=>{event.preventDefault();openFile();}}>{description}</button>:
+                <span className="cf-cli-command-summary" title={file||description}>{description}</span>}
+              <small title={[status,ended,duration].filter(Boolean).join(' · ')}>{command.state==='failed'&&duration?'Failed · ':''}{duration||status}</small>
             </summary>
             {command.command&&<pre className="cf-cli-command-input" aria-label="Tool arguments"><CommandText command={command.command}/></pre>}
+            {!command.command&&command.files?.length===1&&<p className="cf-cli-command-detail">{command.files[0]}</p>}
             {command.detail&&<p className="cf-cli-command-detail">{command.detail}</p>}
             {command.output&&<pre>{command.output}</pre>}
           </details>;

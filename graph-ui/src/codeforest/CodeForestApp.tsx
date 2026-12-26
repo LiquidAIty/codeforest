@@ -425,30 +425,41 @@ function Repository({switchFolder,sessionId,sessionTitle,nativeGoal,nativeTodos,
   useEffect(()=>{
     if(reviewPlan?.startCommit&&!frozenReviewKey&&manualBaseline.current!=='pending')setBaseline(reviewPlan.startCommit);
   },[reviewPlan?.startCommit,frozenReviewKey]);
-  const hostWork=liveWork?.available?liveWork:combineWork(signals.activity);
+  const hostWork=useMemo(()=>liveWork?.available?liveWork:combineWork(signals.activity),[liveWork,signals.activity]);
+  function workFile(value:string){
+    const prefix=(root||'').replaceAll('\\','/')+'/';
+    const path=value.replaceAll('\\','/');
+    const file=(path.toLowerCase().startsWith(prefix.toLowerCase())?path.slice(prefix.length):path).replace(/^\.\//,'');
+    return projection?.byId.has(fileNodeId(file))?file:null;
+  }
   const activeWork=useMemo(()=>{
     if(!hostWork?.available||!root)return [];
-    const now=Date.now(),prefix=root.replaceAll('\\','/')+'/';
+    const now=Date.now();
     return hostWork.commands.flatMap(entry=>{
-      if(entry.state==='failed'||entry.state==='complete'&&(!entry.endedAt||now-entry.endedAt>5000))return [];
-      const files=entry.files?.map(value=>{
-        const clean=value.replaceAll('\\','/');
-        return (clean.toLowerCase().startsWith(prefix.toLowerCase())?clean.slice(prefix.length):clean).replace(/^\.\//,'');
-      }).filter(file=>projection?.byId.has(fileNodeId(file)))||[];
+      if(entry.state!=='running'&&(!entry.endedAt||now-entry.endedAt>5000))return [];
+      const files=entry.files?.flatMap(value=>{const file=workFile(value);return file?[file]:[];})||[];
       return files.length?[{...entry,files}]:[];
     });
   },[hostWork,projection,root]);
-  const [expiredWork,setExpiredWork]=useState<ReadonlySet<string>>(()=>new Set());
+  const [workClock,setWorkClock]=useState(0);
   useEffect(()=>{
-    const settling=activeWork.filter(entry=>entry.state==='complete');
-    if(!settling.length)return;
-    const elapsed=Date.now();
-    const timer=window.setTimeout(()=>setExpiredWork(old=>new Set([...old,...settling.map(entry=>entry.id)])),
-      Math.max(0,...settling.map(entry=>(entry.endedAt??elapsed)+5000-elapsed)));
+    const next=Math.min(...activeWork.flatMap(entry=>entry.endedAt&&entry.endedAt+5000>workClock?[entry.endedAt+5000]:[]));
+    if(!Number.isFinite(next))return;
+    const timer=window.setTimeout(()=>setWorkClock(next),Math.max(0,next-Date.now()));
     return ()=>window.clearTimeout(timer);
-  },[activeWork]);
-  const currentWork=activeWork.filter(entry=>!expiredWork.has(entry.id));
-  const activityFiles=new Set(currentWork.flatMap(entry=>entry.files));
+  },[activeWork,workClock]);
+  const currentWork=activeWork.filter(entry=>entry.state==='running'||(entry.endedAt??0)+5000>workClock);
+  const activity=new Map<string,number>();
+  for(const entry of [...currentWork].reverse()){
+    for(const file of entry.files){
+      const id=fileNodeId(file);
+      if(!activity.has(id)&&activity.size<8)activity.set(id,entry.state==='running'?Infinity:entry.endedAt!+5000);
+    }
+  }
+  for(const [file,until] of signals.observedActivity){
+    const id=fileNodeId(file);
+    if(activity.size<8&&until>Date.now()&&projection?.byId.has(id))activity.set(id,Math.max(activity.get(id)||0,until));
+  }
   const activityEdits=new Set(currentWork.filter(entry=>entry.fileEffect==='edit'&&entry.state==='running').flatMap(entry=>entry.files));
   const activityReads=new Set(currentWork.filter(entry=>entry.fileEffect==='read'&&entry.state==='running').flatMap(entry=>entry.files));
   const activityWritten=new Set(currentWork.filter(entry=>entry.fileEffect==='edit'&&entry.state==='complete').flatMap(entry=>entry.files));
@@ -480,6 +491,7 @@ function Repository({switchFolder,sessionId,sessionTitle,nativeGoal,nativeTodos,
     const files=new Set<string>();
     if(tab==='CLI'){
       for(const entry of activeWork)for(const file of entry.files)files.add(file);
+      for(const file of signals.observedActivity.keys())files.add(file);
       for(const file of signals.fresh)files.add(file);
       for(const file of edits)files.add(file);
       if(files.size)for(const link of graph.links){
@@ -496,12 +508,12 @@ function Repository({switchFolder,sessionId,sessionTitle,nativeGoal,nativeTodos,
       return files;
     }
     return null;
-  },[graph,tab,nodeId,linkId,structuralEdge,activeWork,signals.fresh,edits,result,signals.states]);
+  },[graph,tab,nodeId,linkId,structuralEdge,activeWork,signals.observedActivity,signals.fresh,edits,result,signals.states]);
   const verification=useMemo(()=>graph?buildVerificationProjection(graph,signals.states,signals.items):null,[graph,signals.states,signals.items]);
   const eligible=useMemo(()=>{
     if (!graph)return {nodes:[],links:[]};
     const nodes=graph.nodes.filter(n=>{
-      if(tabLens&&(!n.file||!tabLens.has(n.file)))return false;
+      if(tabLens&&!(tab==='CLI'&&n.kind==='entity')&&(!n.file||!tabLens.has(n.file)))return false;
       if(n.kind==='entity'){
         if(!showEntities||hideTypes.has('Wiki'))return false;
         if(!n.file)return curated&&(!filterEntities||selected.has(n.name))&&(mode==='All'||mode==='Investigation'&&selected.has(n.name));
@@ -527,7 +539,7 @@ function Repository({switchFolder,sessionId,sessionTitle,nativeGoal,nativeTodos,
     const links=showEdges?graph.links.filter(l=>ids.has(l.source)&&ids.has(l.target)&&!hideLinks.has(l.category||'')):[];
     const used=new Set(links.flatMap(l=>[l.source,l.target]));
     return {nodes:mode==='All'?nodes:nodes.filter(n=>n.file||used.has(n.id)),links};
-  },[graph,tabLens,curated,remaining,filterEntities,selected,extra,hideTypes,hideExtensions,showEdges,showEntities,hideLinks,mode,railEdited,
+  },[graph,tab,tabLens,curated,remaining,filterEntities,selected,extra,hideTypes,hideExtensions,showEdges,showEntities,hideLinks,mode,railEdited,
       mode==='Checked'||mode==='Unchanged'||mode==='Unchecked changes'?checked:null,
       ['Changed','Unchecked changes','Unchanged'].includes(mode)?edits:null,mode==='Failed'?verification:null]);
   const failures=useMemo(()=>new Set(Object.keys(signals.states).filter(f=>signals.states[f]==='failed')),[signals.states]);
@@ -754,7 +766,9 @@ function Repository({switchFolder,sessionId,sessionTitle,nativeGoal,nativeTodos,
     {drafts.length>0&&<div className="cf-drafts">{drafts.map(f=><button key={f} title={'Unsaved · '+f} onClick={()=>{beginEdit(f);}}>● {f.split('/').at(-1)}</button>)}</div>}
     <div key={inspected?'file:'+(nodeId||linkId||structuralEdge)+readerFile:tab} id="cf-panel" role={inspected?undefined:'tabpanel'} aria-labelledby={inspected?undefined:'cf-tab-'+tab}>
     {!projection&&tab!=='Project'&&<small>{problem||'Reading repository…'}</small>}
-      {!inspected&&tab==='CLI'&&<CliView live={hostWork} goal={nativeGoal?.goal||null}/>}
+      {!inspected&&tab==='CLI'&&<CliView live={hostWork} goal={nativeGoal?.goal||null} fileAction={value=>{
+        const file=workFile(value);return file?()=>openNode(fileNodeId(file)):undefined;
+      }}/>}
     {projection&&inventory&&<>
       {tab==='Context'&&!inspected&&lastFocus?.action==='propose'&&<section aria-label="Proposed changes">
         <div className="cf-line"><strong>Proposed changes</strong><button className="dg-inline-button" onClick={()=>receive(lastFocus,true)}>Show</button></div>
@@ -993,7 +1007,7 @@ function Repository({switchFolder,sessionId,sessionTitle,nativeGoal,nativeTodos,
           centerFile={centerFile} compass={compass} pose={pose} range={range} onGesture={remember}
           onFrame={id=>{remember();setFollow(false);focus('neighborhood',id);}}
           node={nodeId} edge={linkId} symbol={symbol} camera={camera} checked={plan?result.planned:checked} hasPlan={!!plan} inspected={signals.inspected}
-          changes={edits} fresh={new Set([...signals.fresh,...activityFiles])} writing={activityEdits} reading={activityReads} written={activityWritten}
+          changes={edits} fresh={signals.fresh} activity={activity} writing={activityEdits} reading={activityReads} written={activityWritten}
           newFiles={newFiles} flash={signals.flash} verification={verification?.statuses}
           onSelect={openNode} onLink={pickLink} onDetail={selectDetail}
           onBackground={()=>{if(!editing){remember();if(!impact)setAnchors([]);clearSelection();}}} onManual={()=>setFollow(false)}/>}

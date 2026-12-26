@@ -23,3 +23,12 @@ test('projects Codex plugin hook calls into shell and edit activity without leav
   assert.equal(live.snapshot(true,true).active,0);
   assert.doesNotMatch(JSON.stringify(live.snapshot(true,true)),/outside\.ts|\.env/);
 });
+
+test('uses explicit read, search, and test targets from observed shell calls',()=>{
+  const live=new CodexActivity(root);
+  live.observeHook({tool:'shell',phase:'start',toolUseId:'targets',cwd:root,
+    command:'Get-Content "src/read me.ts"; rg -n "src/pattern.ts" src/search.ts; node --test test/run.test.mjs; rg -g "*.ts" term'});
+  live.observeHook({tool:'shell',phase:'end',toolUseId:'targets'});
+  assert.deepEqual(live.snapshot(true,true).commands[0].files,
+    ['src/read me.ts','src/search.ts','test/run.test.mjs']);
+});
