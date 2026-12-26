@@ -288,13 +288,14 @@ function Repository({switchFolder,sessionId,sessionTitle,nativeGoal,nativeTodos,
   }
   function receive(e:Focus,manual=false){
     if(editing){setLastFocus(e);return;}
+    const preserveView=!manual&&tab!=='Context';
     if(e.action==='review'){
       if(follow){
         const paths=[...result.planned,...result.changed,...(plan?.tests||[]),...Object.keys(signals.states)];
         setMode('Investigation');setExtra(new Set(paths));setHideTypes(new Set());setShowEntities(true);
         setGroup('files');setAnchors([]);setFilters(initialFilters);setLinkId(null);setSymbol(null);setNodeId(null);
         if(!paths.length)setMode('All');
-      setTab('Review');setReviewMode('changes');setReviewId(id=>id+1);setOpen(true);focus('fit');
+      setReviewId(id=>id+1);if(manual){setTab('Review');setReviewMode('changes');setOpen(true);}focus('fit');
       }
       return;
     }
@@ -310,7 +311,7 @@ function Repository({switchFolder,sessionId,sessionTitle,nativeGoal,nativeTodos,
       remember();setMode('Investigation');setExtra(new Set([...e.files,...e.tests,...(e.pages||[])]));
       setCurated(true);setShowEntities(true);setShowEdges(true);setHideTypes(new Set());setStructure(false);
       setFilters(initialFilters);setGroup('selected');setAnchors([]);setNodeId(null);setLinkId(null);setSymbol(null);
-      setTab('Context');setOpen(true);focus('fit');return;
+      if(manual){setTab('Context');setOpen(true);}focus('fit');return;
     }
     if(e.action!=='focus'&&!manual){
       setChecked(current=>changed(current,e.files,e.action));
@@ -339,15 +340,15 @@ function Repository({switchFolder,sessionId,sessionTitle,nativeGoal,nativeTodos,
       });
       setCheckImpact(!!nav.checkAffected&&nav.mode==='impact');
       if(resolved&&!nav.keepFocus){
-        setNodeId(resolved);setLinkId(null);setSymbol(null);focus('focus',resolved);
+        if(!preserveView)setNodeId(resolved);setLinkId(null);setSymbol(null);focus('focus',resolved);
       }
       if(nav.unrestricted){setNodeId(null);setLinkId(null);setSymbol(null);setStructure(false);setAnchors([]);}
       if(e.symbol){
-      setDetailScope('Selected file');setStructure(true);setTab('Context');
+      setDetailScope('Selected file');setStructure(true);
         const hit=native?.nodes.find(n=>n.qualified_name===e.symbol);
         if(hit){setSymbol(hit.id);setTypes(t=>new Set([...t,hit.label]));}
-      }else setTab('Context');
-      setOpen(true);return;
+      }
+      if(manual){setTab('Context');setOpen(true);}return;
     }
     remember();setGroup('selected');setFilters(v=>({...v,unrestricted:true}));
     const detail=e.symbol&&native?.nodes.find(n=>n.qualified_name===e.symbol);
@@ -364,16 +365,15 @@ function Repository({switchFolder,sessionId,sessionTitle,nativeGoal,nativeTodos,
     setAnchors(file?[fileNodeId(file)]:e.entities.map(entityNodeId));
     if(file){
       const id=fileNodeId(file);
-      setNodeId(id);setLinkId(null);setSymbol(detail?detail.id:null);
+      if(!preserveView)setNodeId(id);setLinkId(null);setSymbol(detail?detail.id:null);
       focus('focus',id);
     }
     if(detail||e.relationship||e.symbol){
       setStructure(true);setDetailScope('Visible files');
       if(detail)setTypes(prev=>new Set([...prev,detail.label]));
       if(e.relationship)setRelationTypes(prev=>new Set([...prev,e.relationship!]));
-      setTab('Context');
-    }else setTab('Context');
-    setOpen(true);
+    }
+    if(manual){setTab('Context');setOpen(true);}
   }
   useEffect(()=>{
     if(!native||!follow||!lastFocus?.symbol)return;
@@ -670,11 +670,10 @@ function Repository({switchFolder,sessionId,sessionTitle,nativeGoal,nativeTodos,
     focus('fit');
   }
   const categories=useMemo(()=>[...new Set(graph?.links.map(l=>l.category||'')||[])],[graph]);
-  function clearSelection(close=false){
+  function clearSelection(){
     if(editing)edit('');
     setFileView('node');
     read('');setDefinition(null);setNodeId(null);setLinkId(null);setSymbol(null);setStructuralEdge('');
-    setTab('Context');setOpen(!close);
   }
   const updateTab=(t:Tab)=>{if(t==='Context'&&tab==='Context'&&!editing)clearSelection();setTab(t);setOpen(true);};
   function travel(back:boolean,escape=false){
@@ -981,7 +980,7 @@ function Repository({switchFolder,sessionId,sessionTitle,nativeGoal,nativeTodos,
       <nav className="dg-rail" aria-label="CodeForest navigation">
         <button className={'dg-rail-repo'+(open?' is-active':'')} data-wall-grip="" aria-label="CodeForest Inspector" aria-expanded={open}
           onClick={()=>{
-            if(node||link||structuralEdge){clearSelection(false);setOpen(true);}
+            if(node||link||structuralEdge){clearSelection();setOpen(true);}
             else setOpen(v=>!v);
           }} title="CodeForest Inspector"><svg viewBox="0 0 64 64" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
           <path d="M32 4.5L55.5 18V46L32 59.5L8.5 46V18Z" strokeWidth="4.75"/>
@@ -997,7 +996,7 @@ function Repository({switchFolder,sessionId,sessionTitle,nativeGoal,nativeTodos,
           changes={edits} fresh={new Set([...signals.fresh,...activityFiles])} writing={activityEdits} reading={activityReads} written={activityWritten}
           newFiles={newFiles} flash={signals.flash} verification={verification?.statuses}
           onSelect={openNode} onLink={pickLink} onDetail={selectDetail}
-          onBackground={()=>{if(!editing){remember();if(!impact)setAnchors([]);clearSelection(true);}}} onManual={()=>setFollow(false)}/>}
+          onBackground={()=>{if(!editing){remember();if(!impact)setAnchors([]);clearSelection();}}} onManual={()=>setFollow(false)}/>}
         {projection&&<GraphNavigation compass={compass} go={navigate} value={filters} update={adjust} maximum={walk.max} ticks={filters.mode==='strength'?new Map():walk.levels}/>}
         {noData&&<div className="dg-empty"><span>{noData}</span></div>}
       </WorkspaceLayout></main>

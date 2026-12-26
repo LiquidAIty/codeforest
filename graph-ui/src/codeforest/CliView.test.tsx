@@ -54,14 +54,19 @@ describe('Inspector CLI surface',()=>{
     expect(cards.find(card=>card.includes('is-failed'))).toContain('open');
   });
 
-  it('keeps ordinary reasoning prose white and untokenized, without repeated summary headings',()=>{
+  it('leads each progress block with a timestamp and omits progress type labels',()=>{
     const html=renderToStaticMarkup(<CliView live={{available:true,active:0,commands:[],messages:[
       {id:'plain',kind:'reasoning',title:'Thinking about the next step',text:'This prose mentions const, true and npm test as ordinary English, not code.',at:1000},
+      {id:'assistant',kind:'assistant',title:'Finished the change',text:'The prose is still plain natural language.',at:2000},
     ]}}/>);
+    const reasoning=html.match(/<article class="cf-cli-message is-reasoning">.*?<\/article>/)?.[0]||'';
+    const assistant=html.match(/<article class="cf-cli-message is-assistant">.*?<\/article>/)?.[0]||'';
     expect(html).toContain('as ordinary English, not code.');
     expect(html).not.toContain('Reasoning summary');
+    expect(html).not.toContain('Agent update');
     expect(html).not.toContain('cf-code-token');
-    expect(html).toMatch(/<small>\d{1,2}:\d{2}:\d{2}/);
+    expect(reasoning).toMatch(/^<article class="cf-cli-message is-reasoning"><header><small>\d{1,2}:\d{2}:\d{2}[^<]*<\/small><\/header><h4>/);
+    expect(assistant).toMatch(/^<article class="cf-cli-message is-assistant"><header><small>\d{1,2}:\d{2}:\d{2}[^<]*<\/small><\/header><h4>/);
   });
 
   it('puts the latest message in a closed context row without hiding reasoning',()=>{

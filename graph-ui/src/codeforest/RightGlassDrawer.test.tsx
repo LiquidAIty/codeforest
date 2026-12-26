@@ -58,6 +58,15 @@ describe('floating Inspector dismissal', () => {
     expect(onClose).toHaveBeenCalledTimes(2);
   });
 
+  it('stays open when the pointer leaves the Inspector', async () => {
+    const onClose = vi.fn();
+    await render(onClose);
+    const panel = host.querySelector('aside')!;
+    panel.dispatchEvent(new MouseEvent('mouseleave'));
+    panel.dispatchEvent(new Event('pointerleave'));
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
   it('leaves graph-canvas clicks to the graph so a node pick can switch selection without immediate dismissal', async () => {
     const onClose = vi.fn();
     await render(onClose);

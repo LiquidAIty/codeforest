@@ -14,7 +14,7 @@ export type CommandToken={text:string;kind:'command'|'flag'|'path'|'string'|'num
 export type CodeToken={text:string;kind:'plain'|'comment'|'string'|'keyword'|'number'|'type'|'operator'|'delimiter'};
 
 const MESSAGE_LABEL:Record<LiveWorkMessageKind,string>={
-  reasoning:'',assistant:'Agent update',user:'Your message',steering:'Incoming instruction',context:'Context',
+  reasoning:'',assistant:'',user:'Your message',steering:'Incoming instruction',context:'Context',
 };
 
 const time=(at:number|null|undefined)=>at?new Date(at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'';
@@ -168,11 +168,10 @@ export default function CliView({live,goal}:{live?:LiveWorkSnapshot|null;goal?:{
         if(row.message){
           const message=row.message;
           return <article key={row.key} className={'cf-cli-message is-'+message.kind}>
-            <header>
-              {message.kind!=='reasoning'&&<span>{message.source||MESSAGE_LABEL[message.kind]}</span>}
-              {message.streaming&&<small>streaming</small>}
+            {(message.at||message.streaming)&&<header>
               {message.at&&<small>{time(message.at)}</small>}
-            </header>
+              {message.streaming&&<small>streaming</small>}
+            </header>}
             {message.title&&<h4>{message.title}</h4>}
             {message.text&&<MessageBody text={message.text}/>}
           </article>;
