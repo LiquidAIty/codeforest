@@ -13,11 +13,13 @@ const root=path.join(temp,'repo');
 fs.mkdirSync(root);
 process.env.CODEFOREST_CONNECTION_DIR=path.join(temp,'connections');
 const {provider,register}=await import('../../server/provider.mjs');
+const {recordSavedPath}=await import('../../server/knowledge.mjs');
 const git=(...args)=>execFileSync('git',['-C',root,'-c','user.name=Test','-c','user.email=test@example.invalid',
   '-c','commit.gpgsign=false',...args],{encoding:'utf8',windowsHide:true});
 git('init','-q','-b','main');
 fs.writeFileSync(path.join(root,'visible.ts'),'// Entity: Example\n// Relationship: Example source.\nexport const value = 1;\n');
 fs.writeFileSync(path.join(root,'.env'),'not for the app');
+recordSavedPath(root,'visible.ts');
 git('add','visible.ts');git('commit','-qm','Initial');
 
 test('the MCP App uses the repository grant and exposes a thread entrypoint',async t=>{

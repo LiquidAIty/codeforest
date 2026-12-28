@@ -9,7 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {createPage,readEditor,saveEditor} from '../../server/editor.mjs';
-import {repositoryGraph} from '../../server/knowledge.mjs';
+import {recordSavedPath,repositoryGraph} from '../../server/knowledge.mjs';
 function setup(t){
   const root=fs.mkdtempSync(path.join(os.tmpdir(),'codeforest-edit-'));
   execFileSync('git',['init','-q',root],{windowsHide:true});
@@ -22,6 +22,7 @@ test('saves full UTF-8 and UTF-16 source with existing BOM, CRLF and non-ASCII c
     const file='test-'+enc+'.ts';
     const text='\ufeff// π\r\nconst price = 12;\r\n';
     fs.writeFileSync(path.join(root,file),Buffer.from(text,enc));
+    recordSavedPath(root,file);
   }
   for(const enc of ['utf8','utf16le']){
     const file='test-'+enc+'.ts';
@@ -35,6 +36,7 @@ test('rejects another writer and refuses traversal, ignored files and credential
   const root=setup(t);
   for(const file of ['.env','secrets.json','ignored.ts','code.ts'])fs.writeFileSync(path.join(root,file),'original');
   fs.writeFileSync(path.join(root,'.cbmignore'),'ignored.ts\n');
+  recordSavedPath(root,'code.ts');
   const before=readEditor(root,'code.ts');
   fs.writeFileSync(path.join(root,'code.ts'),'external change');
   assert.throws(()=>saveEditor(root,{...before,content:'draft'}),/changed on disk/);
@@ -44,6 +46,7 @@ test('rejects another writer and refuses traversal, ignored files and credential
 test('creates a canonical page once, preserving files shared by two features',t=>{
   const root=setup(t);
   fs.writeFileSync(path.join(root,'model.ts'),'// Entity: Totals\n// Relationship: Adds charges.\n// Entity: Reports\n// Relationship: Provides report totals.\nexport const sum=1;');
+  recordSavedPath(root,'model.ts');
   assert.equal(createPage(root,'Totals').file,'docs/entities/totals.md');
   assert.throws(()=>createPage(root,'TOTALS'));
   assert.throws(()=>createPage(root,'../private'));

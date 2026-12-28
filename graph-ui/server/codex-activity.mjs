@@ -1,7 +1,7 @@
 // Entity: Agent Integration
 // Relationship: Projects the Codex plugin's local hook events into sanitized shell and edit activity for the Inspector.
 import path from 'node:path';
-import {privatePath} from './knowledge.mjs';
+import {privatePath,allowedIndexedPaths} from './knowledge.mjs';
 
 const limit=32;
 const text=(value,max=4000)=>typeof value==='string'?value.slice(0,max):'';
@@ -49,7 +49,8 @@ export class CodexActivity {
     return [...new Set(values.flatMap(value=>{
       if(typeof value!=='string'||!value||value.includes('\0'))return [];
       const file=path.relative(this.root,path.resolve(cwd,value)).split(path.sep).join('/');
-      return file&&!path.isAbsolute(file)&&file!=='..'&&!file.startsWith('../')&&!privatePath(file)?[file]:[];
+      if(!file||path.isAbsolute(file)||file==='..'||file.startsWith('../')||privatePath(file))return [];
+      try{return allowedIndexedPaths(this.root,[file]).length?[file]:[];}catch{return [];}
     }))].slice(0,24);
   }
   observeHook(event){

@@ -1,6 +1,5 @@
 // Entity: Agent Integration
 // Relationship: Sends normalized Codex tool activity to the local CodeForest Activity view.
-import {execFileSync} from 'node:child_process';
 import {realpathSync} from 'node:fs';
 
 function patchFiles(command){
@@ -19,8 +18,7 @@ async function report(){
   if(!shell&&!edit)return;
   const files=edit?patchFiles(command):[];
   if(edit?!files.length:!command)return;
-  const repo=realpathSync(execFileSync('git',['-C',event.cwd,'rev-parse','--show-toplevel'],
-    {encoding:'utf8',timeout:2500,windowsHide:true,stdio:['ignore','pipe','ignore']}).trim());
+  const repo=realpathSync(event.cwd);
   await fetch('http://127.0.0.1:5288/api/codeforest/activity/hooks',{method:'POST',redirect:'error',
     headers:{'content-type':'application/json'},signal:AbortSignal.timeout(800),
     body:JSON.stringify({repo,cwd:event.cwd,toolUseId:`${event.session_id||'codex'}:${event.tool_use_id}`,

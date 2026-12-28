@@ -1,26 +1,28 @@
 // Entity: CodeGraph
-// Relationship: Persists authored entities, source relationships, content hashes and synchronization state in CodeForest's separate per-worktree graph SQLite database, leaving requests.sqlite untouched.
+// Relationship: Persists authored entities, source relationships, hashes and synchronization state in a folder-scoped graph database.
 import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {DatabaseSync} from 'node:sqlite';
 import {knowledge} from './knowledge.mjs';
-import {runGit} from './git-tools.mjs';
 
 const canonical=value=>{try{return fs.realpathSync.native(path.resolve(value));}catch{return path.resolve(value);}};
 const sha256=bytes=>createHash('sha256').update(bytes).digest('hex');
 
-function gitDirectory(root){
-  const git=canonical(runGit(root,['rev-parse','--absolute-git-dir']).trim());
-  if(!fs.existsSync(path.join(git,'HEAD')))throw Error('Invalid Git directory.');
-  return git;
-}
-
 /** CodeForest's own graph database; the web-agent requests.sqlite is deliberately separate. */
 export function findGraphStore(root){
-  let git;
-  try{git=gitDirectory(root);}catch{return null;}
-  return path.join(git,'codeforest','graph.sqlite');
+  const selected=canonical(root),marker=path.join(selected,'.git');
+  try{
+    const stat=fs.lstatSync(marker);
+    if(stat.isDirectory())return path.join(marker,'codeforest','graph.sqlite');
+    if(stat.isFile()){
+      const match=/^gitdir:\s*(.+)\s*$/im.exec(fs.readFileSync(marker,'utf8'));
+      if(match){const dir=canonical(path.resolve(selected,match[1]));if(fs.existsSync(path.join(dir,'HEAD')))return path.join(dir,'codeforest','graph.sqlite');}
+    }
+  }catch{/* A folder without Git uses its own CodeForest store. */}
+  const local=path.join(selected,'.codeforest');
+  if(fs.lstatSync(local,{throwIfNoEntry:false})?.isSymbolicLink())return null;
+  return path.join(local,'graph.sqlite');
 }
 
 const SCHEMA=`

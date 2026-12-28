@@ -114,7 +114,7 @@ export function ChangesPanel({plan,baseline,setBaseline,status,error,retryGit,re
   },[list,projection,plan,changes]);
   useEffect(()=>{
     let live=true;
-    apiGet<typeof refs>('/api/codeforest/git/refs').then(r=>{if(live){setRefs(r);setRefError('');}}).catch(e=>{if(live)setRefError(e.message);});
+    if(revision>0)apiGet<typeof refs>('/api/codeforest/git/refs').then(r=>{if(live){setRefs(r);setRefError('');}}).catch(e=>{if(live)setRefError(e.message);});
     return ()=>{live=false;};
   },[status?.head,revision]);
   function reset(){setSelected('');top.current?.scrollIntoView({block:'start'});}

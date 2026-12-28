@@ -8,7 +8,7 @@ import type { GraphData, GraphNode as SymbolNode, GraphEdge } from '../codegraph
 
 export type Entry={file:string;title?:string;header?:'missing'|'malformed'|'review';kind:'file'|'test'|'doc'|'wiki'|'skill'|'config';lines?:number};
 export type Inventory={
-  repo:string;inventory:Entry[];excluded:Record<string,number>;unresolved:number;
+  repo:string;inventory:Entry[];excluded:Record<string,number>;unresolved:number;indexAvailable?:boolean;
   bundle:EntityBundle;tests:TestEntry[];summaries:EntitySummary[];
   documents:Array<{file:string;kind?:string;title?:string;entities:string[];links:{kind:string;target:string;lines:number[]}[]}>;
 };

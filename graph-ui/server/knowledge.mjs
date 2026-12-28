@@ -6,10 +6,10 @@ import fs from 'node:fs';
 import {inspectHeader} from './codegraph.mjs';
 import path from 'node:path';
 // Entity: Application Startup
-// Relationship: Shares asynchronous Git enumeration across initial graph and structural requests to keep health checks responsive.
-import {promisify} from 'node:util';
-import { execFile,execFileSync } from 'node:child_process';
+// Relationship: Shares the indexed CBM file inventory across graph and structural requests without scanning folders.
 import { activeRepository } from './active-repo.mjs';
+import ignore from 'ignore';
+import { indexedFiles } from './codegraph-session.mjs';
 
 /** The repository the active Harness session is working in. */
 export const DEFAULT_REPO = activeRepository().root;
@@ -41,12 +41,8 @@ const cache = new Map();
 function walk(root, snapshot) {
   const found = { source: [], docs: [], tests: [], inventory: [], excluded: {} };
   const skip = reason => { found.excluded[reason]=(found.excluded[reason]||0)+1; };
-  const list=(...args)=>execFileSync('git',['-C',root,'ls-files','-z',...args],
-    {encoding:'utf8',windowsHide:true,maxBuffer:64*1024*1024}).split('\0');
-  const ignore=path.join(root,'.cbmignore');
-  const patterns=fs.existsSync(ignore)&&fs.lstatSync(ignore).isFile()?['--exclude-from=.cbmignore']:[];
-  const ignored=new Set(snapshot?.ignored??(patterns.length?list('--cached','--ignored',...patterns):[]));
-  const listed=snapshot?.listed??[...list('--cached'),...list('--others','--exclude-standard',...patterns)];
+  const ignored=new Set(snapshot?.ignored||[]);
+  const listed=snapshot?.listed||[];
   const realRoot=fs.realpathSync.native(root);
   for (const rel of new Set(listed)) {
     if(!rel) continue;
@@ -155,12 +151,19 @@ function countLiteralName(text, name) {
   return { count, lines };
 }
 
-function read(root, rel) { return fs.readFileSync(path.join(root, rel), 'utf8'); }
-
 function build(root = activeRepository().root, snapshot) {
   const found = walk(root,snapshot);
   const sourceSet = new Set(found.source);
   const known = new Set(found.inventory.map(item=>item.file));
+  const texts=new Map(snapshot?.texts||[]);
+  for(const file of texts.keys())if(!known.has(file))texts.delete(file);
+  let textBytes=[...texts.values()].reduce((sum,text)=>sum+Buffer.byteLength(text),0);
+  const readFile=file=>{
+    if(texts.has(file))return texts.get(file);
+    const text=fs.readFileSync(path.join(root,file),'utf8'),bytes=Buffer.byteLength(text);
+    if(textBytes+bytes<=64*1024*1024){texts.set(file,text);textBytes+=bytes;}
+    return text;
+  };
   const linesByPath = new Map();
   const byTitle=new Map();
   for(const file of found.docs){
@@ -180,7 +183,7 @@ function build(root = activeRepository().root, snapshot) {
 
   for (const file of found.source.concat(found.tests)) {
     let text = '';
-    try { text = read(root, file); } catch { continue; }
+    try { text = readFile(file); } catch { continue; }
     linesByPath.set(file,text.split('\n').length);
     const {pairs,issues,status} = inspectHeader(text, file);
     const isTest = found.tests.includes(file);
@@ -199,7 +202,7 @@ function build(root = activeRepository().root, snapshot) {
 
   for (const file of found.docs) {
     let text = '';
-    try { text = read(root, file); } catch { continue; }
+    try { text = readFile(file); } catch { continue; }
     linesByPath.set(file,text.split('\n').length);
     const title = /^#\s+([^\r\n]+)\s*$/m.exec(text)?.[1]?.trim();
     const page = /^docs\/entities\/[^/]+\.md$/i.test(file) && title ? entities.get(title) : undefined;
@@ -248,7 +251,7 @@ function build(root = activeRepository().root, snapshot) {
   for (const [file, record] of [...tests].map(([k]) => [k, files.get(k)])) {
     if (!record) continue;
     let text = '';
-    try { text = read(root, file); } catch { continue; }
+    try { text = readFile(file); } catch { continue; }
     const linkedFiles = new Set();
     for (const m of text.matchAll(/(?:from\s+|import\s*\(|require\s*\()\s*['"]([^'"]+)['"]/g)) {
       const spec = m[1];
@@ -297,54 +300,76 @@ function build(root = activeRepository().root, snapshot) {
   }
 
   const sortedEntities = [...entities.values()].sort((a, b) => a.name.localeCompare(b.name));
-  return {
+  const result={
     repo: root, generatedAt: new Date().toISOString(), sourceCount: found.source.length, testFileCount: found.tests.length,
     docCount: found.docs.length, entities: sortedEntities, files, docs, tests,
     inventory:found.inventory.map(f=>({...f, lines:linesByPath.get(f.file),header:/\.(?:[cm]?[jt]sx?|py|pyi|go|java|rs|cpp|c|h|cs|kt|rb|php|swift|sh|ps1)$/i.test(f.file)?files.get(f.file)?.header:undefined})), excluded:found.excluded, unresolved, counts: { entities: sortedEntities.length,
       annotatedSourceFiles: [...files.values()].filter(f => f.kind === 'source' && f.entities.length).length,
       testFiles: found.tests.length, associatedTestFiles: [...tests.values()].filter(t=>t.entities.length).length, markdownFiles: found.docs.length } };
+  Object.defineProperty(result,'_texts',{value:texts,enumerable:false});
+  return result;
 }
 
 const listing=new Map();
-const git=promisify(execFile);
 const policyVersion=root=>fs.lstatSync(path.join(root,'.cbmignore'),{throwIfNoEntry:false})?.mtimeMs;
 
-// Check the same Git and filesystem visibility rules as inventory for just this save batch.
-export async function changedInventory(root,paths){
-  const requested=[...new Set(paths)].filter(isLiveRepositoryPath);
-  if(!requested.length)return [];
-  const flags=policyVersion(root)!==undefined?['--exclude-from=.cbmignore']:[];
-  const list=async(...args)=>{
-    const {stdout}=await git('git',['-C',root,'--literal-pathspecs','ls-files','-z',...args,'--',...requested],
-      {windowsHide:true,encoding:'utf8',timeout:5000,maxBuffer:2*1024*1024});
-    return stdout.split('\0');
+// Evaluate current ignore files on the indexed paths only. No directory traversal.
+export function allowedIndexedPaths(root,paths,{sourceOnly=true}={}){
+  const policies=new Map();
+  const readPolicy=file=>{
+    if(policies.has(file))return policies.get(file);
+    const stat=fs.lstatSync(file,{throwIfNoEntry:false});
+    if(stat?.isSymbolicLink()||(stat&&!stat.isFile()))throw Error('Invalid ignore policy.');
+    const value=stat?ignore().add(fs.readFileSync(file,'utf8')):null;
+    policies.set(file,value);return value;
   };
-  const [tracked,untracked,ignored]=await Promise.all([
-    list('--cached'),list('--others','--exclude-standard',...flags),flags.length?list('--cached','--ignored',...flags):[],
-  ]);
-  return walk(root,{listed:[...tracked,...untracked],ignored}).inventory;
+  const cbm=readPolicy(path.join(root,'.cbmignore'));
+  return paths.filter(raw=>{
+    if(typeof raw!=='string')return false;
+    const file=raw.replaceAll('\\','/');
+    const parts=file.split('/');
+    if(!file||file.startsWith('/')||/^[a-z]:/i.test(file)||parts.some(part=>!part||part==='.'||part==='..'||IGNORED.has(part))||privatePath(file))return false;
+    if(sourceOnly&&!isLiveRepositoryPath(file))return false;
+    let candidate=root;
+    for(const part of parts){candidate=path.join(candidate,part);if(fs.lstatSync(candidate,{throwIfNoEntry:false})?.isSymbolicLink())return false;}
+    if(cbm?.ignores(file))return false;
+    for(let i=0;i<parts.length;i++){
+      const prefix=parts.slice(0,i),matcher=readPolicy(path.join(root,...prefix,'.gitignore'));
+      if(matcher?.ignores(parts.slice(i).join('/')))return false;
+    }
+    return true;
+  });
+}
+
+// Return already indexed, visible files for this save batch.
+export async function changedInventory(root,paths){
+  const requested=new Set(paths);
+  const snapshot=await prepareInventory(root);
+  return snapshot.inventory.filter(item=>requested.has(item.file));
 }
 
 // Do not block the shared HTTP event loop on a cold worktree or duplicate React loads.
 export async function prepareInventory(root,refresh=false){
   const key=path.resolve(root),previous=cache.get(key),policy=policyVersion(key);
-  if(!refresh&&previous&&previous.policy===policy&&Date.now()-previous.at<120000)return previous.value;
-  if(listing.has(key))return listing.get(key);
+  if(!refresh&&previous&&previous.policy===policy&&Date.now()-previous.at<120000){
+    const old=previous.value.inventory.map(item=>item.file),allowed=allowedIndexedPaths(root,previous.listed||old);
+    if(allowed.length===old.length&&allowed.every((item,i)=>item===old[i]))return previous.value;
+    const value=build(root,{listed:allowed,texts:previous.value._texts});cache.set(key,{...previous,policy,value});return value;
+  }
+  if(listing.has(key)){if(!refresh)return listing.get(key);await listing.get(key);}
   const task=(async()=>{
-    const list=async(...args)=>{
-      const {stdout}=await git('git',['-C',root,'ls-files','-z',...args],
-        {windowsHide:true,encoding:'utf8',timeout:120000,maxBuffer:64*1024*1024});
-      return stdout.split('\0');
-    };
-    const flags=fs.lstatSync(path.join(root,'.cbmignore'),{throwIfNoEntry:false})?.isFile()?['--exclude-from=.cbmignore']:[];
-    const ignored=flags.length?await list('--cached','--ignored',...flags):[];
-    const tracked=await list('--cached');
-    const other=await list('--others','--exclude-standard',...flags);
+    let listed,indexAvailable=true;
+    try{listed=await indexedFiles(root);}catch(error){
+      if(!String(error?.message||error).includes('No Code Based Memory index exists'))throw error;
+      listed=[];indexAvailable=false;
+    }
     if(policy!==policyVersion(key))throw Error('Ignore policy changed while reading repository. Reload to apply it.');
     const current=cache.get(key);
-    if(current&&current!==previous&&current.policy===policy)return current.value;
-    const value=build(root,{ignored,listed:[...tracked,...other]});
-    cache.set(key,{at:Date.now(),policy,value});
+    if(!refresh&&current&&current!==previous&&current.policy===policy)return current.value;
+    listed=[...new Set([...listed,...(previous?.saved||[])])];
+    const value=build(root,{listed:allowedIndexedPaths(root,listed)});
+    value.indexAvailable=indexAvailable;
+    cache.set(key,{at:Date.now(),policy,value,listed,saved:previous?.saved||[]});
     return value;
   })();
   listing.set(key,task);
@@ -356,8 +381,22 @@ export function knowledge(root = DEFAULT_REPO, refresh = false) {
   const hit = cache.get(key);
   const policy = fs.lstatSync(path.join(key,'.cbmignore'),{throwIfNoEntry:false})?.mtimeMs;
   if (!refresh && hit && hit.policy===policy && Date.now() - hit.at < 120000) return hit.value;
-  const value = build(root);
-  cache.set(key, { at: Date.now(), policy, value });
+  const listed=hit?.listed||hit?.value.inventory.map(item=>item.file)||[];
+  const value = build(root,{listed:allowedIndexedPaths(root,listed)});
+  value.indexAvailable=hit?.value.indexAvailable??false;
+  cache.set(key, { at: Date.now(), policy, value, listed,saved:hit?.saved||[] });
+  return value;
+}
+
+/** Incorporate one explicitly saved path without discovering or indexing other files. */
+export function recordSavedPath(root,file){
+  const key=path.resolve(root),hit=cache.get(key);
+  if(!allowedIndexedPaths(root,[file]).length)throw Error('Saved path is excluded.');
+  const listed=[...new Set([...(hit?.listed||[]),file])];
+  const texts=new Map(hit?.value._texts||[]);texts.delete(file);
+  const value=build(root,{listed:allowedIndexedPaths(root,listed),texts});
+  value.indexAvailable=hit?.value.indexAvailable??false;
+  cache.set(key,{at:Date.now(),policy:policyVersion(key),value,listed,saved:[...new Set([...(hit?.saved||[]),file])]});
   return value;
 }
 
@@ -453,7 +492,7 @@ export function listDocuments(root) {
 export function repositoryGraph(root, refresh=false) {
   const k=knowledge(root,refresh);
   const bundle=getEntity(root,k.entities.map(e=>e.name));
-  return {repo:root, inventory:k.inventory, excluded:k.excluded, counts:k.counts,
+  return {repo:root, inventory:k.inventory, excluded:k.excluded, counts:k.counts,indexAvailable:k.indexAvailable,
     unresolved:k.unresolved.length, bundle, tests:[...k.tests.values()].map(({file,linkedFiles,entities})=>({file,linkedFiles,entities})),
     documents:[...k.docs.values()].map(({file,title,entities,links,kind})=>({file,title,entities,links,kind})),
     summaries:listEntities(root).entities };

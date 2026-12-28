@@ -66,10 +66,13 @@ if(phase==='ui'){
     legal('editor-'+name,res);
   }
 }else if(phase==='app'){
-  const allow='active-repo assessment build-info codegraph-session codegraph coding codeforest-api editor-assets editor features git-review-worker git-tools goal-review knowledge launch node-reporter provider receipts review-handoffs semantic-index structural test-evidence test-reporter test-runner visual workbench-assets workbench-provider workspace'.split(' ').map(f=>f+'.mjs');
-  allow.push('codeforest_v1.json','cf_pytest_reporter.py','python-intelligence.py');
+  const allow='active-repo assessment build-info codegraph-session codegraph coding codeforest-api codex-activity editor-assets editor features git-review-worker git-tools goal-review graph-rail graph-store knowledge launch node-reporter provider receipts review-handoffs semantic-index structural test-evidence test-reporter test-runner visual workbench-assets workbench-provider workspace workspace-activity'.split(' ').map(f=>f+'.mjs');
+  allow.push('codeforest_v1.json','cf_pytest_reporter.py','python-intelligence.py','graph-rail.py');
   const sum=createHash('sha256');
   for(const name of allow){const src=load('server/'+name);sum.update(name).update(src);put(target,'server/'+name,src);}
+  fs.cpSync(path.join(root,'node_modules','ignore'),path.join(target,'node_modules','ignore'),{recursive:true});
+  const ignoreLicense=path.join(root,'node_modules','ignore','LICENSE-MIT');
+  if(fs.existsSync(ignoreLicense))put(out,'licenses/npm/ignore/LICENSE-MIT',fs.readFileSync(ignoreLicense));
   for(const name of ["README.md","PRIVACY.md","THIRD-PARTY.md","Start-CodeForest.ps1","CodeForest.cmd","app/server/check-install.mjs"]){
     const contents=load('distribution/windows/'+name);
     sum.update(name).update(contents);put(out,name,contents);

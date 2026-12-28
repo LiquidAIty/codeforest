@@ -33,7 +33,7 @@ export function useCoder(view:string,enabled:boolean){
   const [error,setError]=useState('');
   const [tick,update]=useState(0);
   useEffect(()=>{
-    let active=true,timer=0;
+    let active=true;
     if(!enabled){set(null);setStatus('unavailable');return;}
     setStatus(old=>old==='ready'?old:'checking');
     const poll=async()=>{
@@ -46,9 +46,8 @@ export function useCoder(view:string,enabled:boolean){
         next=data.coder||null;
         if(active){setStatus(next?'ready':'offline');setError('');set(old=>JSON.stringify(old)===JSON.stringify(next)?old:next);}
       }catch(e){if(active){set(null);setStatus('unavailable');setError((e as Error).message);}}
-      if(active)timer=window.setTimeout(poll,next?.active?2500:5000);
     };
-    void poll();return ()=>{active=false;clearTimeout(timer);};
+    void poll();return ()=>{active=false;};
   },[view,enabled,tick]);
   return {coder,error,status,enabled,retry:()=>update(x=>x+1)};
 }
@@ -56,7 +55,7 @@ export function useCoder(view:string,enabled:boolean){
 export function useReviewAssignment(root:string|undefined,enabled:boolean){
   const [assignment,setAssignment]=useState<ReviewHandoff|null>(null);
   useEffect(()=>{
-    let active=true,timer=0;
+    let active=true;
     if(!enabled||!root){setAssignment(null);return;}
     setAssignment(null);
     const poll=async()=>{
@@ -75,10 +74,9 @@ export function useReviewAssignment(root:string|undefined,enabled:boolean){
         const next=(value?.available?value.assignment:null) as ReviewHandoff|null;
         if(active)setAssignment(old=>JSON.stringify(old)===JSON.stringify(next)?old:next);
       }catch{/* Keep the last verified frozen handoff on a transient read failure. */}
-      if(active&&!workspaceHost())timer=window.setTimeout(poll,4000);
     };
     void poll();
-    return ()=>{active=false;window.clearTimeout(timer);};
+    return ()=>{active=false;};
   },[root,enabled]);
   return assignment;
 }

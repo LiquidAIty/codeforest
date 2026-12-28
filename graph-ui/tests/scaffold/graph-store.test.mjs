@@ -10,6 +10,7 @@ import {execFileSync} from 'node:child_process';
 import {DatabaseSync} from 'node:sqlite';
 import {findGraphStore,graphStoreSummary,reconcileGraphStore,syncGraphPaths} from '../../server/graph-store.mjs';
 import {readEditor,saveEditor} from '../../server/editor.mjs';
+import {recordSavedPath} from '../../server/knowledge.mjs';
 
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 function fixture(withRequests=true){
@@ -18,6 +19,7 @@ function fixture(withRequests=true){
   fs.mkdirSync(path.join(root,'src'),{recursive:true});
   fs.writeFileSync(path.join(root,'src','a.ts'),'// Entity: Agent Integration\n// Relationship: Verifies a persisted graph relation.\nexport const a = 1;\n');
   git('init','-q','-b','main');git('config','user.email','graph@example.test');git('config','user.name','Graph Test');git('add','.');git('commit','-qm','base');
+  recordSavedPath(root,'src/a.ts');
   let requests=null;
   if(withRequests){
     const dir=path.join(root,'.git','codeforest',randomUUID());fs.mkdirSync(dir,{recursive:true});
@@ -82,6 +84,7 @@ test('a Markdown editor save persists its Entity mention relationship, and a tra
   const {root,file}=fixture();t.after(()=>cleanup(root));
   fs.mkdirSync(path.join(root,'docs'),{recursive:true});
   fs.writeFileSync(path.join(root,'docs','note.md'),'# Note\n\nNo mention yet.\n');
+  recordSavedPath(root,'docs/note.md');
   syncGraphPaths(root,['src/a.ts','docs/note.md']);
   const original=readEditor(root,'docs/note.md');
   const saved=saveEditor(root,{file:'docs/note.md',revision:original.revision,content:'# Note\n\nAgent Integration is documented here.\n'});

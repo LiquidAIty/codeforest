@@ -37,7 +37,7 @@ async function dispatch(m){
   if(m.method==='initialize'){
     void launch().catch(()=>console.error('CodeForest startup was not ready. Check local plugin status.'));
     return reply({protocolVersion:['2025-11-25','2025-06-18','2025-03-26'].includes(m.params?.protocolVersion)?m.params.protocolVersion:'2025-03-26',
-      serverInfo:{name:'codeforest',version:'0.1.0'},capabilities:{tools:{}},instructions:'Use the codeforest skill. Supply the absolute Git worktree root as repo. Show the proposal, confirm in chat and finish with live Git and test review.'});
+      serverInfo:{name:'codeforest',version:'0.1.0'},capabilities:{tools:{}},instructions:'Use the codeforest skill. Supply the absolute selected folder as repo. Review observed activity and test evidence; Git comparison is optional.'});
   }
   if(m.method==='ping')return reply({});
   if(m.method==='tools/list'){
@@ -46,7 +46,7 @@ async function dispatch(m){
   }
   if(m.method!=='tools/call')return send({jsonrpc:'2.0',id:m.id,error:{code:-32601,message:'Unknown method'}});
   const repo=m.params?.arguments?.repo;
-  if(typeof repo!=='string'||!path.isAbsolute(repo))return reply({isError:true,content:[{type:'text',text:'Supply the absolute Git worktree root.'}]});
+  if(typeof repo!=='string'||!path.isAbsolute(repo))return reply({isError:true,content:[{type:'text',text:'Supply the absolute selected folder.'}]});
   try{return reply(await upstream('tools/call',m.params));}
   catch{return reply({isError:true,content:[{type:'text',text:'Start CodeForest or check CODEFOREST_HOME and the service on 127.0.0.1:5288.'}]});}
 }

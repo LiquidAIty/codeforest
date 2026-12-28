@@ -45,8 +45,7 @@ export async function readWorkbench(destination,resource,query={}) {
     Object.entries(query).every(([key,value])=>fields[resource].includes(key)&&typeof value==='string'&&value.length<=512),'invalid_arguments');
   requireValue(scopes[resource].every(scope=>b.scopes.includes(scope)),'tool_not_granted');
   if(resource==='repo'){
-    const status=await destination.invoke('repository_status',{repositoryId:b.repositoryId});
-    return {root:b.repositoryId,name:b.label,source:'grant',branch:status.branch,head:status.head};
+    return {root:b.repositoryId,name:b.label,source:'grant'};
   }
   if(resource==='graph'){
     await prepareInventory(root,query.refresh==='1');

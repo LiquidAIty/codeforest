@@ -1,135 +1,93 @@
 // Entity: Relationship Exploration
-// Relationship: Shares native CodeGraph discovery and index status for the exact worktree and coalesces concurrent refreshes.
-import { spawn } from 'node:child_process';
-import { createInterface } from 'node:readline';
+// Relationship: Reads existing CBM indexes and runs only explicitly requested indexing through the shared daemon.
+import {execFile} from 'node:child_process';
+import {promisify} from 'node:util';
+import fs from 'node:fs';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
 
-const sessions = new Map();
-const canonical = root => process.platform === 'win32' ? path.resolve(root).toLowerCase() : path.resolve(root);
+const execute=promisify(execFile);
+const projects=new Map();
+const pending=new Map();
+const canonical=root=>{let resolved;try{resolved=fs.realpathSync.native(path.resolve(root));}catch{resolved=path.resolve(root);}return process.platform==='win32'?resolved.toLowerCase():resolved;};
 
-function connect(root) {
-  const child = spawn(process.env.CODEGRAPH_CLI || 'codebase-memory-mcp', [], {
-    cwd: root, windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'],
-  });
-  const pending = new Map();
-  let sequence = 0;
-  let stopped = false;
-  const close = (error = new Error('CodeGraph session ended')) => {
-    if (stopped) return;
-    stopped = true;
-    child.stdin.end();
-    for (const task of pending.values()) task.reject(error);
-    pending.clear();
-  };
-  child.once('error', error=>close(new Error(error.code==='ENOENT'?'Codebase Memory is not installed or not on PATH.':error.message)));
-  child.once('exit', code => close(new Error('CodeGraph closed before responding'+(code==null?'': ' (exit '+code+')')+'. Retry when the index is available.')));
-  child.stdin.on('error', close);
-  const send = message => child.stdin.write(JSON.stringify({ jsonrpc: '2.0', ...message }) + '\n');
-  createInterface({ input: child.stdout }).on('line', line => {
-    let msg;
-    try { msg = JSON.parse(line); } catch { return; }
-    if (msg.method === 'roots/list') {
-      send({ id: msg.id, result: { roots: [{ uri: pathToFileURL(root).href }] } });
-      return;
+// One-shot CBM CLI calls use the existing shared daemon and do not register watches.
+async function callCli(root,name,parameters={}){
+  const flags=Object.entries(parameters).flatMap(([key,value])=>['--'+key.replaceAll('_','-'),String(value)]);
+  let stdout;
+  try{
+    ({stdout}=await execute(process.env.CODEGRAPH_CLI||'codebase-memory-mcp',['cli','--json',name,...flags],{
+      cwd:root,windowsHide:true,timeout:name==='index_repository'?1200000:45000,maxBuffer:64*1024*1024,
+    }));
+  }catch(error){
+    if(error.code==='ENOENT')throw Error('Codebase Memory is not installed or not on PATH.');
+    if(error.killed||error.code==='ETIMEDOUT')throw Error('Code Based Memory timed out during '+name+'.');
+    throw Error(String(error.stderr||error.message||error).trim().slice(0,400));
+  }
+  let result;
+  try{result=JSON.parse(stdout);}catch{throw Error('Invalid response from Code Based Memory.');}
+  if(result.isError)throw Error(String(result.content?.[0]?.text||'Code Based Memory request failed.').slice(0,400));
+  if(result.structuredContent)return result.structuredContent;
+  const text=result.content?.[0]?.text||'';
+  try{return JSON.parse(text);}catch{return text;}
+}
+
+async function findProject(root){
+  const key=canonical(root),cached=projects.get(key);
+  if(cached)return cached;
+  for(let offset=0;;){
+    const page=await callCli(root,'list_projects',{format:'json',offset,limit:100});
+    const found=page.projects.find(item=>item.root_path&&canonical(item.root_path)===key);
+    if(found){projects.set(key,found.name);return found.name;}
+    if(!page.has_more||!page.projects.length)return undefined;
+    offset+=page.projects.length;
+  }
+}
+
+export async function openIndex(root,allowIndex=false,full=false){
+  const key=canonical(root);
+  let project;
+  if(allowIndex){
+    let task=pending.get(key);
+    if(!task){
+      task=callCli(root,'index_repository',{repo_path:root,persistence:false,...(full?{mode:'full'}:{})})
+        .finally(()=>pending.delete(key));
+      pending.set(key,task);
     }
-    const task = pending.get(msg.id);
-    if (!task) return;
-    pending.delete(msg.id);
-    if (msg.error) task.reject(new Error(msg.error.message));
-    else task.resolve(msg.result);
-  });
-  function request(method, params) {
-    if (stopped) return Promise.reject(new Error('CodeGraph session ended'));
-    const id = ++sequence;
-    const timeout = setTimeout(() => close(new Error('CodeGraph timed out during ' + (params.name || method))), params.name === 'index_repository' ? 1200000 : 45000);
-    return new Promise((resolve, reject) => {
-      pending.set(id, { resolve, reject });
-      send({ id, method, params });
-    }).finally(() => clearTimeout(timeout));
+    const indexed=await task;
+    project=indexed?.project;
+    if(project)projects.set(key,project);
   }
-  async function call(name, args) {
-    const result = await request('tools/call', { name, arguments: args });
-    const text = result.content?.[0]?.text || '';
-    if (result.isError) throw new Error(text.slice(0, 300));
-    if (name === 'index_repository') return text;
-    try { return JSON.parse(text); } catch { throw new Error('CodeGraph ' + name + ': ' + text.slice(0, 200)); }
-  }
-  const initialized = request('initialize', {
-    protocolVersion: '2025-03-26', clientInfo: { name: 'CodeForest', version: '1' }, capabilities: { roots: {} },
-  }).then(() => send({ method: 'notifications/initialized' }));
-  return { close, call, initialized, get stopped() { return stopped; } };
+  project=project||await findProject(root);
+  if(!project)throw Error('No Code Based Memory index exists for this folder. Use Index repository in Settings.');
+  const result=await callCli(root,'index_status',{project,format:'json',diagnostics:'none'});
+  if(!result.root_path||canonical(result.root_path)!==key)throw Error('CodeGraph returned a different repository.');
+  const {status,indexed_at,nodes,edges}=result;
+  return {project,status,indexed_at,nodes,edges};
 }
 
-async function findProject(client, root) {
-  for (let offset = 0; ; ) {
-    const page = await client.call('list_projects', { format: 'json', offset, limit: 100 });
-    const found = page.projects.find(item => item.root_path && canonical(item.root_path) === canonical(root));
-    if (found || !page.has_more || !page.projects.length) return found?.name;
-    offset += page.projects.length;
-  }
-}
+export function releaseIndexes(){projects.clear();}
 
-async function prepare(client, root, allowIndex) {
-  await client.initialized;
-  let project = await findProject(client, root);
-  if (!project && allowIndex) {
-    const message = await client.call('index_repository', { repo_path: root, persistence: false });
-    project = await findProject(client, root);
-    if (!project) throw new Error('CodeGraph index unavailable. ' + message.slice(0, 240));
-  }
-  if (!project) throw new Error('Open the repository in CodeForest to initialize its CodeGraph index.');
-  return project;
-}
-
-export async function openIndex(root, allowIndex = false, full = false) {
-  const key = canonical(root);
-  let session = sessions.get(key);
-  if (!session || session.client.stopped) {
-    const client = connect(root);
-    session = { client, ready: prepare(client, root, allowIndex) };
-    sessions.set(key, session);
-  }
-  clearTimeout(session.idle);
-  try {
-    const project = await session.ready;
-    if (full && !session.rebuild) {
-      session.rebuild = session.client.call('index_repository', { repo_path: root, name: project, mode: 'full', persistence: false })
-        .finally(() => { session.rebuild = null; });
-    }
-    if (session.rebuild) await session.rebuild;
-    if(!session.status){
-      session.status=session.client.call('index_status',{project,format:'json',diagnostics:'none'})
-        .finally(()=>{session.status=null;});
-    }
-    const result=await session.status;
-    if (!result.root_path || canonical(result.root_path) !== key) throw new Error('CodeGraph returned a different repository.');
-    const { status, indexed_at, nodes, edges } = result;
-    return { project, status, indexed_at, nodes, edges };
-  } catch (error) {
-    session.client.close();
-    if (sessions.get(key) === session) sessions.delete(key);
-    throw error;
-  } finally {
-    clearTimeout(session.idle);
-    session.idle = setTimeout(() => {
-      session.client.close();
-      if (sessions.get(key) === session) sessions.delete(key);
-    }, 180000).unref();
-  }
-}
-
-export function releaseIndexes() {
-  for (const { client, idle } of sessions.values()) { clearTimeout(idle); client.close(); }
-  sessions.clear();
+/** Read indexed file nodes without indexing or registering a watcher. */
+export async function indexedFiles(root){
+  const project=await findProject(root);
+  if(!project)throw Error('No Code Based Memory index exists for this folder. Use Index repository in Settings.');
+  const files=[];let cursor;
+  do{
+    const page=await callCli(root,'query_graph',{project,query:'MATCH (f:File) RETURN f.file_path',format:'json',max_rows:500,...(cursor?{cursor}:{})});
+    for(const row of page.rows||[])if(typeof row[0]==='string')files.push(row[0]);
+    cursor=page.next_cursor;
+    if(page.has_more&&!cursor)throw Error('CBM file inventory is incomplete.');
+  }while(cursor);
+  return files;
 }
 
 // Results come from CodeGraph's structured tool output. Only the active view receives file and symbol references.
 export async function searchIndex(root, {query,mode='code',limit=50,offset=0,direction}) {
   query=String(query||'').trim();
   if(!query) throw new Error('missing_query');
-  const {project}=await openIndex(root);
-  const client=sessions.get(canonical(root)).client;
+  const project=await findProject(root);
+  if(!project)throw Error('No Code Based Memory index exists for this folder. Use Index repository in Settings.');
+  const client={call:(name,args)=>callCli(root,name,args)};
   const pageSize=Math.max(1, Math.min(500,Math.floor(Number(limit)||50)));
   const start=Math.max(0, Math.floor(Number(offset)||0));
   if(direction){

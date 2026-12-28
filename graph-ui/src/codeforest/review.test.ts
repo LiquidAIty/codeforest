@@ -1,7 +1,16 @@
 // Entity: Change Review
-// Relationship: Confirms that renames, absent proposals and independent test selections keep distinct counts.
+// Relationship: Verifies reported activity and keeps rename, proposal and test evidence distinct.
 import {expect,it} from 'vitest';
-import {compareFiles,recordedTestStatuses} from './review';
+import {compareFiles,observedReview,recordedTestStatuses} from './review';
+it('uses only completed reported read and edit events as observed evidence',()=>{
+  const commands=[
+    {id:'1',name:'read',command:'',state:'complete' as const,startedAt:1,output:'',files:['one.ts'],fileEffect:'read' as const},
+    {id:'2',name:'edit',command:'',state:'complete' as const,startedAt:2,output:'',files:['two.ts'],fileEffect:'edit' as const},
+    {id:'3',name:'edit',command:'',state:'failed' as const,startedAt:3,output:'',files:['failed.ts'],fileEffect:'edit' as const},
+    {id:'4',name:'edit',command:'',state:'running' as const,startedAt:4,output:'',files:['pending.ts'],fileEffect:'edit' as const},
+  ];
+  expect(observedReview({available:true,commands,active:1},['one.ts','inspected.ts'])).toEqual({reads:['one.ts','inspected.ts'],edits:['two.ts']});
+});
 it('matches old names without counting test selection as implementation',()=>{
   const plan={startCommit:'',files:['a','b','c'],tests:['t'],preexisting:['p'],entities:[]};
   const entries=['a','moved','t','p'].map(path=>({path,from:path==='moved'?'b':undefined,code:'M',staged:false,untracked:false,deleted:false}));

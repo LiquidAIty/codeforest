@@ -10,7 +10,7 @@ const port=Number(process.env.CODEFOREST_WORKSPACE_PORT||5288);
 if(!Number.isInteger(port)||port<1024||port>65535)throw Error('Invalid workspace port');
 if(process.argv[2]){
   const selected=repositoryFor(process.argv[2]);
-  if(!selected)throw Error('Select an existing Git worktree.');
+  if(!selected)throw Error('Select an existing local folder.');
   process.env.CODEFOREST_EXAMPLE=selected;
 }
 const assets=new Map([['/','text/html'],['/app.js','text/javascript'],['/app.css','text/css'],['/hex.svg','image/svg+xml']]);

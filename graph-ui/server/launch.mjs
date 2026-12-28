@@ -10,7 +10,7 @@ import { repositoryFor } from './active-repo.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const repo = process.argv[2] ? repositoryFor(process.argv[2]) : '';
-if (process.argv[2] && !repo) throw new Error('Select a Git repository or worktree.');
+if (process.argv[2] && !repo) throw new Error('Select an existing local folder.');
 const origin = 'http://127.0.0.1:5288';
 const url = new URL(origin);
 if (repo) url.searchParams.set('repo', repo);

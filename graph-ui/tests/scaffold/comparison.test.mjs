@@ -10,6 +10,7 @@ import os from 'node:os';
 import {execFileSync} from 'node:child_process';
 import {compareGit,gitRefs,reviewFile} from '../../server/git-tools.mjs';
 import {openView,reportSelection,visualTool,closeViews} from '../../server/visual.mjs';
+import {recordSavedPath} from '../../server/knowledge.mjs';
 
 test('proposal survives navigation, selected tests, commits and branch comparison',t=>{
   const root=fs.mkdtempSync(path.join(os.tmpdir(),'forest-review-'));
@@ -21,10 +22,11 @@ test('proposal survives navigation, selected tests, commits and branch compariso
   put('.cbmignore','hidden.ts');
   git('add','.');git('commit','-qm','Before');git('branch','before');
   put('prior.ts','earlier');
+  for(const file of ['a.ts','b.ts','c.ts','other.ts','prior.ts','old.ts','a.test.ts'])recordSavedPath(root,file);
   let close;
   openView(root,'only',{writeHead(){},write(){},once(_event,fn){close=fn;},end(){close();}});
   const focus=(action,data={})=>visualTool(root,'focus_files',{repo:root,view:'only',action,...data});
-  const {plan}=focus('propose',{files:['a.ts','b.ts','c.ts'],tests:['a.test.ts']});
+  const {plan}=focus('propose',{files:['a.ts','b.ts','c.ts'],tests:['a.test.ts'],startCommit:git('rev-parse','HEAD'),preexisting:['prior.ts']});
   assert.deepEqual(plan.preexisting,['prior.ts']);
   const selectionTarget={kind:'file',id:'file:other.ts',name:'other.ts',file:'other.ts',entities:[]};
   reportSelection(root,{view:'only',files:['other.ts'],tests:['a.test.ts'],plan,selectionTarget});

@@ -1,7 +1,7 @@
 // Entity: Repository Selection
-// Relationship: Resolves a typed folder to its Git worktree, previews the root and offers the installed example.
+// Relationship: Resolves a typed local folder, previews its canonical path and offers the installed example.
 // Entity: Application Shell
-// Relationship: Previews the Git root of a folder and exposes live appearance and index controls.
+// Relationship: Previews a local folder and exposes appearance and explicit index controls.
 // Settings is a compact customization surface. All values autosave through the shared
 // preference stores; diagnostics live in their contextual CodeGraph/Entity views.
 // Entity: Agent Integration
@@ -30,16 +30,15 @@ type ServiceCheck={host?:string;chatgpt?:string;liquidaity?:string;tunnel?:strin
 export function ServiceStatus(){
   const [check,set]=useState<ServiceCheck>();
   useEffect(()=>{
-    let active=true,timer=0;
+    let active=true;
     const poll=async()=>{
       try{
         const next=await apiGet<ServiceCheck>('/api/codeforest/connection-health');
         if(active)set(next);
       }catch{if(active)set({monitor:'unavailable'});}
-      if(active)timer=window.setTimeout(poll,15000);
     };
     void poll();
-    return ()=>{active=false;clearTimeout(timer);};
+    return ()=>{active=false;};
   },[]);
   if(!check)return null;
   if(check.monitor==='local')return <small>ChatGPT · local only</small>;
@@ -67,7 +66,7 @@ export default function SettingsView({repo,sessionId,sessionTitle,indexInfo,inde
     try{
       const next=await apiGet<RepoInfo>('/api/codeforest/repo?repo='+encodeURIComponent(folder));
       setPreview(next);
-    }catch{setProblem('Choose a folder inside a local Git worktree.');}
+    }catch{setProblem('Choose an existing local folder.');}
   }
   const [build,setBuild]=useState<{source:string;bundle?:string;current:boolean;standalone?:boolean}>();
   useEffect(()=>{if(!host)void apiGet<NonNullable<typeof build>>('/api/codeforest/build').then(setBuild).catch(()=>{});},[host]);
@@ -77,7 +76,7 @@ export default function SettingsView({repo,sessionId,sessionTitle,indexInfo,inde
   const resetDefaults = (): void => { resetPreferences(); film?.update(null); };
   return <div className="dg-settings">
     <details><summary>Repository</summary>
-      <small>{host?repo?.name:repo?.root} · {repo?.branch||(host?'branch unavailable':'detached')}</small>
+      <small>{host?repo?.name:repo?.root}{repo?.branch?' · '+repo.branch:''}</small>
       {sessionId&&<small title={sessionId}>{host?'Builder':'DeepSeek'} · {sessionTitle||sessionId.slice(-8)}</small>}
       {host?<div className="cf-line">
         <select aria-label="Repository" value={repo?.root||''} onChange={event=>switchFolder(event.target.value)}>
@@ -88,10 +87,10 @@ export default function SettingsView({repo,sessionId,sessionTitle,indexInfo,inde
       <div className="cf-line">
         {repo?.codeForestRoot&&repo.root!==repo.codeForestRoot&&<button className="dg-inline-button" onClick={()=>void resolveFolder(repo.codeForestRoot!)}>CodeForest source</button>}</div>
       <form className="cf-line" onSubmit={e=>{e.preventDefault();if(path.trim())void resolveFolder(path.trim().replace(/^"|"$/g,''));}}>
-        <input aria-label="Repository path" name="repo" value={path} onChange={e=>{setPath(e.target.value);setProblem('');setPreview(null);}} placeholder="Local Git folder"/>
+        <input aria-label="Repository path" name="repo" value={path} onChange={e=>{setPath(e.target.value);setProblem('');setPreview(null);}} placeholder="Local folder"/>
         <button className="dg-button" disabled={!path.trim()}>Choose folder</button>
       </form>
-      {preview&&<div className="cf-preview">{preview.root} · {preview.branch||'detached'} {preview.root!==repo?.root?
+      {preview&&<div className="cf-preview">{preview.root}{preview.branch?' · '+preview.branch:''} {preview.root!==repo?.root?
         <button className="dg-inline-button" onClick={()=>switchFolder(preview.root)}>Open repository</button>:<small>Already open</small>}</div>}
       <div className="cf-line">{repo?.exampleRoot&&repo.exampleRoot!==repo.root&&<button className="dg-inline-button" onClick={()=>switchFolder(repo.exampleRoot!)}>CodeForest example</button>}
         <button className="dg-inline-button" disabled={busy} onClick={()=>refresh(false)}>Refresh repository</button></div>
@@ -135,7 +134,7 @@ export default function SettingsView({repo,sessionId,sessionTitle,indexInfo,inde
         display={totalNodes?nodeBudget.toLocaleString()+' of '+totalNodes.toLocaleString():nodeBudget.toLocaleString()}/>
       <div className="cf-line"><small>{indexError || (busy?loading:indexInfo?'Code Based Memory · '+indexInfo.nodes.toLocaleString()+' nodes · '+indexInfo.edges.toLocaleString()+' edges · '+new Date(indexInfo.indexed_at).toLocaleString():'Code Based Memory unavailable')}</small>
 
-        {!host&&<button className="dg-inline-button" disabled={busy} onClick={()=>{if(window.confirm('Full reindex of '+repo?.root+'?'))refresh(true);}}>Reindex repository…</button>}
+        {!host&&<button className="dg-inline-button" disabled={busy} onClick={()=>refresh(true)}>Index repository</button>}
       </div>
       {build&&<small>CodeForest {build.source}{!build.standalone&&(build.current?' · DeepSeek bundle current':' · Rebuild the DeepSeek bundle')}</small>}
       {children}

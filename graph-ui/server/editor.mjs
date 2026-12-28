@@ -4,10 +4,10 @@
 // Relationship: Creates one validated repository Markdown page and resolves safe local images.
 import {createHash,randomUUID} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
-import {spawn,execFileSync} from 'node:child_process';
+import {spawn} from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import {knowledge,privatePath} from './knowledge.mjs';
+import {knowledge,privatePath,allowedIndexedPaths,recordSavedPath} from './knowledge.mjs';
 
 function checked(root,file){
   if(!file||typeof file!=='string'||file.includes('\\')||file.includes(':')||file.startsWith('/')||
@@ -23,7 +23,7 @@ function checked(root,file){
 }
 function accepted(root,file){
   const abs=checked(root,file);
-  if(!knowledge(root).inventory.some(f=>f.file===file))throw Error('Excluded or unavailable file.');
+  if(!allowedIndexedPaths(root,[file]).length||!knowledge(root).inventory.some(f=>f.file===file))throw Error('Excluded or unavailable file.');
   const stat=fs.lstatSync(abs);
   if(!stat.isFile()||stat.size>2_000_000||stat.nlink!==1)throw Error('Only regular repository text up to 2 MB is editable.');
   return abs;
@@ -64,15 +64,11 @@ export function saveEditor(root,{file,revision,content}){
     if(readEditor(root,file).revision!==revision)throw Error(conflict);
     fs.renameSync(tmp,abs);
   }finally{if(fs.existsSync(tmp))fs.unlinkSync(tmp);}
+  recordSavedPath(root,file);
   return {file,...decode(bytes)};
 }
 function ignored(root,file){
-  const policy=path.join(root,'.cbmignore');
-  if(fs.lstatSync(policy,{throwIfNoEntry:false})?.isSymbolicLink())return true;
-  try{
-    execFileSync('git',['-C',root,...(fs.existsSync(policy)?['-c','core.excludesFile='+policy]:[]),'check-ignore','--quiet','--no-index','--',file],{windowsHide:true,stdio:'ignore'});
-    return true;
-  }catch(e){return e.status!==1;}
+  try{return !allowedIndexedPaths(root,[file],{sourceOnly:false}).length;}catch{return true;}
 }
 export function createPage(root,raw){
   const name=String(raw||'').normalize('NFC').trim().replace(/\s+/g,' ');
@@ -89,6 +85,7 @@ export function createPage(root,raw){
     .map(([heading,list])=>'## '+heading+'\n\n'+list.map(v=>'- ['+v.file+'](../../'+v.file.split('/').map(encodeURIComponent).join('/')+')').join('\n'));
   fs.mkdirSync(path.dirname(abs),{recursive:true});
   fs.writeFileSync(checked(root,file),'# '+name+'\n\n'+sections.join('\n\n')+'\n',{flag:'wx'});
+  recordSavedPath(root,file);
   return {file};
 }
 export function readImage(root,file){

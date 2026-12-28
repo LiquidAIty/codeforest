@@ -497,7 +497,7 @@ window.__ModuleLoader__.load({
       const [error, setError] = import_react.useState("");
       const [tick, update] = import_react.useState(0);
       import_react.useEffect(() => {
-        let active = true, timer = 0;
+        let active = true;
         if (!enabled) {
           set(null);
           setStatus("unavailable");
@@ -528,13 +528,10 @@ window.__ModuleLoader__.load({
               setError(e.message);
             }
           }
-          if (active)
-            timer = window.setTimeout(poll, next?.active ? 2500 : 5000);
         };
         poll();
         return () => {
           active = false;
-          clearTimeout(timer);
         };
       }, [view, enabled, tick]);
       return { coder, error, status, enabled, retry: () => update((x) => x + 1) };
@@ -542,7 +539,7 @@ window.__ModuleLoader__.load({
     function useReviewAssignment(root, enabled) {
       const [assignment, setAssignment] = import_react.useState(null);
       import_react.useEffect(() => {
-        let active = true, timer = 0;
+        let active = true;
         if (!enabled || !root) {
           setAssignment(null);
           return;
@@ -569,13 +566,10 @@ window.__ModuleLoader__.load({
             if (active)
               setAssignment((old) => JSON.stringify(old) === JSON.stringify(next) ? old : next);
           } catch {}
-          if (active && !workspaceHost())
-            timer = window.setTimeout(poll, 4000);
         };
         poll();
         return () => {
           active = false;
-          window.clearTimeout(timer);
         };
       }, [root, enabled]);
       return assignment;
@@ -30603,15 +30597,16 @@ window.__ModuleLoader__.load({
       }, [list, projection, plan, changes]);
       import_react8.useEffect(() => {
         let live = true;
-        apiGet("/api/codeforest/git/refs").then((r) => {
-          if (live) {
-            setRefs(r);
-            setRefError("");
-          }
-        }).catch((e) => {
-          if (live)
-            setRefError(e.message);
-        });
+        if (revision > 0)
+          apiGet("/api/codeforest/git/refs").then((r) => {
+            if (live) {
+              setRefs(r);
+              setRefError("");
+            }
+          }).catch((e) => {
+            if (live)
+              setRefError(e.message);
+          });
         return () => {
           live = false;
         };
@@ -31720,6 +31715,20 @@ window.__ModuleLoader__.load({
     
     // src/codeforest/review.ts
     var import_react10 = require("react");
+    function observedReview(work, inspected) {
+      const reads = new Set(inspected), edits = new Set;
+      for (const entry of work?.commands || []) {
+        if (entry.state !== "complete")
+          continue;
+        for (const file of entry.files || []) {
+          if (entry.fileEffect === "read")
+            reads.add(file);
+          if (entry.fileEffect === "edit")
+            edits.add(file);
+        }
+      }
+      return { reads: [...reads], edits: [...edits] };
+    }
     function compareFiles(plan, entries) {
       const names = new Map(entries.filter((e) => e.from).map((e) => [e.from, e.path]));
       const planned = new Set(plan?.files.map((f) => names.get(f) || f));
@@ -32574,7 +32583,7 @@ window.__ModuleLoader__.load({
     function ServiceStatus() {
       const [check, set] = import_react14.useState();
       import_react14.useEffect(() => {
-        let active = true, timer = 0;
+        let active = true;
         const poll = async () => {
           try {
             const next = await apiGet("/api/codeforest/connection-health");
@@ -32584,13 +32593,10 @@ window.__ModuleLoader__.load({
             if (active)
               set({ monitor: "unavailable" });
           }
-          if (active)
-            timer = window.setTimeout(poll, 15000);
         };
         poll();
         return () => {
           active = false;
-          clearTimeout(timer);
         };
       }, []);
       if (!check)
@@ -32655,7 +32661,7 @@ window.__ModuleLoader__.load({
           const next = await apiGet("/api/codeforest/repo?repo=" + encodeURIComponent(folder));
           setPreview(next);
         } catch {
-          setProblem("Choose a folder inside a local Git worktree.");
+          setProblem("Choose an existing local folder.");
         }
       }
       const [build, setBuild] = import_react14.useState();
@@ -32681,8 +32687,7 @@ window.__ModuleLoader__.load({
               /* @__PURE__ */ jsx_runtime12.jsxs("small", {
                 children: [
                   host ? repo?.name : repo?.root,
-                  " · ",
-                  repo?.branch || (host ? "branch unavailable" : "detached")
+                  repo?.branch ? " · " + repo.branch : ""
                 ]
               }),
               sessionId && /* @__PURE__ */ jsx_runtime12.jsxs("small", {
@@ -32739,7 +32744,7 @@ window.__ModuleLoader__.load({
                           setProblem("");
                           setPreview(null);
                         },
-                        placeholder: "Local Git folder"
+                        placeholder: "Local folder"
                       }),
                       /* @__PURE__ */ jsx_runtime12.jsx("button", {
                         className: "dg-button",
@@ -32752,8 +32757,7 @@ window.__ModuleLoader__.load({
                     className: "cf-preview",
                     children: [
                       preview.root,
-                      " · ",
-                      preview.branch || "detached",
+                      preview.branch ? " · " + preview.branch : "",
                       " ",
                       preview.root !== repo?.root ? /* @__PURE__ */ jsx_runtime12.jsx("button", {
                         className: "dg-inline-button",
@@ -32981,11 +32985,8 @@ window.__ModuleLoader__.load({
                   !host && /* @__PURE__ */ jsx_runtime12.jsx("button", {
                     className: "dg-inline-button",
                     disabled: busy,
-                    onClick: () => {
-                      if (window.confirm("Full reindex of " + repo?.root + "?"))
-                        refresh(true);
-                    },
-                    children: "Reindex repository…"
+                    onClick: () => refresh(true),
+                    children: "Index repository"
                   })
                 ]
               }),
@@ -34209,7 +34210,7 @@ window.__ModuleLoader__.load({
     // src/codeforest/useSignals.ts
     var import_react18 = require("react");
     var add = (a, b) => new Set([...a, ...b]);
-    function useSignals(root, graph, onFocus, selection, onSaved, hostRevision = 0, onSharedScope) {
+    function useSignals(root, graph, onFocus, selection, onSaved, _hostRevision = 0, onSharedScope) {
       const view = import_react18.useRef(crypto.randomUUID()).current;
       const [connected, setConnected] = import_react18.useState(false);
       const [git, setGit] = import_react18.useState(null);
@@ -34229,12 +34230,6 @@ window.__ModuleLoader__.load({
       const [coverage, setCoverage] = import_react18.useState({});
       const [railEvents, setRailEvents] = import_react18.useState([]);
       const [hookActivity, setHookActivity] = import_react18.useState(null);
-      import_react18.useEffect(() => {
-        if (!root || !workspaceHost() || !hostRevision)
-          return;
-        setTreeRevision((value) => value + 1);
-        setInventoryRevision((value) => value + 1);
-      }, [root, hostRevision]);
       const live = import_react18.useRef({ graph, onFocus, onSaved, connected, onSharedScope });
       live.current = { graph, onFocus, onSaved, connected, onSharedScope };
       const previous = import_react18.useRef(null);
@@ -34251,12 +34246,10 @@ window.__ModuleLoader__.load({
       }, [root, connected, selected]);
       const [refreshGit, setRefreshGit] = import_react18.useState(0);
       import_react18.useEffect(() => {
-        if (!root)
+        if (!root || refreshGit === 0)
           return;
-        const host = workspaceHost();
         let active = true, timer, force = refreshGit > 0;
         const poll = async () => {
-          let delay = 4500;
           try {
             const state = await apiGet("/api/codeforest/git/status");
             if (!active)
@@ -34284,19 +34277,14 @@ window.__ModuleLoader__.load({
             force = false;
             setGitError("");
           } catch (e) {
-            delay = 15000;
             if (active)
               setGitError(e.message);
           }
-          if (active && (!host || host.watchGit))
-            refresh = window.setTimeout(poll, delay);
         };
-        let refresh = 0;
         poll();
         return () => {
           active = false;
           clearTimeout(timer);
-          clearTimeout(refresh);
           setFresh(new Set);
         };
       }, [root, refreshGit]);
@@ -34354,7 +34342,6 @@ window.__ModuleLoader__.load({
                 live.current.onSharedScope?.(e.scope);
               setConnected(true);
               setWatchError("");
-              setRefreshGit((n) => n + 1);
               apiGet("/api/codeforest/activity").then((data) => {
                 if (!closed)
                   setHookActivity(data.work ?? null);
@@ -34384,7 +34371,6 @@ window.__ModuleLoader__.load({
                 setCoverage({});
               }
               setTreeRevision((n) => n + 1);
-              setRefreshGit((n) => n + 1);
               break;
             }
             case "graph-rail": {
@@ -34392,8 +34378,6 @@ window.__ModuleLoader__.load({
               break;
             }
             case "focus":
-              if (e.action === "review")
-                setRefreshGit((n) => n + 1);
               live.current.onFocus(e);
               break;
             case "inspected":
@@ -34451,7 +34435,6 @@ window.__ModuleLoader__.load({
             }
             case "run-end": {
               markActivity(working);
-              setRefreshGit((n) => n + 1);
               setRunning(false);
               setLastRun(e.result);
               for (const [id, t] of observed)
@@ -35696,6 +35679,7 @@ window.__ModuleLoader__.load({
       const [repo, setRepo] = import_react21.useState(null);
       const [inventory, setInventory] = import_react21.useState(null);
       const [native, setNative] = import_react21.useState(null);
+      const nativeFilterDefaults = import_react21.useRef({ types: false, relations: false });
       const [index, setIndex] = import_react21.useState(null);
       const [problem, setProblem] = import_react21.useState(""), [indexError, setIndexError] = import_react21.useState("");
       const [busy, setBusy] = import_react21.useState(false);
@@ -35838,10 +35822,10 @@ window.__ModuleLoader__.load({
         setRelationTypes(new Set(scope.relations));
       }
       import_react21.useEffect(() => {
-        if (selectionHydrated || !root || !inventory || !native)
+        if (selectionHydrated || !root || !inventory)
           return;
-        const availableTypes = [...new Set(native.nodes.map((node) => node.label).filter((label) => label !== "File"))];
-        const availableRelations = [...new Set(native.edges.map((edge) => edge.type))];
+        const availableTypes = [...new Set((native?.nodes || []).map((node) => node.label).filter((label) => label !== "File"))];
+        const availableRelations = [...new Set((native?.edges || []).map((edge) => edge.type))];
         let saved = {};
         try {
           saved = JSON.parse(localStorage.getItem(selectionKey) || "null") || {};
@@ -35853,8 +35837,8 @@ window.__ModuleLoader__.load({
           setSelected(new Set(incoming.filterEntities ? incoming.selected.filter((name) => names.includes(name)) : names));
           setFilterEntities(incoming.filterEntities === true);
           setHideExtensions(new Set(incoming.hiddenExtensions));
-          setTypes(new Set(incoming.types.filter((type) => availableTypes.includes(type))));
-          setRelationTypes(new Set(incoming.relations.filter((type) => availableRelations.includes(type))));
+          setTypes(new Set(native ? incoming.types.filter((type) => availableTypes.includes(type)) : incoming.types));
+          setRelationTypes(new Set(native ? incoming.relations.filter((type) => availableRelations.includes(type)) : incoming.relations));
           setSelectionHydrated(true);
           return;
         }
@@ -35864,10 +35848,12 @@ window.__ModuleLoader__.load({
         setFilterEntities(savedEntities !== null && savedEntities.length !== names.length);
         setHideExtensions(new Set(Array.isArray(saved.hiddenExtensions) ? saved.hiddenExtensions.filter((value) => typeof value === "string") : []));
         const savedTypeList = Array.isArray(saved.types) ? saved.types : null;
-        const savedTypes = savedTypeList ? availableTypes.filter((type) => savedTypeList.includes(type)) : availableTypes;
+        nativeFilterDefaults.current.types = !native && !savedTypeList;
+        const savedTypes = savedTypeList ? native ? availableTypes.filter((type) => savedTypeList.includes(type)) : savedTypeList.filter((value) => typeof value === "string") : availableTypes;
         setTypes(new Set(savedTypes));
         const savedRelationList = Array.isArray(saved.relations) ? saved.relations : null;
-        const savedRelations = savedRelationList ? availableRelations.filter((type) => savedRelationList.includes(type)) : availableRelations;
+        nativeFilterDefaults.current.relations = !native && !savedRelationList;
+        const savedRelations = savedRelationList ? native ? availableRelations.filter((type) => savedRelationList.includes(type)) : savedRelationList.filter((value) => typeof value === "string") : availableRelations;
         setRelationTypes(new Set(savedRelations));
         setSelectionHydrated(true);
       }, [root, inventory, native, selectionKey, selectionHydrated]);
@@ -35903,7 +35889,7 @@ window.__ModuleLoader__.load({
         if (!root)
           return;
         let live = true;
-        const refresh = "?refresh=1";
+        const refresh = request.revision ? "?refresh=1" : "";
         const inventoryRead = () => apiGet("/api/codeforest/graph" + refresh).then((data) => {
           if (!live || data.repo !== root)
             return;
@@ -35917,17 +35903,23 @@ window.__ModuleLoader__.load({
           }
           setInventory(data);
           setProblem("");
+          if (!request.revision)
+            setIndexError(data.indexAvailable === false ? "No Code Based Memory index for this folder. Use Index repository in Settings." : "Code Based Memory structure not loaded. Use Refresh repository in Settings.");
         }).catch((e) => {
           if (live)
             setProblem(e.message);
         });
         inventoryRead();
+        if (!request.revision)
+          return () => {
+            live = false;
+          };
         async function readIndex() {
           setBusy(true);
           setIndexError("");
           setLoading(request.full ? "Rebuilding index…" : "Checking index…");
           try {
-            if (!host) {
+            if (!host && request.full) {
               const r = await fetch(apiUrl("/api/codeforest/index"), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ full: request.full }) });
               const info = await r.json();
               if (!live)
@@ -35935,6 +35927,7 @@ window.__ModuleLoader__.load({
               if (!r.ok || info.status !== "ready")
                 throw new Error(info.error || "Index " + info.status);
               setIndex(info);
+              await inventoryRead();
             }
             setLoading("Loading graph relationships…");
             const layoutQuery = new URLSearchParams;
@@ -35945,6 +35938,11 @@ window.__ModuleLoader__.load({
             const data = await apiGet("/api/codeforest/codegraph-layout" + (layoutQuery.size ? "?" + layoutQuery.toString() : ""));
             if (!live || data.repo !== root)
               return;
+            if (nativeFilterDefaults.current.types)
+              setTypes(new Set(data.nodes.map((node) => node.label).filter((label) => label !== "File")));
+            if (nativeFilterDefaults.current.relations)
+              setRelationTypes(new Set(data.edges.map((edge) => edge.type)));
+            nativeFilterDefaults.current = { types: false, relations: false };
             setNative(data);
             setIndexError("");
           } catch (e) {
@@ -36068,7 +36066,7 @@ window.__ModuleLoader__.load({
         if (next.file)
           read(next.file);
         if (next.file && root && host?.inspectFile)
-          host.inspectFile(root, next.file).then(() => setRequest((current) => ({ ...current, revision: current.revision + 1 }))).catch((error) => setIndexError(error instanceof Error ? error.message : "File relationships unavailable."));
+          host.inspectFile(root, next.file).then(() => {}).catch((error) => setIndexError(error instanceof Error ? error.message : "File relationships unavailable."));
         if (zoom)
           focus("focus", next.id);
       }
@@ -36404,14 +36402,26 @@ window.__ModuleLoader__.load({
           setBaseline(reviewPlan.startCommit);
       }, [reviewPlan?.startCommit, frozenReviewKey]);
       const hostWork = import_react21.useMemo(() => combineWork(liveWork, signals.activity), [liveWork, signals.activity]);
-      const latestRequest = [...hostWork?.messages || []].reverse().find((message) => message.kind === "user" || message.kind === "steering" || message.kind === "context");
-      const originalRequestText = nativeGoal?.goal.objective || latestRequest?.text || "";
+      const observedRequest = (hostWork?.messages || []).find((message) => message.kind === "user");
+      const originalRequestText = nativeGoal?.goal.objective || observedRequest?.text || "";
       function workFile(value) {
         const prefix = (root || "").replaceAll("\\", "/") + "/";
         const path = value.replaceAll("\\", "/");
         const file = (path.toLowerCase().startsWith(prefix.toLowerCase()) ? path.slice(prefix.length) : path).replace(/^\.\//, "");
         return projection?.byId.has(fileNodeId(file)) ? file : null;
       }
+      const rawObserved = observedReview(hostWork, signals.inspected);
+      const safeObserved = observedReview(signals.activity, []);
+      const observed = {
+        reads: [...new Set([...rawObserved.reads.flatMap((file) => {
+          const value = workFile(file);
+          return value ? [value] : [];
+        }), ...safeObserved.reads])],
+        edits: [...new Set([...rawObserved.edits.flatMap((file) => {
+          const value = workFile(file);
+          return value ? [value] : [];
+        }), ...safeObserved.edits])]
+      };
       const activeWork = import_react21.useMemo(() => {
         if (!hostWork?.available || !root)
           return [];
@@ -36771,7 +36781,7 @@ window.__ModuleLoader__.load({
     `) ? old : next);
         },
         refreshed: (newFile) => {
-          apiGet("/api/codeforest/graph?refresh=1").then((data) => {
+          apiGet("/api/codeforest/graph").then((data) => {
             if (data.repo !== root)
               return;
             setInventory(data);
@@ -37757,7 +37767,7 @@ window.__ModuleLoader__.load({
                     className: "cf-review-request",
                     children: [
                       /* @__PURE__ */ jsx_runtime20.jsx("summary", {
-                        children: "Original request"
+                        children: nativeGoal ? "Original request" : "Observed request"
                       }),
                       /* @__PURE__ */ jsx_runtime20.jsx("p", {
                         children: originalRequestText
@@ -37874,12 +37884,40 @@ window.__ModuleLoader__.load({
                     children: [
                       /* @__PURE__ */ jsx_runtime20.jsxs("small", {
                         children: [
-                          signals.inspected.size,
-                          " inspected · ",
-                          edits.size,
-                          " modified · ",
-                          outOfScope.length,
-                          " outside recorded scope"
+                          observed.reads.length,
+                          " reported reads · ",
+                          observed.edits.length,
+                          " reported edits"
+                        ]
+                      }),
+                      /* @__PURE__ */ jsx_runtime20.jsxs("details", {
+                        open: true,
+                        children: [
+                          /* @__PURE__ */ jsx_runtime20.jsx("summary", {
+                            children: "Observed activity"
+                          }),
+                          /* @__PURE__ */ jsx_runtime20.jsx("small", {
+                            children: "Reported events may be incomplete. Before and after content is unavailable unless captured by the host."
+                          }),
+                          /* @__PURE__ */ jsx_runtime20.jsxs("div", {
+                            children: [
+                              savedOrdinaryScope && !plan ? "Scope captured after activity began" : "Scope",
+                              ": ",
+                              reviewPlan?.files.length ? reviewPlan.files.join(", ") : "Not recorded"
+                            ]
+                          }),
+                          /* @__PURE__ */ jsx_runtime20.jsxs("div", {
+                            children: [
+                              "Investigated: ",
+                              observed.reads.length ? observed.reads.join(", ") : "No reads reported"
+                            ]
+                          }),
+                          /* @__PURE__ */ jsx_runtime20.jsxs("div", {
+                            children: [
+                              "Edits: ",
+                              observed.edits.length ? observed.edits.join(", ") : "No edits reported"
+                            ]
+                          })
                         ]
                       }),
                       reviewPlan && outOfScope.length > 0 && /* @__PURE__ */ jsx_runtime20.jsxs("div", {
@@ -37911,29 +37949,36 @@ window.__ModuleLoader__.load({
                           })
                         ]
                       }),
-                      /* @__PURE__ */ jsx_runtime20.jsx(ChangesPanel, {
-                        plan: reviewPlan,
-                        baseline,
-                        setBaseline: selectBaseline,
-                        status: comparison.status,
-                        error: signals.gitError || comparison.error,
-                        retryGit: signals.retryGit,
-                        result,
-                        projection,
-                        inventory,
-                        states: reviewStates,
-                        checks: checked,
-                        toggle: checkedFile,
-                        tests: proposedTests,
-                        highlight: (files, impactMode) => highlight(files, impactMode, false),
-                        openSource: openDocument,
-                        openTests: () => {
-                          setTab("Review");
-                          setReviewMode("tests");
-                        },
-                        flags: reviewFlags,
-                        toggleFlag: toggleReviewFlag
-                      }, reviewId),
+                      /* @__PURE__ */ jsx_runtime20.jsxs("details", {
+                        children: [
+                          /* @__PURE__ */ jsx_runtime20.jsx("summary", {
+                            children: "Git comparison (optional)"
+                          }),
+                          /* @__PURE__ */ jsx_runtime20.jsx(ChangesPanel, {
+                            plan: reviewPlan,
+                            baseline,
+                            setBaseline: selectBaseline,
+                            status: comparison.status,
+                            error: signals.gitError || comparison.error,
+                            retryGit: signals.retryGit,
+                            result,
+                            projection,
+                            inventory,
+                            states: reviewStates,
+                            checks: checked,
+                            toggle: checkedFile,
+                            tests: proposedTests,
+                            highlight: (files, impactMode) => highlight(files, impactMode, false),
+                            openSource: openDocument,
+                            openTests: () => {
+                              setTab("Review");
+                              setReviewMode("tests");
+                            },
+                            flags: reviewFlags,
+                            toggleFlag: toggleReviewFlag
+                          }, reviewId)
+                        ]
+                      }),
                       /* @__PURE__ */ jsx_runtime20.jsxs("details", {
                         children: [
                           /* @__PURE__ */ jsx_runtime20.jsxs("summary", {

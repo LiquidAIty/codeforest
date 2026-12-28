@@ -13,7 +13,7 @@ import test from 'node:test';
 import {inspectHeader,scanCodeGraph} from '../../server/codegraph.mjs';
 import { gitStatus, gitDiff } from '../../server/git-tools.mjs';
 import {openView,reportSelection,visualTool,closeViews} from '../../server/visual.mjs';
-import { prepareInventory, getEntity, listEntities, repositoryGraph } from '../../server/knowledge.mjs';
+import { prepareInventory, recordSavedPath, getEntity, listEntities, repositoryGraph } from '../../server/knowledge.mjs';
 
 test('discovers nested code, service modules and Python imports without inferring a category from a name',()=> {
   const root = fs.mkdtempSync(path.join(os.tmpdir(),'codeforest-entities-'));
@@ -33,6 +33,7 @@ test('discovers nested code, service modules and Python imports without inferrin
     put('apps/plugin/index.py','# Entity: Plugin\n# Relationship: Installs a hook.');
     put('vendor/invalid.py','# Entity: Vendor\n# Relationship: Excluded.');
     put('.codeforest/state.py','# Entity: Evidence\n# Relationship: Excluded.');
+    for(const file of ['graph-ui/server/knowledge.mjs','graph-ui/tests/a.test.mjs','services/review/book.py','services/review/test_book.py','services/review/test_import.py','services/review/Documents.py','apps/plugin/index.py'])recordSavedPath(root,file);
     assert.deepEqual(listEntities(root).entities.map(e=>e.name),['CodeGraph','Documents','Plugin']);
     const result=getEntity(root,['Documents','CodeGraph']);
     assert.equal(result.code.length,2);
@@ -48,6 +49,7 @@ test('associates TypeScript tests importing emitted extensions with existing sou
     fs.writeFileSync(path.join(root,'amount.ts'),'// Entity: Totals\n// Relationship: Adds amounts.\nexport const sum=()=>0;');
     fs.writeFileSync(path.join(root,'amount.test.ts'),"import {sum} from './amount.js';");
     fs.writeFileSync(path.join(root,'unrelated.test.ts'),"import {other} from './absent.js';");
+    for(const file of ['amount.ts','amount.test.ts','unrelated.test.ts'])recordSavedPath(root,file);
     const bundle=getEntity(root,['Totals']);
     assert.deepEqual(bundle.tests.map(t=>[t.file,t.linkedFiles]),[['amount.test.ts',['amount.ts']]]);
   } finally { fs.rmSync(root,{recursive:true,force:true}); }
@@ -68,6 +70,7 @@ test('applies ignore rules to Git changes including deletions and to the file gr
     fs.unlinkSync(path.join(root,'private/gone.js'));
     fs.unlinkSync(path.join(root,'gone.ts'));
     git('add','--','private/gone.js','docs.md');
+    for(const file of ['private/public.js','docs.md','new.ts'])recordSavedPath(root,file);
     const status=gitStatus(root,true);
     const paths=status.entries.map(e=>e.path);
     assert.deepEqual(paths.sort(),['docs.md','gone.ts','new.ts','private/public.js']);
@@ -117,6 +120,7 @@ test('an MCP proposal groups Wiki context separately from edit and test targets 
   fs.writeFileSync(path.join(root,'docs/entities/totals.md'),'# Totals\n\nCompute totals.');
   fs.writeFileSync(path.join(root,'sum.ts'),'// Entity: Totals\n// Relationship: Adds amounts.\nexport const sum=1;');
   fs.writeFileSync(path.join(root,'sum.test.ts'),"import {sum} from './sum';");
+  for(const file of ['docs/entities/totals.md','sum.ts','sum.test.ts'])recordSavedPath(root,file);
   const events=[];
   let closed;
   openView(root,'one',{writeHead(){},write(row){events.push(JSON.parse(row.slice(6)));},once(_event,cb){closed=cb;},end(){closed();}});
@@ -135,17 +139,17 @@ test('an MCP proposal groups Wiki context separately from edit and test targets 
   assert.throws(()=>visualTool(root,'focus_files',{repo:root,action:'propose',files:['../outside']}),/Unknown/);
 });
 
-test('cold graph reads share a scan, respect ignores, and refresh untracked files',async t=>{
+test('saved paths are available without discovering new unindexed files',t=>{
   const root=fs.mkdtempSync(path.join(os.tmpdir(),'cf-startup-'));
   t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
   execFileSync('git',['init','-q',root],{windowsHide:true});
   fs.writeFileSync(path.join(root,'.cbmignore'),'ignored.ts\n');
   fs.writeFileSync(path.join(root,'visible.ts'),'export const visible=true;');
   fs.writeFileSync(path.join(root,'ignored.ts'),'ignored');
-  const [left,right]=await Promise.all([prepareInventory(root),prepareInventory(root)]);
-  assert.equal(left,right);
+  const left=recordSavedPath(root,'visible.ts');
   assert.ok(left.inventory.some(f=>f.file==='visible.ts'));
   assert.ok(!repositoryGraph(root).inventory.some(f=>f.file==='ignored.ts'));
   fs.writeFileSync(path.join(root,'new.ts'),'export const fresh=true;');
-  assert.ok((await prepareInventory(root,true)).inventory.some(f=>f.file==='new.ts'));
+  assert.ok(!repositoryGraph(root).inventory.some(f=>f.file==='new.ts'));
+  assert.ok(recordSavedPath(root,'new.ts').inventory.some(f=>f.file==='new.ts'));
 });

@@ -1,7 +1,7 @@
 // Entity: Repository Selection
-// Relationship: Resolves explicit worktrees and locates the installed CodeForest example without reading any conversation.
+// Relationship: Resolves selected local folders to canonical paths and locates the installed example.
 // Entity: Application Startup
-// Relationship: Resolves an existing local folder to a Git root and chooses the initial host workspace.
+// Relationship: Resolves an existing local folder and chooses the initial host workspace.
 import fs from 'node:fs';
 import os from 'node:os';
 import {fileURLToPath} from 'node:url';
@@ -11,22 +11,9 @@ function isDirectory(value) {
   try { return fs.statSync(value).isDirectory(); } catch { return false; }
 }
 
-function gitRootOf(dir) {
-  let cursor = dir ? path.resolve(dir) : '';
-  for (let depth = 0; depth < 40 && cursor; depth += 1) {
-    if (fs.existsSync(path.join(cursor, '.git'))) return cursor;
-    const parent = path.dirname(cursor);
-    if (parent === cursor) break;
-    cursor = parent;
-  }
-  return '';
-}
-
 function candidate(value) {
   if (!value||!isDirectory(value)) return null;
-  const resolved = gitRootOf(value);
-  if(!resolved)return null;
-  try{return fs.realpathSync.native(resolved);}catch{return resolved;}
+  try{return fs.realpathSync.native(path.resolve(value));}catch{return null;}
 }
 
 

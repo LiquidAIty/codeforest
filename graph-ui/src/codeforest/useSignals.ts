@@ -1,7 +1,7 @@
 // Entity: Verification Impact
 // Relationship: Consumes runner events, updates per-file results and invalidates affected evidence after Git changes.
 // Entity: Change Review
-// Relationship: Observes Git and filesystem changes and signals newly changed paths to the open graph.
+// Relationship: Reports explicitly refreshed Git state and observed change events to the open graph.
 // Entity: Agent Integration
 // Relationship: Reports the active visual selection and receives the agent's requests via the local event stream.
 import type {AnchorGroup,Filters} from './relationships';
@@ -32,7 +32,7 @@ type Event = (Focus & {kind:'focus'}) | {kind:'inspected';files:string[]}
   | {kind:'activity';work:LiveWorkSnapshot|null}
   | {kind:'watch-error';message:string} | GraphRailEvent;
 const add=(a:Set<string>,b:string[])=>new Set([...a,...b]);
-export function useSignals(root:string|undefined,graph:CodeForest|null,onFocus:(f:Focus)=>void,selection:object,onSaved:(paths:string[],entries:Entry[])=>void,hostRevision=0,onSharedScope?:(scope:SharedScope)=>void){
+export function useSignals(root:string|undefined,graph:CodeForest|null,onFocus:(f:Focus)=>void,selection:object,onSaved:(paths:string[],entries:Entry[])=>void,_hostRevision=0,onSharedScope?:(scope:SharedScope)=>void){
   const view=useRef(crypto.randomUUID()).current;
   const [connected,setConnected]=useState(false);
   const [git,setGit]=useState<GitStatus|null>(null);
@@ -52,11 +52,6 @@ export function useSignals(root:string|undefined,graph:CodeForest|null,onFocus:(
   const [coverage,setCoverage]=useState<Record<string,string>>({});
   const [railEvents,setRailEvents]=useState<GraphRailEvent[]>([]);
   const [hookActivity,setHookActivity]=useState<LiveWorkSnapshot|null>(null);
-  useEffect(()=>{
-    if(!root||!workspaceHost()||!hostRevision)return;
-    setTreeRevision(value=>value+1);
-    setInventoryRevision(value=>value+1);
-  },[root,hostRevision]);
   const live=useRef({graph,onFocus,onSaved,connected,onSharedScope});live.current={graph,onFocus,onSaved,connected,onSharedScope};
   const previous=useRef<GitStatus|null>(null);
   const selected=JSON.stringify({...selection,view,verification:{
@@ -69,11 +64,9 @@ export function useSignals(root:string|undefined,graph:CodeForest|null,onFocus:(
   },[root,connected,selected]);
   const [refreshGit,setRefreshGit]=useState(0);
   useEffect(()=>{
-    if(!root)return;
-    const host=workspaceHost();
+    if(!root||refreshGit===0)return;
     let active=true,timer:number,force=refreshGit>0;
     const poll=async()=>{
-      let delay=4500;
       try{
         const state=await apiGet<GitStatus>('/api/codeforest/git/status');
         if(!active)return;
@@ -89,12 +82,10 @@ export function useSignals(root:string|undefined,graph:CodeForest|null,onFocus:(
         if(force||!prev||changed)setGit(state);
         if(changed){setTreeRevision(n=>n+1);if(!live.current.connected)setInventoryRevision(n=>n+1);}
         previous.current=state;force=false;setGitError('');
-      }catch(e){delay=15000;if(active)setGitError((e as Error).message);}
-      if(active&&(!host||host.watchGit))refresh=window.setTimeout(poll,delay);
+      }catch(e){if(active)setGitError((e as Error).message);}
     };
-    let refresh=0;
     void poll();
-    return ()=>{active=false;clearTimeout(timer);clearTimeout(refresh);setFresh(new Set());};
+    return ()=>{active=false;clearTimeout(timer);setFresh(new Set());};
   },[root,refreshGit]);
   useEffect(()=>{
     if(!root||workspaceHost())return;
@@ -132,7 +123,7 @@ export function useSignals(root:string|undefined,graph:CodeForest|null,onFocus:(
     stream.onmessage=({data})=>{
       const e=JSON.parse(data) as Event;
       switch(e.kind){
-        case 'connected':if(e.scope)live.current.onSharedScope?.(e.scope);setConnected(true);setWatchError('');setRefreshGit(n=>n+1);
+        case 'connected':if(e.scope)live.current.onSharedScope?.(e.scope);setConnected(true);setWatchError('');
           void apiGet<{work:LiveWorkSnapshot|null}>('/api/codeforest/activity')
             .then(data=>{if(!closed)setHookActivity(data.work??null);}).catch(()=>{});
           break;
@@ -148,13 +139,13 @@ export function useSignals(root:string|undefined,graph:CodeForest|null,onFocus:(
             if(g)setStates(s=>markStaleForChangedPaths(g,s,new Set(e.paths)));
             setCoverage({});
           }
-          setTreeRevision(n=>n+1);setRefreshGit(n=>n+1);break;
+          setTreeRevision(n=>n+1);break;
         }
         case 'graph-rail':{
           setRailEvents(old=>[...old.filter(event=>event.id!==e.id),e]
             .sort((a,b)=>b.id-a.id).slice(0,16));break;
         }
-        case 'focus':if(e.action==='review')setRefreshGit(n=>n+1);live.current.onFocus(e);break;
+        case 'focus':live.current.onFocus(e);break;
         case 'inspected':markActivity(e.files);setInspected(a=>add(a,e.files));break;
         case 'coverage':setCoverage(v=>({...v,[e.file]:e.lines+' / '+e.total+' lines observed'}));break;
         case 'run-start':{
@@ -188,7 +179,6 @@ export function useSignals(root:string|undefined,graph:CodeForest|null,onFocus:(
         }
         case 'run-end':{
           markActivity(working);
-          setRefreshGit(n=>n+1);
           setRunning(false);setLastRun(e.result);
           for(const [id,t] of observed)if(working.has(t.file||'') && e.result.tests.some(item=>item.file===t.file))observed.delete(id);
           for(const item of e.result.tests)observed.set((item.file||'')+'\0'+(item.fullName||item.name),item);

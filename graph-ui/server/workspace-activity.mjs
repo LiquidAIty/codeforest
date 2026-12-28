@@ -2,6 +2,7 @@
 // Relationship: Merges source-labelled authorized coding activity for each canonical repository workspace.
 import fs from 'node:fs';
 import path from 'node:path';
+import {allowedIndexedPaths} from './knowledge.mjs';
 
 const wildcard = new Map();
 const MAX_SOURCES = 32;
@@ -61,6 +62,14 @@ export function publishWorkspaceActivity(root,source,work){
   if(work===null){feed.delete(id);return;}
   const cleaned=cleanWork(work);
   if(!cleaned){feed.delete(id);return;}
+  for(const command of cleaned.commands){
+    const relative=command.files.flatMap(value=>{
+      const file=path.relative(root,path.resolve(root,value)).split(path.sep).join('/');
+      if(!file||file==='..'||file.startsWith('../')||path.isAbsolute(file))return [];
+      return [file];
+    });
+    try{command.files=allowedIndexedPaths(root,relative);}catch{command.files=[];}
+  }
   const label=text(source?.label,160)||'CodeForest';
   const kind=text(source?.kind,60)||'agent';
   feed.delete(id);

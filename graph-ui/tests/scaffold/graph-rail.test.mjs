@@ -10,6 +10,7 @@ import {execFileSync} from 'node:child_process';
 import {DatabaseSync} from 'node:sqlite';
 import {runGraphRail} from '../../server/graph-rail.mjs';
 import {graphStoreSummary,persistGraphEffects,readGraphEffects} from '../../server/graph-store.mjs';
+import {recordSavedPath} from '../../server/knowledge.mjs';
 
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 function fixture(){
@@ -22,6 +23,7 @@ function fixture(){
   fs.writeFileSync(path.join(root,'docs','entities','alpha.md'),'# Alpha\n\nMaintained Entity documentation.\n');
   const git=(...args)=>execFileSync('git',['-C',root,...args],{encoding:'utf8'});
   git('init','-q','-b','main');git('config','user.email','rail@example.test');git('config','user.name','Rail Test');git('add','.');git('commit','-qm','base');
+  for(const file of ['src/a.ts','src/b.ts','src/a.test.ts','docs/entities/alpha.md'])recordSavedPath(root,file);
   return {root,file:path.join(root,'.git','codeforest','graph.sqlite')};
 }
 const cleanup=root=>fs.rmSync(root,{recursive:true,force:true});

@@ -25,6 +25,7 @@ const {listTestEvidence}=await import('../../server/test-evidence.mjs');
 const {codeForestApi,callCodeForestTool}=await import('../../server/codeforest-api.mjs');
 const {Destination}=await import('../../server/provider.mjs');
 const {repositoryIdentity}=await import('../../server/coding.mjs');
+const {recordSavedPath}=await import('../../server/knowledge.mjs');
 const repositoryId=randomUUID(),requestId=randomUUID();
 fs.writeFileSync(path.join(connections,'repositories.json'),JSON.stringify([
   {repositoryId,root:fs.realpathSync.native(root),enabled:true,write:true,managed:false,scopes:[],tokenFile:''},
@@ -90,10 +91,11 @@ test('review_assignment is a read-only MCP read and returns the latest frozen ha
   assert.equal(JSON.parse(missing.content[0].text).available,false);
   fs.writeFileSync(path.join(root,'package.json'),JSON.stringify({name:'review-fixture',type:'module',scripts:{test:'node --test'}}));
   fs.writeFileSync(path.join(root,'sample.test.mjs'),"import test from 'node:test';import assert from 'node:assert/strict';test('fixture',()=>assert.equal(1,1));\n");
+  recordSavedPath(root,'sample.test.mjs');
   const ran=await callCodeForestTool('run_tests',{repo:root,paths:['sample.test.mjs'],timeoutMs:30000});
   assert.equal(ran.summary.failed,0);
   const evidence=listTestEvidence(root,repositoryId);
   assert.equal(evidence[0].state,'completed');
   assert.equal(evidence[0].paths[0],'sample.test.mjs');
-  assert.equal(evidence[0].head,actualHead);
+  assert.equal(evidence[0].head,null);
 });

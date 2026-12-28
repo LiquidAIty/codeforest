@@ -14,12 +14,13 @@ import path from 'node:path';
 import {editorAsset} from './editor-assets.mjs';
 import {workbenchAsset} from './workbench-assets.mjs';
 import {readEditor,saveEditor,createPage,analyzePython,readImage} from './editor.mjs';
-import {graphStoreSummary,reconcileGraphStore,syncGraphPaths,readGraphEffects} from './graph-store.mjs';
-import {connectedView, openView, closeViews, reportSelection, visualTools, visualTool, emit } from './visual.mjs';
+import {graphStoreSummary,reconcileGraphStore,syncGraphPaths,persistGraphEffects,readGraphEffects} from './graph-store.mjs';
+import {runGraphRail} from './graph-rail.mjs';
+import {connectedView, openView, closeViews, openWorkspaceFor, reportSelection, visualTools, visualTool, emit } from './visual.mjs';
 import { buildInfo } from './build-info.mjs';
 import { openIndex, releaseIndexes, searchIndex } from './codegraph-session.mjs';
 import { activeRepository, repositoryFor } from './active-repo.mjs';
-import { prepareInventory, privatePath, repositoryGraph, listEntities, getEntity, getFileContext, getDocumentContext, searchKnowledge, validateKnowledge, listDocuments, knowledge } from './knowledge.mjs';
+import { prepareInventory, privatePath, allowedIndexedPaths, repositoryGraph, listEntities, getEntity, getFileContext, getDocumentContext, searchKnowledge, validateKnowledge, listDocuments, knowledge } from './knowledge.mjs';
 import { compareGit, gitRefs, reviewFile, pollStatus, gitStatus, gitDiff, gitLog, reviewChange, runGit } from './git-tools.mjs';
 import { runTests, testRunnerInfo } from './test-runner.mjs';
 import { featureMiniSpec, listSourceFiles } from './features.mjs';
@@ -30,7 +31,7 @@ import { recordHookActivity } from './codex-activity.mjs';
 import { getWorkspaceActivity, publishWorkspaceActivity } from './workspace-activity.mjs';
 import { rememberOpenDshSurface } from './deepseek-coder.mjs';
 import { ReviewHandoffs } from './review-handoffs.mjs';
-import { recordTestEvidence } from './test-evidence.mjs';
+import { recordTestEvidence, listTestEvidence } from './test-evidence.mjs';
 
 const JSON_TYPE = 'application/json; charset=utf-8';
 const CODEGRAPH_UI_ORIGIN = process.env.CODEGRAPH_UI_ORIGIN || 'http://127.0.0.1:9749';
@@ -38,10 +39,11 @@ const CODEGRAPH_UI_ORIGIN = process.env.CODEGRAPH_UI_ORIGIN || 'http://127.0.0.1
 const layoutCache = globalThis[Symbol.for('cf.layout.cache')] ??= new Map();
 const layoutPending = globalThis[Symbol.for('cf.layout.pending')] ??= new Map();
 
-const repoProperty = { type: 'string', description: 'Absolute root of the Git worktree. Pass it on each call.' };
+const repoProperty = { type: 'string', description: 'Absolute path of the selected local folder. Pass it on each call.' };
 
 const tools = [
   ...visualTools,
+  ['index_repository', 'Explicitly index this folder using the existing Code Based Memory daemon.', { repo: repoProperty, full: { type: 'boolean' } }],
   ['list_entities', 'List existing Entity/category names with code, documentation and test counts.', { repo: repoProperty }],
   ['list_categories', 'Alias for list_entities: categories are Entities.', { repo: repoProperty }],
   ['get_entity', 'Return associated production Code, narrative Relationships, docs and tests for one or more Entities.', { entities: { type: 'array', items: { type: 'string' } }, repo: repoProperty }],
@@ -59,7 +61,7 @@ const tools = [
   ['git_status', 'Read branch, HEAD, remote and working-tree status.', { repo: repoProperty }],
   ['git_diff', 'Read the actual Git diff for one eligible changed repository path.', { path: { type: 'string' }, base:{type:'string'},repo: repoProperty }],
   ['git_log', 'Read recent Git history.', { limit: { type: 'number' }, repo: repoProperty }],
-  ['review_change', 'Review the actual diff for unchecked changes, deletions, untracked files and weakened test assertions.', { allowedPaths: { type: 'array', items: { type: 'string' } }, repo: repoProperty }],
+  ['review_change', 'Review recorded scope, reported coding activity and test evidence. Set git=true only to request an optional Git comparison.', { allowedPaths: { type: 'array', items: { type: 'string' } }, view:{type:'string'},git:{type:'boolean'},repo: repoProperty }],
   ['run_tests', 'Run the repository’s existing test runner on optional focused paths.', { paths: { type: 'array', items: { type: 'string' } }, timeoutMs: { type: 'number' }, script: { type: 'string' }, repo: repoProperty }],
   ['list_source_files', 'List annotated source/test files, their Entity memberships, and Markdown documents.', { repo: repoProperty }],
   ['get_feature_mini_spec', 'Project a feature Mini Spec from existing Markdown, narrative Relationships, architectural constraints, tests and co-occurring Entities.', { entity: { type: 'string' }, repo: repoProperty }],
@@ -126,7 +128,7 @@ function rootOf(args = {}, url = null) {
 
 function safePath(root, file) {
   const clean = String(file || '').replace(/\\/g, '/').replace(/^\.\//, '');
-  if(privatePath(clean)||!knowledge(root).inventory.some(f=>f.file===clean))throw new Error('File is excluded or unavailable.');
+  if(privatePath(clean)||!allowedIndexedPaths(root,[clean]).length||!knowledge(root).inventory.some(f=>f.file===clean))throw new Error('File is excluded or unavailable.');
   if (!clean || clean.startsWith('/') || /^[A-Za-z]:/.test(clean) || clean.split('/').includes('..')) throw new Error('invalid_file');
   const top = clean.split('/');
   if (['.git', 'node_modules', '.venv', 'venv', 'dist', 'build'].some(part => top.includes(part))) throw new Error('invalid_file');
@@ -159,7 +161,7 @@ function codegraphProjectName(root) {
 
 /** Use the shared CodeGraph layout. A new index generation invalidates the previous layout. */
 async function codegraphLayout(root, maxNodes, refresh = false) {
-  const { project, indexed_at, status, nodes } = await openIndex(root,true);
+  const { project, indexed_at, status, nodes } = await openIndex(root);
   if (status !== 'ready') throw new Error('Code Based Memory index is ' + status + '. Retry when indexing finishes.');
   // Keep the initial structural context small and quick. A model can ask for
   // more symbols when it is actually auditing; files and Entity membership do not wait on this.
@@ -221,7 +223,12 @@ function auditRepository(root) {
 }
 
 async function callTool(name, args = {}) {
-  const root = rootOf(args);
+  let root = rootOf(args);
+  if(name==='focus_files'&&args.action==='finish'&&args.fromHook===true){
+    root=openWorkspaceFor(root)||root;
+    args={...args,repo:root};
+  }
+  if(name==='index_repository') {const result=await openIndex(root,true,args.full===true);await prepareInventory(root,true);return result;}
   if(name==='focus_files'&&args.action==='finish'){
     const turn=visualTool(root,name,args);
     if(!turn)return {ran:false};
@@ -236,7 +243,11 @@ async function callTool(name, args = {}) {
     }
     return {ran:!!turn.tests.length,summary,view:turn.view};
   }
-  if (visualTools.some(([tool]) => tool === name)) return visualTool(root,name,args);
+  if (visualTools.some(([tool]) => tool === name)) {
+    if(name==='focus_files'&&!['arm','finish','review'].includes(args.action))await prepareInventory(root);
+    return visualTool(root,name,args);
+  }
+  if(!['git_status','git_diff','git_log','review_change','review_assignment','publish_review_findings'].includes(name))await prepareInventory(root);
   if (name === 'list_entities' || name === 'list_categories') return listEntities(root);
   if (name === 'get_entity' || name === 'get_category_working_set') {
     const bundle = getEntity(root, Array.isArray(args.entities) ? args.entities : [args.entity].filter(Boolean));
@@ -265,7 +276,9 @@ async function callTool(name, args = {}) {
     }
     const validation=validateKnowledge(root);
     const layout=[...layoutCache.entries()].find(([key])=>key.startsWith(root+'|'))?.[1].value;
-    const codeGraph=scanCodeGraph(knowledge(root),gitStatus(root,true),args,layout);
+    const activity=getWorkspaceActivity(root);
+    const edits=[...new Set((activity?.commands||[]).filter(e=>e.fileEffect==='edit'&&e.state==='complete').flatMap(e=>e.files||[]))];
+    const codeGraph=scanCodeGraph(knowledge(root),{entries:edits.map(path=>({path,code:'reported'})),total:edits.length,excluded:0},args,layout);
     if(args.file||args.scope||args.prefix)return {repo:root,codeGraph};
     return {...validation,codeGraph};
   }
@@ -281,14 +294,25 @@ async function callTool(name, args = {}) {
   if (name === 'git_status') return gitStatus(root,true);
   if (name === 'git_diff') return gitDiff(root,args.path,compareGit(root,args.base));
   if (name === 'git_log') return gitLog(root, Number(args.limit) || 10);
-  if (name === 'review_change') return reviewChange(root, Array.isArray(args.allowedPaths) ? args.allowedPaths : []);
+  if (name === 'review_change') {
+    if(args.git===true)return reviewChange(root,Array.isArray(args.allowedPaths)?args.allowedPaths:[]);
+    const work=getWorkspaceActivity(root);
+    let views=[];
+    try{views=visualTool(root,'get_selection',{repo:root,view:args.view}).views;}catch{/* No open view means no recorded scope. */}
+    let recordedTests=[];
+    try{const binding=connectionFor(root);if(binding)recordedTests=listTestEvidence(root,binding.repositoryId).slice(0,10);}catch{/* Report no durable evidence when unavailable. */}
+    const files=effect=>[...new Set((work?.commands||[]).filter(item=>item.fileEffect===effect&&item.state==='complete').flatMap(item=>item.files||[]))];
+    return {repo:root,request:(work?.messages||[]).find(item=>item.kind==='user')?.text||null,
+      scopes:views.map(item=>({view:item.view,plan:item.plan||null,verification:item.verification||null})),
+      reportedReads:files('read'),reportedEdits:files('edit'),recordedTests,
+      note:'Reported activity may be incomplete. Before and after content is unavailable unless captured separately.'};
+  }
   if (name === 'run_tests') {
     if (!args.repo || !Array.isArray(args.paths) || !args.paths.length) throw new Error('Provide the worktree and explicit test paths.');
     const files = new Set(knowledge(root).inventory.filter(item=>item.kind==='test').map(item=>item.file));
     if(args.paths.some(p=>!files.has(p))) throw new Error('Select only repository test files.');
     const binding=connectionFor(root);
-    const head=runGit(root,['rev-parse','--verify','HEAD'],{allowFailure:true}).trim()||null;
-    const branch=runGit(root,['branch','--show-current'],{allowFailure:true}).trim()||null;
+    const head=null,branch=null;
     const record=result=>{
       if(!binding)return;
       try{recordTestEvidence(root,binding.repositoryId,{
@@ -384,11 +408,15 @@ export function codeForestApi() {
             const request=await body(req,12_500_000);
             await prepareInventory(root);
             if(request.action==='save'){
-              const saved=saveEditor(root,request),persistence=syncGraphPaths(root,[saved.file]);
-              send(res,200,{...saved,persistence});return;
+              const saved=saveEditor(root,request),snapshot=knowledge(root);
+              const persistence=syncGraphPaths(root,[saved.file],snapshot);
+              const effects=await runGraphRail(root,[saved.file],{inventorySnapshot:snapshot});
+              const facts=persistGraphEffects(root,effects);
+              emit(root,{...effects,kind:'graph-rail',phase:effects.ok?'complete':'error',id:Date.now(),startedAt:Date.now(),endedAt:Date.now(),paths:[saved.file],persistence:facts});
+              send(res,200,{...saved,persistence,facts});return;
             }
             if(request.action==='create'){
-              const created=createPage(root,request.name),persistence=syncGraphPaths(root,[created.file]);
+              const created=createPage(root,request.name),snapshot=knowledge(root),persistence=syncGraphPaths(root,[created.file],snapshot);
               send(res,200,{...created,persistence});return;
             }
             if(request.action==='python'){send(res,200,await analyzePython(root,{...request,action:request.operation}));return;}
@@ -422,17 +450,17 @@ export function codeForestApi() {
           if (url.pathname === '/api/codeforest/repo' && req.method === 'GET') {
             const active = activeRepository();
             const root = rootOf({}, url);
-            const branch = runGit(root, ['branch', '--show-current'], { allowFailure: true }).trim();
-            const head = runGit(root, ['rev-parse', '--verify', 'HEAD'], { allowFailure: true }).trim();
             send(res, 200, { root, name: path.basename(root), source: root !== active.root ? 'explicit' : active.source,
-              branch, head, exampleRoot:active.root, codeForestRoot:repositoryFor(fileURLToPath(new URL("..",import.meta.url))), codegraphProject: codegraphProjectName(root) });
+              exampleRoot:active.root, codeForestRoot:repositoryFor(fileURLToPath(new URL("../..",import.meta.url))), codegraphProject: codegraphProjectName(root) });
             return;
           }
           if (url.pathname === '/api/codeforest/index' && req.method === 'POST') {
             const root = rootOf({}, url);
             if (!req.headers['content-type']?.startsWith('application/json')) { send(res, 415, {error: 'Expected JSON'}); return; }
             const { full } = await body(req);
-            send(res, 200, await openIndex(root, true, full === true));
+            const result=await openIndex(root, true, full === true);
+            await prepareInventory(root,true);
+            send(res, 200, result);
             return;
           }
           if (url.pathname === '/api/codeforest/codegraph-layout' && req.method === 'GET') {
@@ -572,7 +600,7 @@ export function codeForestApi() {
             }
             const event=await body(req,128000);
             if(typeof event.repo!=='string'||!event.repo){send(res,400,{error:'repo is required'});return;}
-            const root=rootOf(event,url),work=recordHookActivity(root,event);
+            const root=openWorkspaceFor(event.repo)||rootOf(event,url),work=recordHookActivity(root,event);
             if(!work){send(res,202,{ok:true,ignored:true});return;}
             publishWorkspaceActivity(root,{id:'codex-hooks',label:'Codex',kind:'codex'},work);
             emit(root,{kind:'activity',work:getWorkspaceActivity(root)});
@@ -591,7 +619,7 @@ export function codeForestApi() {
             const m = await body(req);
             if(m.method==='ping'){send(res,200,{jsonrpc:'2.0',id:m.id,result:{}});return;}
             if (m.method === 'initialize') {
-              send(res, 200, { jsonrpc: '2.0', id: m.id, result: { protocolVersion: '2025-03-26', capabilities: { tools: {} }, serverInfo: { name: 'codeforest', title: 'CodeForest', version: '1.2.0' }, instructions: 'CodeForest. Pass the absolute Git root as repo on every tool call. Use get_selection and focus_files for visual checks. Use focus_files action propose before edits, wait for approval in chat, run authorized tests, then finish with focus_files action review and get_selection compare. Checkboxes do not grant permission. To pick up a review, call review_assignment after a completed native Goal or DeepSeek task and inspect its frozen baseline, final revision, Goal, scope, recorded verification and findings. After reviewing, publish actionable findings with publish_review_findings against that assignment so the authenticated connector can retrieve them.' } });
+              send(res, 200, { jsonrpc: '2.0', id: m.id, result: { protocolVersion: '2025-03-26', capabilities: { tools: {} }, serverInfo: { name: 'codeforest', title: 'CodeForest', version: '1.2.0' }, instructions: 'CodeForest. Pass the absolute selected folder as repo. Use CBM for discovery and focus_files to record scope. Checkboxes do not grant permission. Review reported activity and test evidence; Git comparisons are optional and explicit.' } });
               return;
             }
             if (m.method && String(m.method).startsWith('notifications/')) { res.statusCode = 202; res.end(); return; }

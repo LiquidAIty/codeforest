@@ -26,7 +26,7 @@ import RepositoryEditor,{SourceReader} from './RepositoryEditor';
 import Wiki,{Markdown} from './Wiki';
 import type {Context,BufferState} from './editorSupport';
 import Inspector from './Inspector';
-import {compareFiles,recordedTestStatuses,useComparison} from './review';
+import {compareFiles,observedReview,recordedTestStatuses,useComparison} from './review';
 import {ChangesPanel} from './ChangesView';
 import TestsPanel from './TestsView';
 import SettingsView,{ServiceStatus} from './SettingsView';
@@ -101,6 +101,7 @@ function Repository({switchFolder,sessionId,sessionTitle,nativeGoal,nativeTodos,
   const [repo,setRepo]=useState<RepoInfo|null>(null);
   const [inventory,setInventory]=useState<Inventory|null>(null);
   const [native,setNative]=useState<NativeGraph|null>(null);
+  const nativeFilterDefaults=useRef({types:false,relations:false});
   const [index,setIndex]=useState<Status|null>(null);
   const [problem,setProblem]=useState(''),[indexError,setIndexError]=useState('');
   const [busy,setBusy]=useState(false);
@@ -190,9 +191,9 @@ function Repository({switchFolder,sessionId,sessionTitle,nativeGoal,nativeTodos,
     setRelationTypes(new Set(scope.relations));
   }
   useEffect(()=>{
-    if(selectionHydrated||!root||!inventory||!native)return;
-    const availableTypes=[...new Set(native.nodes.map(node=>node.label).filter(label=>label!=='File'))];
-    const availableRelations=[...new Set(native.edges.map(edge=>edge.type))];
+    if(selectionHydrated||!root||!inventory)return;
+    const availableTypes=[...new Set((native?.nodes||[]).map(node=>node.label).filter(label=>label!=='File'))];
+    const availableRelations=[...new Set((native?.edges||[]).map(edge=>edge.type))];
     let saved:Record<string,unknown>={};
     try{saved=JSON.parse(localStorage.getItem(selectionKey)||'null')||{};}catch{/* selection storage optional */}
     const names=inventory.summaries.map(entity=>entity.name);
@@ -202,8 +203,8 @@ function Repository({switchFolder,sessionId,sessionTitle,nativeGoal,nativeTodos,
       setSelected(new Set(incoming.filterEntities?incoming.selected.filter(name=>names.includes(name)):names));
       setFilterEntities(incoming.filterEntities===true);
       setHideExtensions(new Set(incoming.hiddenExtensions));
-      setTypes(new Set(incoming.types.filter(type=>availableTypes.includes(type))));
-      setRelationTypes(new Set(incoming.relations.filter(type=>availableRelations.includes(type))));
+      setTypes(new Set(native?incoming.types.filter(type=>availableTypes.includes(type)):incoming.types));
+      setRelationTypes(new Set(native?incoming.relations.filter(type=>availableRelations.includes(type)):incoming.relations));
       setSelectionHydrated(true);
       return;
     }
@@ -213,10 +214,12 @@ function Repository({switchFolder,sessionId,sessionTitle,nativeGoal,nativeTodos,
     setFilterEntities(savedEntities!==null&&savedEntities.length!==names.length);
     setHideExtensions(new Set(Array.isArray(saved.hiddenExtensions)?saved.hiddenExtensions.filter((value):value is string=>typeof value==='string'):[]));
     const savedTypeList=Array.isArray(saved.types)?saved.types:null;
-    const savedTypes=savedTypeList?availableTypes.filter(type=>savedTypeList.includes(type)):availableTypes;
+    nativeFilterDefaults.current.types=!native&&!savedTypeList;
+    const savedTypes=savedTypeList?(native?availableTypes.filter(type=>savedTypeList.includes(type)):savedTypeList.filter((value):value is string=>typeof value==='string')):availableTypes;
     setTypes(new Set(savedTypes));
     const savedRelationList=Array.isArray(saved.relations)?saved.relations:null;
-    const savedRelations=savedRelationList?availableRelations.filter(type=>savedRelationList.includes(type)):availableRelations;
+    nativeFilterDefaults.current.relations=!native&&!savedRelationList;
+    const savedRelations=savedRelationList?(native?availableRelations.filter(type=>savedRelationList.includes(type)):savedRelationList.filter((value):value is string=>typeof value==='string')):availableRelations;
     setRelationTypes(new Set(savedRelations));
     setSelectionHydrated(true);
   },[root,inventory,native,selectionKey,selectionHydrated]);
@@ -236,7 +239,7 @@ function Repository({switchFolder,sessionId,sessionTitle,nativeGoal,nativeTodos,
   useEffect(()=>{
     if(!root)return;
     let live=true;
-    const refresh='?refresh=1';
+    const refresh=request.revision?'?refresh=1':'';
     const inventoryRead=()=>apiGet<Inventory>('/api/codeforest/graph'+refresh).then(data=>{
       if(!live||data.repo!==root)return;
       if(!initialized.current){
@@ -245,17 +248,20 @@ function Repository({switchFolder,sessionId,sessionTitle,nativeGoal,nativeTodos,
         else setSelected(new Set(data.summaries.map(entity=>entity.name)));
       }
       setInventory(data);setProblem('');
+      if(!request.revision)setIndexError(data.indexAvailable===false?'No Code Based Memory index for this folder. Use Index repository in Settings.':'Code Based Memory structure not loaded. Use Refresh repository in Settings.');
     }).catch(e=>{if(live)setProblem(e.message);});
     void inventoryRead();
+    if(!request.revision)return ()=>{live=false;};
     async function readIndex(){
       setBusy(true);setIndexError('');setLoading(request.full?'Rebuilding index…':'Checking index…');
       try{
-        if(!host){
+        if(!host&&request.full){
           const r=await fetch(apiUrl('/api/codeforest/index'),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({full:request.full})});
           const info=await r.json();
           if(!live)return;
           if(!r.ok||info.status!=='ready')throw new Error(info.error||'Index '+info.status);
           setIndex(info);
+          await inventoryRead();
         }
         setLoading('Loading graph relationships…');
         const layoutQuery=new URLSearchParams();
@@ -263,6 +269,9 @@ function Repository({switchFolder,sessionId,sessionTitle,nativeGoal,nativeTodos,
         if(appearance.nodeBudget)layoutQuery.set('maxNodes',String(appearance.nodeBudget));
         const data=await apiGet<NativeGraph>('/api/codeforest/codegraph-layout'+(layoutQuery.size?'?'+layoutQuery.toString():''));
         if(!live||data.repo!==root)return;
+        if(nativeFilterDefaults.current.types)setTypes(new Set(data.nodes.map(node=>node.label).filter(label=>label!=='File')));
+        if(nativeFilterDefaults.current.relations)setRelationTypes(new Set(data.edges.map(edge=>edge.type)));
+        nativeFilterDefaults.current={types:false,relations:false};
         setNative(data);setIndexError('');
       }catch(e){if(live)setIndexError((e as Error).message);}
       finally{if(live)setBusy(false);}
@@ -349,7 +358,7 @@ function Repository({switchFolder,sessionId,sessionTitle,nativeGoal,nativeTodos,
     setTab('Context');
     if(next.file)read(next.file);
     if(next.file&&root&&host?.inspectFile)void host.inspectFile(root,next.file)
-      .then(()=>setRequest(current=>({...current,revision:current.revision+1})))
+      .then(()=>{})
       .catch(error=>setIndexError(error instanceof Error?error.message:'File relationships unavailable.'));
     if(zoom)focus('focus',next.id);
   }
@@ -543,14 +552,18 @@ function Repository({switchFolder,sessionId,sessionTitle,nativeGoal,nativeTodos,
     if(reviewPlan?.startCommit&&!frozenReviewKey&&manualBaseline.current!=='pending')setBaseline(reviewPlan.startCommit);
   },[reviewPlan?.startCommit,frozenReviewKey]);
   const hostWork=useMemo(()=>combineWork(liveWork,signals.activity),[liveWork,signals.activity]);
-  const latestRequest=[...(hostWork?.messages||[])].reverse().find(message=>message.kind==='user'||message.kind==='steering'||message.kind==='context');
-  const originalRequestText=nativeGoal?.goal.objective||latestRequest?.text||'';
+  const observedRequest=(hostWork?.messages||[]).find(message=>message.kind==='user');
+  const originalRequestText=nativeGoal?.goal.objective||observedRequest?.text||'';
   function workFile(value:string){
     const prefix=(root||'').replaceAll('\\','/')+'/';
     const path=value.replaceAll('\\','/');
     const file=(path.toLowerCase().startsWith(prefix.toLowerCase())?path.slice(prefix.length):path).replace(/^\.\//,'');
     return projection?.byId.has(fileNodeId(file))?file:null;
   }
+  const rawObserved=observedReview(hostWork,signals.inspected);
+  const safeObserved=observedReview(signals.activity,[]);
+  const observed={reads:[...new Set([...rawObserved.reads.flatMap(file=>{const value=workFile(file);return value?[value]:[];}),...safeObserved.reads])],
+    edits:[...new Set([...rawObserved.edits.flatMap(file=>{const value=workFile(file);return value?[value]:[];}),...safeObserved.edits])]};
   const activeWork=useMemo(()=>{
     if(!hostWork?.available||!root)return [];
     const now=Date.now();
@@ -769,7 +782,7 @@ function Repository({switchFolder,sessionId,sessionTitle,nativeGoal,nativeTodos,
       setDrafts(old=>old.join('\n')===next.join('\n')?old:next);
     },
     refreshed:newFile=>{
-      void apiGet<Inventory>('/api/codeforest/graph?refresh=1').then(data=>{
+      void apiGet<Inventory>('/api/codeforest/graph').then(data=>{
         if(data.repo!==root)return;
         setInventory(data);
         if(newFile){
@@ -1040,7 +1053,7 @@ function Repository({switchFolder,sessionId,sessionTitle,nativeGoal,nativeTodos,
             :'tests recorded'
           :'No recorded test evidence'}</small>
       </div>}
-      {!inspected&&tab==='Review'&&originalRequestText&&<details className="cf-review-request"><summary>Original request</summary><p>{originalRequestText}</p></details>}
+      {!inspected&&tab==='Review'&&originalRequestText&&<details className="cf-review-request"><summary>{nativeGoal?'Original request':'Observed request'}</summary><p>{originalRequestText}</p></details>}
       {!inspected&&tab==='Review'&&<div className="dg-layer-filter cf-review-switch" role="group" aria-label="Review options">
         <button type="button" className={reviewMode==='changes'?'is-active':''} aria-pressed={reviewMode==='changes'} onClick={()=>setReviewMode('changes')}>Changes</button>
         <button type="button" className={reviewMode==='tests'?'is-active':''} aria-pressed={reviewMode==='tests'} onClick={()=>setReviewMode('tests')}>Tests</button>
@@ -1058,7 +1071,13 @@ function Repository({switchFolder,sessionId,sessionTitle,nativeGoal,nativeTodos,
 
       </>}
       {!inspected&&tab==='Review'&&reviewMode==='changes'&&<>
-        <small>{signals.inspected.size} inspected · {edits.size} modified · {outOfScope.length} outside recorded scope</small>
+        <small>{observed.reads.length} reported reads · {observed.edits.length} reported edits</small>
+        <details open><summary>Observed activity</summary>
+          <small>Reported events may be incomplete. Before and after content is unavailable unless captured by the host.</small>
+          <div>{savedOrdinaryScope&&!plan?'Scope captured after activity began':'Scope'}: {reviewPlan?.files.length?reviewPlan.files.join(', '):'Not recorded'}</div>
+          <div>Investigated: {observed.reads.length?observed.reads.join(', '):'No reads reported'}</div>
+          <div>Edits: {observed.edits.length?observed.edits.join(', '):'No edits reported'}</div>
+        </details>
         {reviewPlan&&outOfScope.length>0&&<div className="cf-review-scope" role="status">
           <strong>{outOfScope.length} changed outside the recorded scope</strong>
           <small>Flagged for attention, never automatically rejected.</small>
@@ -1067,10 +1086,10 @@ function Repository({switchFolder,sessionId,sessionTitle,nativeGoal,nativeTodos,
             {reviewFlags.has(file)?'Flagged':'Flag'} · {file.split('/').pop()}
           </button>)}</div>
         </div>}
-        <ChangesPanel key={reviewId} plan={reviewPlan} baseline={baseline} setBaseline={selectBaseline} status={comparison.status}
+        <details><summary>Git comparison (optional)</summary><ChangesPanel key={reviewId} plan={reviewPlan} baseline={baseline} setBaseline={selectBaseline} status={comparison.status}
           error={signals.gitError||comparison.error} retryGit={signals.retryGit} result={result} projection={projection} inventory={inventory}
           states={reviewStates} checks={checked} toggle={checkedFile} tests={proposedTests} highlight={(files,impactMode)=>highlight(files,impactMode,false)}
-          openSource={openDocument} openTests={()=>{setTab('Review');setReviewMode('tests');}} flags={reviewFlags} toggleFlag={toggleReviewFlag}/>
+          openSource={openDocument} openTests={()=>{setTab('Review');setReviewMode('tests');}} flags={reviewFlags} toggleFlag={toggleReviewFlag}/></details>
         <details><summary>CodeGraph · {review.length} to review · {review.filter(e=>e.header!=='review').length} need pairs</summary>
           <div className="cf-line"><select aria-label="CodeGraph scan" value={scanScope} onChange={e=>setScanScope(e.target.value)}>
             <option value="changed">Git changes</option><option value="selected">Checked files</option><option value="all">Repository</option>

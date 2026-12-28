@@ -14,9 +14,7 @@ export function rememberRepository(root: string): void {
 }
 
 /**
- * A Harness session directory wins when it resolves to a Git worktree. A non-Git
- * workspace directory falls back to the repository the user last opened, never
- * straight to CodeForest's installed example.
+ * The authorized Harness folder wins over the last opened standalone folder.
  */
 export async function resolveStartupRepository(): Promise<RepoInfo> {
   if(workspaceHost())return apiGet<RepoInfo>('/api/codeforest/repo');

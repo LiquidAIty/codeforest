@@ -1,7 +1,21 @@
 // Entity: Change Review
-// Relationship: Matches proposed paths across renames and retrieves the worktree comparison against the chosen commit.
+// Relationship: Summarizes reported activity and compares proposed paths with an optional Git baseline.
 import {useEffect,useState} from 'react';
 import {apiGet,enc,type GitStatus,type GitEntry,type Proposal} from './api';
+import type {LiveWorkSnapshot} from './CliView';
+
+/** Activity is reported evidence; a hook event does not prove a successful write. */
+export function observedReview(work:LiveWorkSnapshot|null|undefined,inspected:Iterable<string>){
+  const reads=new Set(inspected),edits=new Set<string>();
+  for(const entry of work?.commands||[]){
+    if(entry.state!=='complete')continue;
+    for(const file of entry.files||[]){
+      if(entry.fileEffect==='read')reads.add(file);
+      if(entry.fileEffect==='edit')edits.add(file);
+    }
+  }
+  return {reads:[...reads],edits:[...edits]};
+}
 
 export function compareFiles(plan:Proposal|null,entries:GitEntry[]){
   const names=new Map(entries.filter(e=>e.from).map(e=>[e.from!,e.path]));
