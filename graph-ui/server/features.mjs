@@ -6,7 +6,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { knowledge } from './knowledge.mjs';
 import { testRunnerInfo } from './test-runner.mjs';
-import { structuralDependencies } from './structural.mjs';
 
 export function listSourceFiles(root) {
   const k = knowledge(root);
@@ -61,7 +60,7 @@ function testTitles(root, files, name) {
  * Relationships. Tests and co-occurring Entities are listed as evidence, not as invented
  * requirements. A missing field is reported as a gap, never filled from another layer.
  */
-export async function featureMiniSpec(root, name, { structural: includeStructural = true } = {}) {
+export async function featureMiniSpec(root, name) {
   const k = knowledge(root);
   const entity = k.entities.find(item => item.name === name);
   if (!entity) return { found: false, entity: name };
@@ -99,9 +98,6 @@ export async function featureMiniSpec(root, name, { structural: includeStructura
     .slice(0, 12).map(([entity, mentions]) => ({ entity, mentions }));
 
   const tests = entity.tests.map(test => test.file);
-  const structural = includeStructural
-    ? await structuralDependencies(root, entity.code.map(entry => entry.file))
-    : undefined;
   const titles = testTitles(root, tests, name);
   const runner = testRunnerInfo(root);
   const gaps = [];
@@ -118,7 +114,6 @@ export async function featureMiniSpec(root, name, { structural: includeStructura
     architecturalConstraints: constraints,
     existingTestTitles: titles,
     dependencies,
-    ...(structural ? { structural } : {}),
     verification: {
       tests, runner: runner.runner, runners: runner.runners, script: runner.script, command: runner.command,
     },

@@ -51,9 +51,6 @@ test('a non-Git folder keeps scope, exclusions and saved-file facts without scan
   const review=await callCodeForestTool('review_change',{repo:root,view:'view'});
   assert.equal(review.request,'Change the task');assert.deepEqual(review.reportedEdits,['work.py']);
   assert.deepEqual(review.scopes[0].plan.files,['work.py']);
-  visualTool(root,'focus_files',{repo:root,view:'view',action:'arm',tests:[]});
-  const finished=await callCodeForestTool('focus_files',{repo:path.join(root,'nested'),action:'finish',fromHook:true});
-  assert.equal(finished.ran,false);assert.equal(finished.view,'view');
   const before=readEditor(root,'work.py');
   saveEditor(root,{file:'work.py',revision:before.revision,content:before.content.replace('return 1','return 2')});
   const snapshot=repositoryGraph(root);

@@ -3,8 +3,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
-import {execFileSync} from 'node:child_process';
-import {realpathSync} from 'node:fs';
 import {codeForestApi} from '../../server/codeforest-api.mjs';
 
 async function start(t){
@@ -36,13 +34,20 @@ test('accepts the native Harness desktop origin and keeps the standalone browser
   assert.equal(preflight.status,204);
   assert.equal(preflight.headers.get('access-control-allow-origin'),'dsh-app://app');
 });
-
 test('rejects unrelated origins without reflecting them',async t=>{
   const base=await start(t);
   const response=await fetch(base+'/api/codeforest/health',{headers:{Origin:'https://example.invalid'}});
   assert.equal(response.status,403);
   assert.equal(response.headers.get('access-control-allow-origin'),null);
   assert.deepEqual(await response.json(),{error:'Unrecognized workspace origin'});
+});
+
+test('folder picker requires an open view and a local origin',async t=>{
+  const base=await start(t),repo=encodeURIComponent(process.cwd());
+  const response=await fetch(`${base}/api/codeforest/choose-folder?repo=${repo}`,{
+    method:'POST',headers:{origin:base,'content-type':'application/json'},body:'{}',
+  });
+  assert.equal(response.status,403);
 });
 
 test('both host routes advertise read tools, graph effects and test execution accurately',async t=>{
@@ -68,22 +73,3 @@ test('both host routes advertise read tools, graph effects and test execution ac
   }
 });
 
-test('local Codex hook events feed Activity without allowing a browser origin',async t=>{
-  const base=await start(t);
-  const repo=realpathSync(execFileSync('git',['-C',process.cwd(),'rev-parse','--show-toplevel'],{encoding:'utf8'}).trim());
-  const path='/api/codeforest/activity/hooks';
-  const denied=await fetch(base+path,{method:'POST',headers:{origin:base,'content-type':'application/json'},
-    body:JSON.stringify({repo})});
-  assert.equal(denied.status,403);
-  const started=await fetch(base+path,{method:'POST',headers:{'content-type':'application/json'},
-    body:JSON.stringify({repo,cwd:repo,toolUseId:'test:hook-1',tool:'shell',phase:'start',command:'git status'})});
-  assert.equal(started.status,202);
-  let work=(await (await fetch(`${base}/api/codeforest/activity?repo=${encodeURIComponent(repo)}`)).json()).work;
-  assert.equal(work.available,true);
-  assert.deepEqual(work.commands.map(({command,state})=>({command,state})),[{command:'git status',state:'running'}]);
-  await fetch(base+path,{method:'POST',headers:{'content-type':'application/json'},
-    body:JSON.stringify({repo,toolUseId:'test:hook-1',tool:'shell',phase:'end'})});
-  work=(await (await fetch(`${base}/api/codeforest/activity?repo=${encodeURIComponent(repo)}`)).json()).work;
-  assert.equal(work.active,0);
-  assert.equal(work.commands.at(-1).state,'complete');
-});

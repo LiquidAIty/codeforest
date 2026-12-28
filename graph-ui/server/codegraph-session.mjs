@@ -1,30 +1,47 @@
 // Entity: Relationship Exploration
-// Relationship: Reads existing CBM indexes and runs only explicitly requested indexing through the shared daemon.
-import {execFile} from 'node:child_process';
-import {promisify} from 'node:util';
+// Relationship: Reads existing CBM index data without managing its lifecycle.
 import fs from 'node:fs';
 import path from 'node:path';
+import {spawn} from 'node:child_process';
+import {createInterface} from 'node:readline';
 
-const execute=promisify(execFile);
 const projects=new Map();
-const pending=new Map();
 const canonical=root=>{let resolved;try{resolved=fs.realpathSync.native(path.resolve(root));}catch{resolved=path.resolve(root);}return process.platform==='win32'?resolved.toLowerCase():resolved;};
 
-// One-shot CBM CLI calls use the existing shared daemon and do not register watches.
-async function callCli(root,name,parameters={}){
-  const flags=Object.entries(parameters).flatMap(([key,value])=>['--'+key.replaceAll('_','-'),String(value)]);
-  let stdout;
-  try{
-    ({stdout}=await execute(process.env.CODEGRAPH_CLI||'codebase-memory-mcp',['cli','--json',name,...flags],{
-      cwd:root,windowsHide:true,timeout:name==='index_repository'?1200000:45000,maxBuffer:64*1024*1024,
-    }));
-  }catch(error){
-    if(error.code==='ENOENT')throw Error('Codebase Memory is not installed or not on PATH.');
-    if(error.killed||error.code==='ETIMEDOUT')throw Error('Code Based Memory timed out during '+name+'.');
-    throw Error(String(error.stderr||error.message||error).trim().slice(0,400));
-  }
-  let result;
-  try{result=JSON.parse(stdout);}catch{throw Error('Invalid response from Code Based Memory.');}
+let connection;
+function client(){
+  if(connection&&!connection.stopped)return connection;
+  const child=spawn(process.env.CODEGRAPH_CLI||'codebase-memory-mcp',[],{windowsHide:true,stdio:['pipe','pipe','ignore']});
+  const pending=new Map();let sequence=0,stopped=false;
+  const send=message=>child.stdin.write(JSON.stringify({jsonrpc:'2.0',...message})+'\n');
+  const close=(error=new Error('Code Based Memory connection closed.'))=>{
+    if(stopped)return;stopped=true;child.stdin.end();
+    for(const task of pending.values())task.reject(error);pending.clear();
+  };
+  child.once('error',error=>close(new Error(error.code==='ENOENT'?'Code Based Memory is unavailable.':error.message)));
+  child.once('exit',()=>close());child.stdin.on('error',close);
+  createInterface({input:child.stdout}).on('line',line=>{
+    let message;try{message=JSON.parse(line);}catch{return;}
+    if(message.method==='roots/list'){send({id:message.id,result:{roots:[]}});return;}
+    const task=pending.get(message.id);if(!task)return;pending.delete(message.id);
+    if(message.error)task.reject(new Error(message.error.message));else task.resolve(message.result);
+  });
+  const request=(method,params)=>{
+    if(stopped)return Promise.reject(new Error('Code Based Memory connection closed.'));
+    const id=++sequence;
+    const timer=setTimeout(()=>close(new Error('Code Based Memory request timed out.')),45000);
+    return new Promise((resolve,reject)=>{pending.set(id,{resolve,reject});send({id,method,params});}).finally(()=>clearTimeout(timer));
+  };
+  const initialized=request('initialize',{protocolVersion:'2025-03-26',clientInfo:{name:'CodeForest',version:'1'},capabilities:{}})
+    .then(()=>send({method:'notifications/initialized'}));
+  connection={request,initialized,close,get stopped(){return stopped;}};
+  return connection;
+}
+
+// One shared connection handles the existing read-only CBM tools.
+async function callCbm(name,parameters={}){
+  const current=client();await current.initialized;
+  const result=await current.request('tools/call',{name,arguments:parameters});
   if(result.isError)throw Error(String(result.content?.[0]?.text||'Code Based Memory request failed.').slice(0,400));
   if(result.structuredContent)return result.structuredContent;
   const text=result.content?.[0]?.text||'';
@@ -35,7 +52,7 @@ async function findProject(root){
   const key=canonical(root),cached=projects.get(key);
   if(cached)return cached;
   for(let offset=0;;){
-    const page=await callCli(root,'list_projects',{format:'json',offset,limit:100});
+    const page=await callCbm('list_projects',{format:'json',offset,limit:100});
     const found=page.projects.find(item=>item.root_path&&canonical(item.root_path)===key);
     if(found){projects.set(key,found.name);return found.name;}
     if(!page.has_more||!page.projects.length)return undefined;
@@ -43,37 +60,25 @@ async function findProject(root){
   }
 }
 
-export async function openIndex(root,allowIndex=false,full=false){
+export async function openIndex(root){
   const key=canonical(root);
-  let project;
-  if(allowIndex){
-    let task=pending.get(key);
-    if(!task){
-      task=callCli(root,'index_repository',{repo_path:root,persistence:false,...(full?{mode:'full'}:{})})
-        .finally(()=>pending.delete(key));
-      pending.set(key,task);
-    }
-    const indexed=await task;
-    project=indexed?.project;
-    if(project)projects.set(key,project);
-  }
-  project=project||await findProject(root);
-  if(!project)throw Error('No Code Based Memory index exists for this folder. Use Index repository in Settings.');
-  const result=await callCli(root,'index_status',{project,format:'json',diagnostics:'none'});
+  const project=await findProject(root);
+  if(!project)throw Error('No Code Based Memory index exists for this folder. Initialize it with CBM.');
+  const result=await callCbm('index_status',{project,format:'json',diagnostics:'none'});
   if(!result.root_path||canonical(result.root_path)!==key)throw Error('CodeGraph returned a different repository.');
   const {status,indexed_at,nodes,edges}=result;
   return {project,status,indexed_at,nodes,edges};
 }
 
-export function releaseIndexes(){projects.clear();}
+export function releaseIndexes(){projects.clear();connection?.close();connection=undefined;}
 
 /** Read indexed file nodes without indexing or registering a watcher. */
 export async function indexedFiles(root){
   const project=await findProject(root);
-  if(!project)throw Error('No Code Based Memory index exists for this folder. Use Index repository in Settings.');
+  if(!project)throw Error('No Code Based Memory index exists for this folder. Initialize it with CBM.');
   const files=[];let cursor;
   do{
-    const page=await callCli(root,'query_graph',{project,query:'MATCH (f:File) RETURN f.file_path',format:'json',max_rows:500,...(cursor?{cursor}:{})});
+    const page=await callCbm('query_graph',{project,query:'MATCH (f:File) RETURN f.file_path',format:'json',max_rows:500,...(cursor?{cursor}:{})});
     for(const row of page.rows||[])if(typeof row[0]==='string')files.push(row[0]);
     cursor=page.next_cursor;
     if(page.has_more&&!cursor)throw Error('CBM file inventory is incomplete.');
@@ -86,8 +91,8 @@ export async function searchIndex(root, {query,mode='code',limit=50,offset=0,dir
   query=String(query||'').trim();
   if(!query) throw new Error('missing_query');
   const project=await findProject(root);
-  if(!project)throw Error('No Code Based Memory index exists for this folder. Use Index repository in Settings.');
-  const client={call:(name,args)=>callCli(root,name,args)};
+  if(!project)throw Error('No Code Based Memory index exists for this folder. Initialize it with CBM.');
+  const client={call:callCbm};
   const pageSize=Math.max(1, Math.min(500,Math.floor(Number(limit)||50)));
   const start=Math.max(0, Math.floor(Number(offset)||0));
   if(direction){

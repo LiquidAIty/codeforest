@@ -12,8 +12,6 @@
 // Relationship: Shows DeepSeek connection state and the frozen review handoff without controlling a Codex conversation.
 // Entity: Application Shell
 // Relationship: Keeps the file graph mounted during editing and connects host Activity to graph emphasis and camera follow.
-import {CoderReview,useCoder,useReviewAssignment} from './CoderReview';
-import NativeGoal,{goalSelectionKey,normalizeGoalSelection,planSelectionKey,readGoalSelection,type NativeGoalProjection,type NativeTodo} from './NativeGoal';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {apiGet, apiUrl, bindWorkspace, workspaceHost, type RepoInfo,type GitEntry,type Proposal} from './api';
 import {entityNodeId,fileNodeId,type FileType} from './graphModel';
@@ -26,10 +24,10 @@ import RepositoryEditor,{SourceReader} from './RepositoryEditor';
 import Wiki,{Markdown} from './Wiki';
 import type {Context,BufferState} from './editorSupport';
 import Inspector from './Inspector';
-import {compareFiles,observedReview,recordedTestStatuses,useComparison} from './review';
+import {compareFiles,observedReview,useComparison} from './review';
 import {ChangesPanel} from './ChangesView';
 import TestsPanel from './TestsView';
-import SettingsView,{ServiceStatus} from './SettingsView';
+import SettingsView from './SettingsView';
 import WorkspaceLayout,{InspectorPanelContext} from './WorkspaceLayout';
 import {WorkspaceFilm} from './LiquidFilmSettings';
 import type {Film} from './liquidFilm';
@@ -61,7 +59,6 @@ function fileExtension(file?:string){
   const dot=name.lastIndexOf('.');
   return dot>=0?name.slice(dot).toLowerCase():'Other';
 }
-type Status={nodes:number;edges:number;indexed_at:string;project:string};
 function combineWork(...sources:(LiveWorkSnapshot|null|undefined)[]):LiveWorkSnapshot|null{
   const available=sources.filter((source):source is LiveWorkSnapshot=>!!source?.available);
   if(!available.length)return sources.find(Boolean)??null;
@@ -75,7 +72,7 @@ function combineWork(...sources:(LiveWorkSnapshot|null|undefined)[]):LiveWorkSna
 }
 
 export type NativeContext={
-  sessionId?:string;sessionTitle?:string;nativeGoal?:NativeGoalProjection|null;nativeTodos?:readonly NativeTodo[]|null;
+  sessionId?:string;sessionTitle?:string;
   liveWork?:LiveWorkSnapshot|null;film?:Film;
   hostRevision?:number;
   shareContext?:(text:string)=>Promise<void>;draftPrompt?:(text:string)=>Promise<void>;
@@ -95,18 +92,17 @@ export default function CodeForestApp(context:NativeContext={}){
   return <Repository key={folder} switchFolder={switchFolder} {...context}/>;
 }
 
-function Repository({switchFolder,sessionId,sessionTitle,nativeGoal,nativeTodos,liveWork,film,hostRevision}:{switchFolder:(f:string)=>void}&NativeContext){
+function Repository({switchFolder,sessionId,sessionTitle,liveWork,film,hostRevision}:{switchFolder:(f:string)=>void}&NativeContext){
   const host=workspaceHost();
   const initialized=useRef(false);
   const [repo,setRepo]=useState<RepoInfo|null>(null);
   const [inventory,setInventory]=useState<Inventory|null>(null);
   const [native,setNative]=useState<NativeGraph|null>(null);
   const nativeFilterDefaults=useRef({types:false,relations:false});
-  const [index,setIndex]=useState<Status|null>(null);
   const [problem,setProblem]=useState(''),[indexError,setIndexError]=useState('');
   const [busy,setBusy]=useState(false);
   const [loading,setLoading]=useState('Checking index…');
-  const [request,setRequest]=useState({revision:0,full:false});
+  const [revision,setRevision]=useState(0);
   const [open,setOpen]=useState(()=>{try{return localStorage.getItem('codeforest.inspector.open.v1')!=='false';}catch{return true;}});
   const buffers=useRef(new Map<string,BufferState>()).current;
   const [drafts,setDrafts]=useState<string[]>([]);
@@ -139,8 +135,6 @@ function Repository({switchFolder,sessionId,sessionTitle,nativeGoal,nativeTodos,
   const [reviewId,setReviewId]=useState(0);
   const [plan,setPlan]=useState<Proposal|null>(null);
   const [baseline,setBaseline]=useState('HEAD');
-  const manualBaseline=useRef('');
-  const appliedFrozenBaseline=useRef('');
   const [checked,setChecked]=useState(new Set<string>());
   const [tests,setTests]=useState<Record<string,boolean>>({});
   const [reviewFlags,setReviewFlags]=useState(new Set<string>());
@@ -239,7 +233,7 @@ function Repository({switchFolder,sessionId,sessionTitle,nativeGoal,nativeTodos,
   useEffect(()=>{
     if(!root)return;
     let live=true;
-    const refresh=request.revision?'?refresh=1':'';
+    const refresh=revision?'?refresh=1':'';
     const inventoryRead=()=>apiGet<Inventory>('/api/codeforest/graph'+refresh).then(data=>{
       if(!live||data.repo!==root)return;
       if(!initialized.current){
@@ -248,36 +242,21 @@ function Repository({switchFolder,sessionId,sessionTitle,nativeGoal,nativeTodos,
         else setSelected(new Set(data.summaries.map(entity=>entity.name)));
       }
       setInventory(data);setProblem('');
-      if(!request.revision)setIndexError(data.indexAvailable===false?'No Code Based Memory index for this folder. Use Index repository in Settings.':'Code Based Memory structure not loaded. Use Refresh repository in Settings.');
+      setIndexError(data.indexAvailable===false?'No CBM index for this folder. Initialize it with CBM.':'');
     }).catch(e=>{if(live)setProblem(e.message);});
     void inventoryRead();
-    if(!request.revision)return ()=>{live=false;};
-    async function readIndex(){
-      setBusy(true);setIndexError('');setLoading(request.full?'Rebuilding index…':'Checking index…');
-      try{
-        if(!host&&request.full){
-          const r=await fetch(apiUrl('/api/codeforest/index'),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({full:request.full})});
-          const info=await r.json();
-          if(!live)return;
-          if(!r.ok||info.status!=='ready')throw new Error(info.error||'Index '+info.status);
-          setIndex(info);
-          await inventoryRead();
-        }
-        setLoading('Loading graph relationships…');
-        const layoutQuery=new URLSearchParams();
-        if(request.full)layoutQuery.set('refresh','1');
-        if(appearance.nodeBudget)layoutQuery.set('maxNodes',String(appearance.nodeBudget));
-        const data=await apiGet<NativeGraph>('/api/codeforest/codegraph-layout'+(layoutQuery.size?'?'+layoutQuery.toString():''));
-        if(!live||data.repo!==root)return;
-        if(nativeFilterDefaults.current.types)setTypes(new Set(data.nodes.map(node=>node.label).filter(label=>label!=='File')));
-        if(nativeFilterDefaults.current.relations)setRelationTypes(new Set(data.edges.map(edge=>edge.type)));
-        nativeFilterDefaults.current={types:false,relations:false};
-        setNative(data);setIndexError('');
-      }catch(e){if(live)setIndexError((e as Error).message);}
-      finally{if(live)setBusy(false);}
-    }
-    void readIndex();return ()=>{live=false;};
-  },[root,request,appearance.nodeBudget,host]);
+    setBusy(true);setLoading('Loading graph relationships…');
+    const query=new URLSearchParams();
+    if(revision)query.set('refresh','1');
+    if(appearance.nodeBudget)query.set('maxNodes',String(appearance.nodeBudget));
+    void apiGet<NativeGraph>('/api/codeforest/codegraph-layout'+(query.size?'?'+query.toString():'')).then(data=>{
+      if(!live||data.repo!==root)return;
+      if(nativeFilterDefaults.current.types)setTypes(new Set(data.nodes.map(node=>node.label).filter(label=>label!=='File')));
+      if(nativeFilterDefaults.current.relations)setRelationTypes(new Set(data.edges.map(edge=>edge.type)));
+      nativeFilterDefaults.current={types:false,relations:false};setNative(data);setIndexError('');
+    }).catch(error=>{if(live)setIndexError((error as Error).message);}).finally(()=>{if(live)setBusy(false);});
+    return ()=>{live=false;};
+  },[root,revision,appearance.nodeBudget]);
   const projection=useMemo(()=>inventory?projectFiles(inventory,native,removed):null,[inventory,native,removed]);
   const graph=projection?.graph||null;
   const node=projection?.byId.get(nodeId||'')||null;
@@ -317,17 +296,8 @@ function Repository({switchFolder,sessionId,sessionTitle,nativeGoal,nativeTodos,
     ...(types.size!==[...new Set(native?.nodes.map(item=>item.label).filter(label=>label!=='File')||[])].length?{cbmNodeTypes:[...types]}:{}),
     ...(relationTypes.size!==[...new Set(native?.edges.map(edge=>edge.type)||[])].length?{cbmRelations:[...relationTypes]}:{}),
   };
-  const goalStorageKey=nativeGoal?goalSelectionKey(sessionId||'local',nativeGoal.goal.id):'';
-  const savedGoalScope=goalStorageKey?readGoalSelection(goalStorageKey):null;
-  const savedOrdinaryScope=!nativeGoal&&root?readGoalSelection(planSelectionKey(sessionId||'local',root)):null;
-  const reviewPlan=useMemo<Proposal|null>(()=>savedGoalScope?{
-    files:[...savedGoalScope.files],tests:[...savedGoalScope.tests],entities:[...savedGoalScope.entities],
-    startCommit:savedGoalScope.head||plan?.startCommit||'',preexisting:plan?.preexisting??null,
-  }:plan??(savedOrdinaryScope?{
-    files:[...savedOrdinaryScope.files],tests:[...savedOrdinaryScope.tests],entities:[...savedOrdinaryScope.entities],
-    startCommit:savedOrdinaryScope.head||'HEAD',preexisting:null,
-  }:null),[savedGoalScope,savedOrdinaryScope,plan]);
-  const reviewFlagKey=root?`codeforest.goal-flags.v1:${root}:${nativeGoal?.goal.id||'no-goal'}`:'';
+  const reviewPlan=plan;
+  const reviewFlagKey=root?`codeforest.review-flags.v1:${root}`:'';
   useEffect(()=>{
     const next=new Set<string>();
     try{
@@ -491,53 +461,7 @@ function Repository({switchFolder,sessionId,sessionTitle,nativeGoal,nativeTodos,
     },120);
     return ()=>window.clearTimeout(timer);
   },[root,signals.connected,signals.view,sessionId,sessionTitle,liveWork]);
-  const scopeCaptureGuard=useRef('');
-  function captureScope(){
-    if(!root)return;
-    const capturedAt=Date.now();
-    const scope=normalizeGoalSelection(selectionContext);
-    const head=signals.git?.head||'HEAD';
-    setPlan({...scope,startCommit:head,preexisting:signals.git?.entries?.map(entry=>entry.path)??null});
-    setBaseline(head);
-    try{localStorage.setItem(planSelectionKey(sessionId||'local',root),JSON.stringify({
-      ...scope,capturedAt,repo:root,...(signals.git?.branch?{branch:signals.git.branch}:{}),head,
-    }));}catch{/* scope capture remains available in this view */}
-  }
-  const workStarted=signals.observedActivity.size>0||signals.railEvents.length>0||signals.inspected.size>0||Object.keys(signals.states).length>0;
-  useEffect(()=>{
-    if(!workStarted||!root||reviewPlan)return;
-    const key=(sessionId||'local')+':'+root;
-    if(scopeCaptureGuard.current===key)return;
-    scopeCaptureGuard.current=key;
-    captureScope();
-  },[workStarted,reviewPlan,root,sessionId]);
-  const railEdited=useMemo(()=>new Set(signals.railEvents.flatMap(event=>event.paths||[])),[signals.railEvents]);
-  const latestRail=signals.railEvents[0];
-  useEffect(()=>{
-    if(!latestRail||latestRail.phase==='error'||!latestRail.paths.length)return;
-    setExtra(old=>{const next=new Set(old);let changed=false;for(const file of latestRail.paths)if(!next.has(file)){next.add(file);changed=true;}return changed?next:old;});
-    setRemaining(true);setCurated(true);setShowEntities(true);
-    if(mode!=='All'&&mode!=='Investigation')setMode('All');
-  },[latestRail?.id,latestRail?.phase]);
-  const connection=useCoder(signals.view,!host&&signals.connected&&!window.__CODEFOREST_API_BASE__&&tab==='Project');
-  const reviewAssignment=useReviewAssignment(root,tab==='Review'&&!nodeId&&!linkId&&!structuralEdge);
-  const frozenReview=reviewAssignment&&reviewAssignment.goal?.phase==='complete'&&
-    (!nativeGoal||(nativeGoal.goal.id===reviewAssignment.goal.id&&nativeGoal.goal.revision===reviewAssignment.goal.revision))
-    ?reviewAssignment:null;
-  const frozenReviewKey=frozenReview?`${frozenReview.id}:${frozenReview.goal?.revision||''}`:'';
-  useEffect(()=>{
-    if(!frozenReviewKey){appliedFrozenBaseline.current='';return;}
-    const baselineHead=frozenReview?.baseline?.head;
-    if(!frozenReviewKey||!baselineHead)return;
-    if(manualBaseline.current==='pending'){
-      manualBaseline.current=frozenReviewKey;appliedFrozenBaseline.current=frozenReviewKey;return;
-    }
-    if(manualBaseline.current===frozenReviewKey||appliedFrozenBaseline.current===frozenReviewKey)return;
-    appliedFrozenBaseline.current=frozenReviewKey;
-    setBaseline(baselineHead);
-  },[frozenReviewKey,frozenReview?.baseline?.head]);
   function selectBaseline(value:string){
-    manualBaseline.current=frozenReviewKey||'pending';
     setBaseline(value);
   }
   function resetSelection(){
@@ -546,14 +470,13 @@ function Repository({switchFolder,sessionId,sessionTitle,nativeGoal,nativeTodos,
     setTypes(new Set(native?.nodes.map(node=>node.label).filter(label=>label!=='File')||[]));
     setRelationTypes(new Set(native?.edges.map(edge=>edge.type)||[]));
   }
-  const recordedStates=useMemo(()=>recordedTestStatuses(frozenReview?.verification),[frozenReview?.verification]);
-  const reviewStates=useMemo(()=>({...recordedStates,...signals.states}),[recordedStates,signals.states]);
+  const reviewStates=signals.states;
   useEffect(()=>{
-    if(reviewPlan?.startCommit&&!frozenReviewKey&&manualBaseline.current!=='pending')setBaseline(reviewPlan.startCommit);
-  },[reviewPlan?.startCommit,frozenReviewKey]);
+    if(reviewPlan?.startCommit)setBaseline(reviewPlan.startCommit);
+  },[reviewPlan?.startCommit]);
   const hostWork=useMemo(()=>combineWork(liveWork,signals.activity),[liveWork,signals.activity]);
   const observedRequest=(hostWork?.messages||[]).find(message=>message.kind==='user');
-  const originalRequestText=nativeGoal?.goal.objective||observedRequest?.text||'';
+  const originalRequestText=observedRequest?.text||'';
   function workFile(value:string){
     const prefix=(root||'').replaceAll('\\','/')+'/';
     const path=value.replaceAll('\\','/');
@@ -656,7 +579,6 @@ function Repository({switchFolder,sessionId,sessionTitle,nativeGoal,nativeTodos,
         if(filterEntities&&!n.entities?.some(e=>selected.has(e)))return false;
       }
       if(hideTypes.has(n.fileType!))return false;
-      if(n.file&&railEdited.has(n.file))return true;
       if(mode==='Investigation')return extra.has(file);
       if(mode==='Checked')return checked.has(file);
       if(mode==='Changed')return edits.has(file);
@@ -669,7 +591,7 @@ function Repository({switchFolder,sessionId,sessionTitle,nativeGoal,nativeTodos,
     const links=showEdges?graph.links.filter(l=>ids.has(l.source)&&ids.has(l.target)&&!hideLinks.has(l.category||'')):[];
     const used=new Set(links.flatMap(l=>[l.source,l.target]));
     return {nodes:mode==='All'?nodes:nodes.filter(n=>n.file||used.has(n.id)),links};
-  },[graph,tab,tabLens,curated,remaining,filterEntities,selected,extra,hideTypes,hideExtensions,showEdges,showEntities,hideLinks,mode,railEdited,
+  },[graph,tab,tabLens,curated,remaining,filterEntities,selected,extra,hideTypes,hideExtensions,showEdges,showEntities,hideLinks,mode,
       mode==='Checked'||mode==='Unchanged'||mode==='Unchecked changes'?checked:null,
       ['Changed','Unchecked changes','Unchanged'].includes(mode)?edits:null,mode==='Failed'?verification:null]);
   const failures=useMemo(()=>new Set(Object.keys(signals.states).filter(f=>signals.states[f]==='failed')),[signals.states]);
@@ -733,7 +655,6 @@ function Repository({switchFolder,sessionId,sessionTitle,nativeGoal,nativeTodos,
     return ()=>clearTimeout(timer);
   },[root,signals.connected,filters,stats,anchorIds,group,native,walk]);
   const review=useMemo(()=>inventory?.inventory.filter(e=>!!e.header&&(scanScope==='all'||(scanScope==='selected'?checked:edits).has(e.file)))||[],[inventory,edits,checked,scanScope]);
-  const missing=useMemo(()=>inventory?.inventory.filter(e=>e.header==='missing'||e.header==='malformed')||[],[inventory]);
   const visibleFiles=useMemo(()=>new Set(visible.nodes.flatMap(n=>n.file?[n.file]:[])),[visible]);
   const fileCount=visibleFiles.size;
   const lastFollowedWork=useRef('');
@@ -747,9 +668,8 @@ function Repository({switchFolder,sessionId,sessionTitle,nativeGoal,nativeTodos,
   const expanded=useMemo(()=>{
     const files=new Set<string>();
     if(structure&&projection)for(const file of visibleFiles){
-      if(detailScope==='Visible files' || detailScope==='Checked files'&&checked.has(file)
-        || detailScope==='Selected file'&&file===activeFile
-        || detailScope==='Entity'&&projection.byId.get(fileNodeId(file))?.entities?.some(e=>selected.has(e)))files.add(file);
+      if(detailScope==='Visible files'||detailScope==='Checked files'&&checked.has(file)||detailScope==='Selected file'&&file===activeFile||
+        detailScope==='Entity'&&projection.byId.get(fileNodeId(file))?.entities?.some(e=>selected.has(e)))files.add(file);
     }
     return files;
   },[structure,projection,visibleFiles,detailScope,checked,activeFile,selected]);
@@ -792,8 +712,6 @@ function Repository({switchFolder,sessionId,sessionTitle,nativeGoal,nativeTodos,
       }).catch(e=>setProblem(e.message));
     }
   }:null;
-  const goalScope=new Set<string>(reviewPlan?[...reviewPlan.files,...reviewPlan.tests]:[]);
-  const aiOwnsEditing=!!editing&&nativeGoal?.goal.phase==='active'&&goalScope.has(editing);
   const currentStatus=node&&verification?.statuses[node.id];
   const activeEvidence=node&&verification?.evidence[node.id]||[];
   const noData=problem||(!inventory?'Reading repository…':'');
@@ -881,10 +799,7 @@ function Repository({switchFolder,sessionId,sessionTitle,nativeGoal,nativeTodos,
     {drafts.length>0&&<div className="cf-drafts">{drafts.map(f=><button key={f} title={'Unsaved · '+f} onClick={()=>{beginEdit(f);}}>● {f.split('/').at(-1)}</button>)}</div>}
     <div key={inspected?'file:'+(nodeId||linkId||structuralEdge)+readerFile:tab} id="cf-panel" role={inspected?undefined:'tabpanel'} aria-labelledby={inspected?undefined:'cf-tab-'+tab}>
     {!projection&&tab!=='Project'&&<small>{problem||'Reading repository…'}</small>}
-      {!inspected&&tab==='CLI'&&<CliView live={hostWork} goal={nativeGoal?.goal||null} goalDetail={nativeGoal?<NativeGoal goal={nativeGoal} todos={nativeTodos} sessionId={sessionId} root={root} branch={signals.git?.branch} head={signals.git?.head} hasPlan={!!plan}
-        selection={selectionContext} changedFiles={[...edits]}
-        inspectedFiles={[...signals.inspected]} verification={Object.values(signals.states).reduce<Record<string,number>>((counts,status)=>{counts[status]=(counts[status]||0)+1;return counts;}, {})}
-        onOpen={openDocument}/>:null} fileAction={value=>{
+      {!inspected&&tab==='CLI'&&<CliView live={hostWork} fileAction={value=>{
         const file=workFile(value);return file?()=>openNode(fileNodeId(file)):undefined;
       }}/>}
     {projection&&inventory&&<>
@@ -924,7 +839,6 @@ function Repository({switchFolder,sessionId,sessionTitle,nativeGoal,nativeTodos,
             }}} file={editing}
             line={definition?.file===editing?definition.line:detail?.start_line} end={definition?.file===editing?definition.end:detail?.end_line}
             treeRevision={signals.treeRevision}
-            readOnly={aiOwnsEditing}
             wide={wide}
             preview={markdown(editing)?text=><Markdown file={editing} text={text} ctx={{...editorContext,open:file=>{
               if(!buffers.get(editing)?.dirty)edit(file);else window.alert('Save the current draft before following a link.');
@@ -991,7 +905,7 @@ function Repository({switchFolder,sessionId,sessionTitle,nativeGoal,nativeTodos,
         summary={<div className="cf-context-counts">
           <strong>{fileCount.toLocaleString()} files · {visible.links.length.toLocaleString()} relationships</strong>
           {range&&stats&&<small>{stats.files.length.toLocaleString()} in range · {stats.links.toLocaleString()} relationships{impact?' · '+stats.entities.length+' entities':''}</small>}
-          {index?<small>Code Based Memory: {index.nodes.toLocaleString()} nodes · {index.edges.toLocaleString()} edges</small>:<small>Code Based Memory: unavailable</small>}
+          {indexError&&<small>{indexError}</small>}
         </div>}
         checked={checked} toggleFile={checkedFile} show={reveal}
         curated={curated} remaining={remaining} onMembership={(c,r)=>{setCurated(c);setRemaining(r);setExtra(empty);setMode('All');}}
@@ -1016,7 +930,7 @@ function Repository({switchFolder,sessionId,sessionTitle,nativeGoal,nativeTodos,
         lens={lens} structure={structure} setStructure={setStructure} density={density} setDensity={setDensity}
         detailScope={detailScope} setDetailScope={setDetailScope}
                 onDetail={selectDetail} follow={follow} onFollow={setFollow}
-        onReturn={lastFocus?()=>receive(lastFocus,true):undefined} ready={!!native} error={indexError} loading={loading} retry={()=>setRequest(r=>({revision:r.revision+1,full:false}))}/>
+        onReturn={lastFocus?()=>receive(lastFocus,true):undefined} ready={!!native} error={indexError} loading={loading} retry={()=>setRevision(r=>r+1)}/>
       <>
         <div className="cf-edit-tools">
         <button disabled={!trail.length} aria-label="Previous view" onClick={()=>travel(true)}>←</button>
@@ -1045,22 +959,14 @@ function Repository({switchFolder,sessionId,sessionTitle,nativeGoal,nativeTodos,
 
         </div>
       </></section>}
-      {!inspected&&tab==='Review'&&frozenReview&&<div className="cf-line cf-frozen-review" role="status" aria-label="Frozen review evidence">
-        <strong>Frozen review</strong>
-        <small>{frozenReview.baseline?.head?frozenReview.baseline.head.slice(0,8):'baseline missing'} → {frozenReview.final?.head?frozenReview.final.head.slice(0,8):'final missing'}</small>
-        <small>{frozenReview.verification?.state==='recorded'
-          ?frozenReview.verification.summary?`${frozenReview.verification.summary.passed} passed · ${frozenReview.verification.summary.failed} failed`
-            :'tests recorded'
-          :'No recorded test evidence'}</small>
-      </div>}
-      {!inspected&&tab==='Review'&&originalRequestText&&<details className="cf-review-request"><summary>{nativeGoal?'Original request':'Observed request'}</summary><p>{originalRequestText}</p></details>}
+      {!inspected&&tab==='Review'&&originalRequestText&&<details className="cf-review-request"><summary>Observed request</summary><p>{originalRequestText}</p></details>}
       {!inspected&&tab==='Review'&&<div className="dg-layer-filter cf-review-switch" role="group" aria-label="Review options">
         <button type="button" className={reviewMode==='changes'?'is-active':''} aria-pressed={reviewMode==='changes'} onClick={()=>setReviewMode('changes')}>Changes</button>
         <button type="button" className={reviewMode==='tests'?'is-active':''} aria-pressed={reviewMode==='tests'} onClick={()=>setReviewMode('tests')}>Tests</button>
       </div>}
       {!inspected&&tab==='Review'&&reviewMode==='tests'&&<>
         <TestsPanel showSelected={()=>{highlight(selectionContext.tests);setTab('Context');}} bundle={projection.bundle} selected={selectionContext.entities} checked={tests} setChecked={setTests}
-          statuses={reviewStates} recordedEvidence={frozenReview?.verification||null} running={signals.running} result={signals.lastRun} error={signals.error} run={host?undefined:()=>signals.run(proposedTests)}
+          statuses={reviewStates} recordedEvidence={null} running={signals.running} result={signals.lastRun} error={signals.error} run={host?undefined:()=>signals.run(proposedTests)}
           onOpenTest={file=>openDocument(file)} onShowGraph={()=>{highlight(failures.size?[...failures]:Object.keys(signals.states),!!failures.size);setTab('Context');}}/>
         <div className="cf-line"><label><input type="checkbox" checked={autoFailure} onChange={()=>setAutoFailure(!autoFailure)}/> Focus failures while following</label></div>
         {range?.impact&&<><button className="dg-inline-button" onClick={selectAffected}>Select affected tests · {affectedTests.direct.length}</button>
@@ -1074,7 +980,7 @@ function Repository({switchFolder,sessionId,sessionTitle,nativeGoal,nativeTodos,
         <small>{observed.reads.length} reported reads · {observed.edits.length} reported edits</small>
         <details open><summary>Observed activity</summary>
           <small>Reported events may be incomplete. Before and after content is unavailable unless captured by the host.</small>
-          <div>{savedOrdinaryScope&&!plan?'Scope captured after activity began':'Scope'}: {reviewPlan?.files.length?reviewPlan.files.join(', '):'Not recorded'}</div>
+          <div>Scope: {reviewPlan?.files.length?reviewPlan.files.join(', '):'Not recorded'}</div>
           <div>Investigated: {observed.reads.length?observed.reads.join(', '):'No reads reported'}</div>
           <div>Edits: {observed.edits.length?observed.edits.join(', '):'No edits reported'}</div>
         </details>
@@ -1100,18 +1006,7 @@ function Repository({switchFolder,sessionId,sessionTitle,nativeGoal,nativeTodos,
       </>}
     </>}
     {!inspected&&tab==='Project'&&<>
-      {!host&&<CoderReview connection={connection}><ServiceStatus/></CoderReview>}
-      <SettingsView switchFolder={folder=>{if(!drafts.length||window.confirm('Discard '+drafts.length+' unsaved drafts and switch repository?'))switchFolder(folder);}} repo={repo} indexInfo={index} indexError={indexError} busy={busy} loading={loading} refresh={full=>{setRequest(r=>({revision:r.revision+1,full}));if(host)signals.retryGit();}} sessionId={sessionId} sessionTitle={sessionTitle}>
-      {inventory&&<details><summary>CodeGraph · {missing.length} missing or malformed</summary>
-        <small>Optional. Ask the coding agent to review a file, Git changes, or the whole repository. Put each feature's Entity and Relationship together before imports.</small>
-        {missing.map(e=><button key={e.file} className="dg-inline-button cf-path" onClick={()=>reveal(e.file)}>{e.file}</button>)}</details>}
-      {inventory&&<details><summary>File coverage · {inventory.inventory.length}</summary>
-        <p>{inventory.summaries.length} Entities · {inventory.summaries.filter(e=>e.page).length} pages</p>
-        <p>{native?projection?.byFile.size+' indexed · '+(inventory.inventory.length-(projection?.byFile.size||0))+' unmatched':indexError?'Structure unavailable':'Waiting for structural records'}</p>
-        {Object.entries(inventory.excluded).map(([k,v])=><div key={k}>{k} · {v}</div>)}
-        <p>{inventory.unresolved} unresolved references or missing annotations</p>
-        {projection?.unmatched.map(f=><div key={f}>{f}</div>)}</details>}
-      </SettingsView>
+      <SettingsView switchFolder={folder=>{if(!drafts.length||window.confirm('Discard '+drafts.length+' unsaved drafts and switch repository?'))switchFolder(folder);}} repo={repo} view={signals.view} busy={busy} refresh={()=>setRevision(r=>r+1)}/>
     </>}
     </div>
   </>;

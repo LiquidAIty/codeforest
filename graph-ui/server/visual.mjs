@@ -34,14 +34,6 @@ export function emit(root, event, id) {
 
 export function connectedView(root,id){return !!id&&views(root,id).length>0;}
 
-/** Route host activity to the most specific open folder containing its cwd. */
-export function openWorkspaceFor(cwd){
-  const target=key(cwd);
-  return [...new Set([...clients].map(client=>client.root))]
-    .filter(root=>target===root||target.startsWith(root+path.sep))
-    .sort((a,b)=>b.length-a.length)[0]||null;
-}
-
 function cleanScope(value){
   if(!value||typeof value!=='object'||Array.isArray(value))return null;
   const names=list=>Array.isArray(list)?[...new Set(list.filter(item=>typeof item==='string').slice(0,20000))]:[];
@@ -75,8 +67,8 @@ const strings={type:'array',items:{type:'string'}};
 const common={repo:{type:'string'},view:{type:'string'}};
 export const visualTools=[
   ['get_selection','Read visual file and test checkboxes and reported test evidence from an open view. Include navigation for affected files. Set compare only to request an optional Git comparison. Use the absolute selected folder.',{...common,compare:{type:'boolean'},navigation:{type:'boolean'},offset:{type:'integer'},limit:{type:'integer'}}],
-  ['focus_files','Use propose to record the intended scope and arm and finish for authorized verification. Review shows observed activity; a Git baseline is optional. Checks do not authorize edits. Select files, tests, Entities and navigation anchors from the existing index.',
-    {...common,startCommit:{type:'string'},preexisting:strings,files:strings,tests:strings,entities:strings,action:{type:'string',enum:['replace','check','uncheck','focus','propose','review','arm','finish']},
+  ['focus_files','Record intended scope or focus existing files and Entities. Review shows observed activity; a Git baseline is optional. Checks do not authorize edits.',
+    {...common,startCommit:{type:'string'},preexisting:strings,files:strings,tests:strings,entities:strings,action:{type:'string',enum:['replace','check','uncheck','focus','propose','review']},
       rangeMode:{type:'string',enum:['depth','strength','impact','full']},direction:{type:'string',enum:['incoming','outgoing','both']},
       anchors:strings,anchorGroup:{type:'string',enum:['checked','modified','failures','selected','files']},
       lower:{type:'number'},upper:{type:'number'},all:{type:'boolean'},isolate:{type:'boolean'},architecture:{type:'boolean'},documents:{type:'boolean'},
@@ -111,21 +103,8 @@ export function visualTool(root,name,args) {
       return result;
     })};
   }
-  if(!['replace','check','uncheck','focus','propose','review','arm','finish'].includes(args.action||'check'))throw new Error('invalid_action');
+  if(!['replace','check','uncheck','focus','propose','review'].includes(args.action||'check'))throw new Error('invalid_action');
   if(args.action==='propose'&&targets.length!==1)throw Error('Choose one open view for this proposal.');
-  if(args.action==='arm'||args.action==='finish'){
-    const [client]=targets;
-    if(targets.length!==1)throw Error('Choose one open view.');
-    if(args.action==='arm'){
-      const tests=[...new Set(args.tests||[])];
-      if(!client.selection?.plan||tests.some(f=>!client.selection.plan.tests.includes(f)))throw Error('Select only proposed test files after approval.');
-      client.pending={tests,at:Date.now()};
-      return {armed:true,view:client.id,tests};
-    }
-    const pending=client.pending;
-    delete client.pending;
-    return pending&&Date.now()-pending.at<3600000?{...pending,view:client.id}:null;
-  }
   if(args.action==='review'){
     if(targets.length!==1)throw Error('Choose one open view for review.');
     const [client]=targets;
@@ -147,7 +126,6 @@ export function visualTool(root,name,args) {
     file:args.file?resolve(args.file):undefined,relatedFile:args.relatedFile?resolve(args.relatedFile):undefined,
     symbol:args.symbol,relationship:args.relationship};
   if(event.action==='propose'){
-    delete targets[0].pending;
     event.plan={files:event.files,entities:event.entities,tests:event.tests,
       startCommit:args.startCommit?resolveCommit(root,args.startCommit):'',
       preexisting:args.preexisting||null};

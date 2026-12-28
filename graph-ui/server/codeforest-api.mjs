@@ -11,12 +11,12 @@ import { scanCodeGraph } from './codegraph.mjs';
 import { fileURLToPath } from 'node:url';
 import fs from 'node:fs';
 import path from 'node:path';
+import {execFile} from 'node:child_process';
+import {promisify} from 'node:util';
 import {editorAsset} from './editor-assets.mjs';
 import {workbenchAsset} from './workbench-assets.mjs';
 import {readEditor,saveEditor,createPage,analyzePython,readImage} from './editor.mjs';
-import {graphStoreSummary,reconcileGraphStore,syncGraphPaths,persistGraphEffects,readGraphEffects} from './graph-store.mjs';
-import {runGraphRail} from './graph-rail.mjs';
-import {connectedView, openView, closeViews, openWorkspaceFor, reportSelection, visualTools, visualTool, emit } from './visual.mjs';
+import {connectedView, openView, closeViews, reportSelection, visualTools, visualTool, emit } from './visual.mjs';
 import { buildInfo } from './build-info.mjs';
 import { openIndex, releaseIndexes, searchIndex } from './codegraph-session.mjs';
 import { activeRepository, repositoryFor } from './active-repo.mjs';
@@ -25,25 +25,36 @@ import { compareGit, gitRefs, reviewFile, pollStatus, gitStatus, gitDiff, gitLog
 import { runTests, testRunnerInfo } from './test-runner.mjs';
 import { featureMiniSpec, listSourceFiles } from './features.mjs';
 import { startAssessment, getAssessment, cancelAssessment } from './assessment.mjs';
-import { structuralDependencies } from './structural.mjs';
 import { loadOrBuildIndex, semanticIndexStatus, selectEntities, getFileStructuralConnections, getFileGitStatus, getAssociatedTests, getEntityAtFile } from './semantic-index.mjs';
-import { recordHookActivity } from './codex-activity.mjs';
 import { getWorkspaceActivity, publishWorkspaceActivity } from './workspace-activity.mjs';
 import { rememberOpenDshSurface } from './deepseek-coder.mjs';
 import { ReviewHandoffs } from './review-handoffs.mjs';
 import { recordTestEvidence, listTestEvidence } from './test-evidence.mjs';
 
 const JSON_TYPE = 'application/json; charset=utf-8';
+const execute=promisify(execFile);
+let choosingFolder=false;
+async function chooseFolder(root){
+  if(process.platform!=='win32')throw Error('The native folder picker is not available on this platform.');
+  if(choosingFolder)throw Error('A folder picker is already open.');
+  choosingFolder=true;
+  try{
+    const script="$ErrorActionPreference='Stop'; [Console]::OutputEncoding=New-Object System.Text.UTF8Encoding($false); Add-Type -AssemblyName System.Windows.Forms; $d=New-Object System.Windows.Forms.FolderBrowserDialog; $d.Description='Choose a CodeForest folder'; $d.ShowNewFolderButton=$false; $d.SelectedPath=$env:CODEFOREST_PICKER_START; try { if($d.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK){[Console]::Write($d.SelectedPath)} } finally { $d.Dispose() }";
+    const {stdout}=await execute('powershell.exe',['-NoProfile','-STA','-Command',script],{windowsHide:true,env:{...process.env,CODEFOREST_PICKER_START:root},maxBuffer:65536});
+    const selected=stdout.trim();
+    if(!selected)return null;
+    const resolved=repositoryFor(selected);
+    if(!resolved)throw Error('Selected folder is unavailable.');
+    return resolved;
+  }finally{choosingFolder=false;}
+}
 const CODEGRAPH_UI_ORIGIN = process.env.CODEGRAPH_UI_ORIGIN || 'http://127.0.0.1:9749';
-// Keep the native response through development reloads. Index revision and worktree are part of every key.
 const layoutCache = globalThis[Symbol.for('cf.layout.cache')] ??= new Map();
 const layoutPending = globalThis[Symbol.for('cf.layout.pending')] ??= new Map();
-
 const repoProperty = { type: 'string', description: 'Absolute path of the selected local folder. Pass it on each call.' };
 
 const tools = [
   ...visualTools,
-  ['index_repository', 'Explicitly index this folder using the existing Code Based Memory daemon.', { repo: repoProperty, full: { type: 'boolean' } }],
   ['list_entities', 'List existing Entity/category names with code, documentation and test counts.', { repo: repoProperty }],
   ['list_categories', 'Alias for list_entities: categories are Entities.', { repo: repoProperty }],
   ['get_entity', 'Return associated production Code, narrative Relationships, docs and tests for one or more Entities.', { entities: { type: 'array', items: { type: 'string' } }, repo: repoProperty }],
@@ -159,49 +170,28 @@ function codegraphProjectName(root) {
   return root.replace(/\\/g, '/').replace(/^([A-Za-z]):\//, '$1-').replace(/\/+/g, '-').replace(/-+$/g, '');
 }
 
-/** Use the shared CodeGraph layout. A new index generation invalidates the previous layout. */
-async function codegraphLayout(root, maxNodes, refresh = false) {
-  const { project, indexed_at, status, nodes } = await openIndex(root);
-  if (status !== 'ready') throw new Error('Code Based Memory index is ' + status + '. Retry when indexing finishes.');
-  // Keep the initial structural context small and quick. A model can ask for
-  // more symbols when it is actually auditing; files and Entity membership do not wait on this.
-  const budget = Math.max(100, Number(maxNodes) || Math.min(Number(nodes) || 2000, 2000));
-  const key = [root, project, indexed_at, budget].join("|");
-  const hit = layoutCache.get(key);
-  if (!refresh && hit && Date.now() - hit.at < hit.ttl) return hit.value;
-  const pending = layoutPending.get(key);
-  if (pending) return pending;
-  const request = (async () => {
-    const target = `${CODEGRAPH_UI_ORIGIN}/api/layout?${new URLSearchParams({ project, max_nodes: String(budget) })}`;
-    let value;
-    const deadline=AbortSignal.timeout(45000);
-    for (let attempt = 0; attempt < 2; attempt++) {
-      try {
-        const response = await fetch(target, {
-          headers: { accept: 'application/json', 'accept-encoding':'identity', origin: CODEGRAPH_UI_ORIGIN, connection: 'close' },
-          signal: deadline,
-        });
-        if (!response.ok) throw new Error('CodeGraph layout HTTP ' + response.status + ' ' + (await response.text()).slice(0, 140));
-        value = await response.json();
-        break;
-      } catch (error) {
-        if(deadline.aborted)throw new Error('Code Based Memory structure timed out. The file graph is still available.');
-        if(error.cause?.code==='ECONNREFUSED')throw new Error('The Code Based Memory graph service is offline. Check its local UI connection.');
-        if (attempt || !error.cause) throw new Error(error.cause?.code==='UND_ERR_RES_CONTENT_LENGTH_MISMATCH'
-          ?'Code Based Memory stopped partway through the graph. Retry to load the complete structure.':'Code Based Memory layout ' + (error.cause?.code || error.message));
-        await new Promise(resolve => setTimeout(resolve, 1000));
-      }
-    }
-    if (!value || !Array.isArray(value.nodes) || !Array.isArray(value.edges)) throw new Error('CodeGraph layout returned no graph');
-    value.project = project;
+/** Reuse the original CBM layout, keyed by the index generation and node budget. */
+async function codegraphLayout(root,maxNodes,refresh=false){
+  const {project,indexed_at,status,nodes}=await openIndex(root);
+  if(status!=='ready')throw Error('Code Based Memory index is '+status+'.');
+  const budget=Math.max(100,Number(maxNodes)||Math.min(Number(nodes)||2000,2000));
+  const key=[root,project,indexed_at,budget].join('|');
+  const hit=layoutCache.get(key);
+  if(!refresh&&hit&&Date.now()-hit.at<hit.ttl)return hit.value;
+  if(layoutPending.has(key))return layoutPending.get(key);
+  const request=(async()=>{
+    const target=CODEGRAPH_UI_ORIGIN+'/api/layout?'+new URLSearchParams({project,max_nodes:String(budget)});
+    const response=await fetch(target,{headers:{accept:'application/json','accept-encoding':'identity',origin:CODEGRAPH_UI_ORIGIN},signal:AbortSignal.timeout(45000)});
+    if(!response.ok)throw Error('Code Based Memory layout HTTP '+response.status);
+    const value=await response.json();
+    if(!value||!Array.isArray(value.nodes)||!Array.isArray(value.edges))throw Error('Code Based Memory layout unavailable.');
+    value.project=project;
     for(const id of layoutCache.keys())if(id.startsWith(root+'|'))layoutCache.delete(id);
     if(layoutCache.size>=4)layoutCache.delete(layoutCache.keys().next().value);
-    layoutCache.set(key, { at: Date.now(), value, ttl: 1_800_000 });
-    return value;
+    layoutCache.set(key,{at:Date.now(),value,ttl:1800000});return value;
   })();
-  layoutPending.set(key, request);
-  try { return await request; }
-  finally { if (layoutPending.get(key) === request) layoutPending.delete(key); }
+  layoutPending.set(key,request);
+  try{return await request;}finally{layoutPending.delete(key);}
 }
 
 function auditRepository(root) {
@@ -224,34 +214,14 @@ function auditRepository(root) {
 
 async function callTool(name, args = {}) {
   let root = rootOf(args);
-  if(name==='focus_files'&&args.action==='finish'&&args.fromHook===true){
-    root=openWorkspaceFor(root)||root;
-    args={...args,repo:root};
-  }
-  if(name==='index_repository') {const result=await openIndex(root,true,args.full===true);await prepareInventory(root,true);return result;}
-  if(name==='focus_files'&&args.action==='finish'){
-    const turn=visualTool(root,name,args);
-    if(!turn)return {ran:false};
-    let summary;
-    try{
-      if(turn.tests.length){
-        const result=await callTool('run_tests',{repo:root,paths:turn.tests,timeoutMs:180000});
-        summary=result.summary;
-      }
-    }finally{
-      if(connectedView(root,turn.view))visualTool(root,name,{repo:root,view:turn.view,action:'review'});
-    }
-    return {ran:!!turn.tests.length,summary,view:turn.view};
-  }
   if (visualTools.some(([tool]) => tool === name)) {
-    if(name==='focus_files'&&!['arm','finish','review'].includes(args.action))await prepareInventory(root);
+    if(name==='focus_files'&&args.action!=='review')await prepareInventory(root);
     return visualTool(root,name,args);
   }
   if(!['git_status','git_diff','git_log','review_change','review_assignment','publish_review_findings'].includes(name))await prepareInventory(root);
   if (name === 'list_entities' || name === 'list_categories') return listEntities(root);
   if (name === 'get_entity' || name === 'get_category_working_set') {
-    const bundle = getEntity(root, Array.isArray(args.entities) ? args.entities : [args.entity].filter(Boolean));
-    return { ...bundle, structural: await structuralDependencies(root, bundle.code.map(entry => entry.file)) };
+    return getEntity(root, Array.isArray(args.entities) ? args.entities : [args.entity].filter(Boolean));
   }
   if (name === 'get_file_context') return getFileContext(root, String(args.file || ''));
   if (name === 'get_document_context') return getDocumentContext(root, String(args.file || ''));
@@ -275,10 +245,9 @@ async function callTool(name, args = {}) {
       args={...args,files:[...(views[0].files||[]),...(views[0].tests||[])]};
     }
     const validation=validateKnowledge(root);
-    const layout=[...layoutCache.entries()].find(([key])=>key.startsWith(root+'|'))?.[1].value;
     const activity=getWorkspaceActivity(root);
     const edits=[...new Set((activity?.commands||[]).filter(e=>e.fileEffect==='edit'&&e.state==='complete').flatMap(e=>e.files||[]))];
-    const codeGraph=scanCodeGraph(knowledge(root),{entries:edits.map(path=>({path,code:'reported'})),total:edits.length,excluded:0},args,layout);
+    const codeGraph=scanCodeGraph(knowledge(root),{entries:edits.map(path=>({path,code:'reported'})),total:edits.length,excluded:0},args);
     if(args.file||args.scope||args.prefix)return {repo:root,codeGraph};
     return {...validation,codeGraph};
   }
@@ -408,16 +377,10 @@ export function codeForestApi() {
             const request=await body(req,12_500_000);
             await prepareInventory(root);
             if(request.action==='save'){
-              const saved=saveEditor(root,request),snapshot=knowledge(root);
-              const persistence=syncGraphPaths(root,[saved.file],snapshot);
-              const effects=await runGraphRail(root,[saved.file],{inventorySnapshot:snapshot});
-              const facts=persistGraphEffects(root,effects);
-              emit(root,{...effects,kind:'graph-rail',phase:effects.ok?'complete':'error',id:Date.now(),startedAt:Date.now(),endedAt:Date.now(),paths:[saved.file],persistence:facts});
-              send(res,200,{...saved,persistence,facts});return;
+              send(res,200,saveEditor(root,request));return;
             }
             if(request.action==='create'){
-              const created=createPage(root,request.name),snapshot=knowledge(root),persistence=syncGraphPaths(root,[created.file],snapshot);
-              send(res,200,{...created,persistence});return;
+              send(res,200,createPage(root,request.name));return;
             }
             if(request.action==='python'){send(res,200,await analyzePython(root,{...request,action:request.operation}));return;}
             throw Error('Unknown editor action.');
@@ -434,15 +397,6 @@ export function codeForestApi() {
           if (url.pathname === '/api/codeforest/build') {
             send(res,200,buildInfo());return;
           }
-          if (url.pathname === '/api/codeforest/graph-store' && req.method === 'GET') {
-            send(res,200,graphStoreSummary(rootOf({},url)));return;
-          }
-          if (url.pathname === '/api/codeforest/graph-rail' && req.method === 'GET') {
-            send(res,200,readGraphEffects(rootOf({},url)));return;
-          }
-          if (url.pathname === '/api/codeforest/graph-sync' && req.method === 'POST') {
-            send(res,200,reconcileGraphStore(rootOf({},url)));return;
-          }
           if (url.pathname === '/api/codeforest/health') {
             send(res, 200, { product: 'CodeForest', pid: process.pid, host: process.release.name });
             return;
@@ -454,23 +408,21 @@ export function codeForestApi() {
               exampleRoot:active.root, codeForestRoot:repositoryFor(fileURLToPath(new URL("../..",import.meta.url))), codegraphProject: codegraphProjectName(root) });
             return;
           }
-          if (url.pathname === '/api/codeforest/index' && req.method === 'POST') {
-            const root = rootOf({}, url);
-            if (!req.headers['content-type']?.startsWith('application/json')) { send(res, 415, {error: 'Expected JSON'}); return; }
-            const { full } = await body(req);
-            const result=await openIndex(root, true, full === true);
-            await prepareInventory(root,true);
-            send(res, 200, result);
-            return;
+          if(url.pathname==='/api/codeforest/choose-folder'&&req.method==='POST'){
+            const root=rootOf({},url);
+            if(!origin||!(origin==='http://'+req.headers.host||/^(?:(?:dsh|app|deepseek):\/\/[\w.-]+|dsh-app:\/\/app)$/.test(origin))||
+              !req.headers['content-type']?.startsWith('application/json')||!connectedView(root,req.headers['x-codeforest-view'])){
+              send(res,403,{error:'Open CodeForest to choose a folder.'});return;
+            }
+            send(res,200,{root:await chooseFolder(root)});return;
           }
           if (url.pathname === '/api/codeforest/codegraph-layout' && req.method === 'GET') {
             const root = rootOf({}, url);
-            const layout = await codegraphLayout(root, Number(url.searchParams.get('maxNodes')) || undefined, url.searchParams.get('refresh') === '1');
+            const layout=await codegraphLayout(root,Number(url.searchParams.get('maxNodes'))||undefined,url.searchParams.get('refresh')==='1');
             const allowed=new Set((await prepareInventory(root)).inventory.map(f=>f.file));
-            const nodes=layout.nodes.filter(n=>!n.file_path ? false : allowed.has(n.file_path.replaceAll('\\','/')));
+            const nodes=layout.nodes.filter(n=>n.file_path&&allowed.has(n.file_path.replaceAll('\\','/')));
             const ids=new Set(nodes.map(n=>n.id));
-            const edges=layout.edges.filter(e=>ids.has(e.source)&&ids.has(e.target));
-            send(res,200,{nodes,edges,project:layout.project,total_nodes:layout.total_nodes,repo:root});
+            send(res,200,{nodes,edges:layout.edges.filter(e=>ids.has(e.source)&&ids.has(e.target)),project:layout.project,total_nodes:layout.total_nodes,repo:root});
             return;
           }
           if (url.pathname === '/api/codeforest/assessments' && req.method === 'POST') {
@@ -497,13 +449,7 @@ export function codeForestApi() {
           if (url.pathname === '/api/codeforest/entity' && req.method === 'GET') {
             const names = [...new Set([...url.searchParams.getAll('entities'), ...url.searchParams.getAll('entity')].flatMap(v => v.split(',')).map(v => v.trim()).filter(Boolean))];
             const root = rootOf({}, url);
-            const bundle = getEntity(root, names);
-            // Knowledge renders immediately; the measured structural evidence loads separately.
-            if (url.searchParams.get('structural') === '1') {
-              send(res, 200, { ...bundle, structural: await structuralDependencies(root, bundle.code.map(entry => entry.file)) });
-            } else {
-              send(res, 200, bundle);
-            }
+            send(res, 200, getEntity(root, names));
             return;
           }
           if (url.pathname === '/api/codeforest/docs' && req.method === 'GET') {
@@ -546,9 +492,7 @@ export function codeForestApi() {
             send(res, 200, listSourceFiles(rootOf({}, url))); return;
           }
           if (url.pathname === '/api/codeforest/mini-spec' && req.method === 'GET') {
-            send(res, 200, await featureMiniSpec(rootOf({}, url), String(url.searchParams.get('entity') || ''), {
-              structural: url.searchParams.get('structural') !== '0',
-            })); return;
+            send(res, 200, await featureMiniSpec(rootOf({}, url), String(url.searchParams.get('entity') || ''))); return;
           }
           if (url.pathname === '/api/codeforest/graph' && req.method==='GET') {
             const root=rootOf({},url);
@@ -593,18 +537,6 @@ export function codeForestApi() {
             publishWorkspaceActivity(root,payload.source,payload.work??null);
             emit(root,{kind:'activity',work:getWorkspaceActivity(root)});
             send(res,202,{ok:true});return;
-          }
-          if (url.pathname === '/api/codeforest/activity/hooks' && req.method==='POST') {
-            if(origin||!req.headers['content-type']?.startsWith('application/json')){
-              send(res,403,{error:'Codex activity hooks are local process events.'});return;
-            }
-            const event=await body(req,128000);
-            if(typeof event.repo!=='string'||!event.repo){send(res,400,{error:'repo is required'});return;}
-            const root=openWorkspaceFor(event.repo)||rootOf(event,url),work=recordHookActivity(root,event);
-            if(!work){send(res,202,{ok:true,ignored:true});return;}
-            publishWorkspaceActivity(root,{id:'codex-hooks',label:'Codex',kind:'codex'},work);
-            emit(root,{kind:'activity',work:getWorkspaceActivity(root)});
-            send(res,202,{ok:true,active:work.active});return;
           }
           if (url.pathname === '/api/codeforest/selection' && req.method==='POST') {
             send(res,200,{ok:reportSelection(rootOf({},url),await body(req))});return;

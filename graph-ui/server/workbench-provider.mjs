@@ -55,6 +55,7 @@ export async function readWorkbench(destination,resource,query={}) {
     const url=new URL('http://127.0.0.1:5288/api/codeforest/codegraph-layout');
     url.searchParams.set('repo',root);
     if(query.maxNodes)url.searchParams.set('maxNodes',String(Math.min(10000,Math.max(100,Number(query.maxNodes)||2000))));
+    if(query.refresh)url.searchParams.set('refresh',query.refresh);
     const response=await fetch(url,{signal:AbortSignal.timeout(45000),redirect:'error'});
     requireValue(response.ok,'graph_unavailable');
     const graph=await response.json();

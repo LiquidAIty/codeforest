@@ -3,15 +3,13 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Application from "../../../../src/codeforest/CodeForestApp";
-import type { NativeGoalProjection, NativeTodo } from "../../../../src/codeforest/NativeGoal";
-import { apiUrl, bindWorkspace } from "../../../../src/codeforest/api";
+import { bindWorkspace } from "../../../../src/codeforest/api";
 import { notifyCodeForestWorkspace } from "./workspace-lifecycle.ts";
 import { readTrajectoryWork } from "./trajectory-work.ts";
 
 import "./surface.css";
 import "../../../../src/codeforest/CodeForestApp.css";
 import "../../../../src/codeforest/GraphNavigation.css";
-import "../../../../src/codeforest/NativeGoal.css";
 import "../../../../src/codeforest/liquidFilm.css";
 import "../../../../src/codeforest/editor.css";
 
@@ -53,12 +51,6 @@ export function SurfaceRoot({ useTabInfo, useSessions, useTrajectory, sessionId 
     if (typeof projected === "string") return projected;
     return state.byId[sessionId]?.cwd;
   });
-  const nativeGoal = useSessions?.(state => sessionId === undefined
-    ? null
-    : state.projectionsBySession?.[sessionId]?.values?.goal ?? null) as NativeGoalProjection | null | undefined;
-  const nativeTodos = useSessions?.(state => sessionId === undefined
-    ? null
-    : state.projectionsBySession?.[sessionId]?.values?.todos ?? null) as readonly NativeTodo[] | null | undefined;
   const sessionTitle = useSessions?.(state => sessionId === undefined
     ? undefined
     : state.projectionsBySession?.[sessionId]?.values?.title) as string | undefined;
@@ -78,21 +70,6 @@ export function SurfaceRoot({ useTabInfo, useSessions, useTrajectory, sessionId 
     notifyCodeForestWorkspace();
     return () => { notifyCodeForestWorkspace(); };
   }, [expanded, tabVisible]);
-
-  useEffect(() => {
-    if (!expanded || !tabVisible || !sessionId || !sessionDirectory) return;
-    const url = apiUrl("/api/codeforest/dsh-surface");
-    const token = crypto.randomUUID();
-    const write = (id: string | null) => fetch(url, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ token, sessionId: id }),
-      keepalive: id === null,
-    }).catch(() => {});
-    void write(sessionId);
-    const timer = window.setInterval(() => { void write(sessionId); }, 5000);
-    return () => { window.clearInterval(timer); void write(null); };
-  }, [expanded, tabVisible, sessionId, sessionDirectory]);
 
   useLayoutEffect(() => {
     const host = hostRef.current;
@@ -116,7 +93,7 @@ export function SurfaceRoot({ useTabInfo, useSessions, useTrajectory, sessionId 
                 <div className="codeforest-surface">
                   <Application key={workspaceKey}
                     sessionId={sessionId} sessionTitle={typeof sessionTitle === "string" ? sessionTitle : undefined}
-                    nativeGoal={nativeGoal} nativeTodos={nativeTodos} liveWork={liveWork} />
+                    liveWork={liveWork} />
                 </div>
               </div>
             </>,

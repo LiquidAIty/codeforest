@@ -31,8 +31,6 @@ test('proposal survives navigation, selected tests, commits and branch compariso
   const selectionTarget={kind:'file',id:'file:other.ts',name:'other.ts',file:'other.ts',entities:[]};
   reportSelection(root,{view:'only',files:['other.ts'],tests:['a.test.ts'],plan,selectionTarget});
   assert.deepEqual(visualTool(root,'get_selection',{repo:root,view:'only'}).views[0].selectionTarget,selectionTarget);
-  assert.throws(()=>focus('arm',{tests:['other.ts']}));
-  focus('arm',{tests:plan.tests});assert.deepEqual(focus('finish').tests,plan.tests);assert.equal(focus('finish'),null);
   put('a.ts','changed');git('add','a.ts');put('a.ts','latest');
   put('b.ts','changed');put('other.ts','unexpected');put('new.ts','new');
   git('mv','old.ts','renamed.ts');git('rm','-q','hidden.ts');

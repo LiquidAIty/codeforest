@@ -10,8 +10,7 @@
         "shortDescription": "Plan changes on a live graph and review Git and tests.",
         "brandColor": "#60d995",
         "logo": "./assets/hex.svg"
-      },
-      "hooks": "./hooks/hooks.json"
+      }
     }
   }
 }

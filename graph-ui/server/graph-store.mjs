@@ -139,9 +139,6 @@ export function syncGraphPaths(root,paths,inventorySnapshot){
         if(entry){
           const result=upsertOne(db,{k,file:item,hash:hashFile(root,item),kind:entry.kind,now});
           entities+=result.entities;relationships+=result.relationships;files++;
-        }else if(fs.existsSync(path.join(root,item))){
-          const kind=/\.(md|mdx|markdown|txt|rst)$/i.test(item)?'doc':'file';
-          upsertOne(db,{k,file:item,hash:hashFile(root,item),kind,now});files++;
         }else{
           upsertOne(db,{k,file:item,hash:null,kind:'file',status:'deleted',now});files++;
         }

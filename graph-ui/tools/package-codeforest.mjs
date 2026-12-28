@@ -66,7 +66,7 @@ if(phase==='ui'){
     legal('editor-'+name,res);
   }
 }else if(phase==='app'){
-  const allow='active-repo assessment build-info codegraph-session codegraph coding codeforest-api codex-activity editor-assets editor features git-review-worker git-tools goal-review graph-rail graph-store knowledge launch node-reporter provider receipts review-handoffs semantic-index structural test-evidence test-reporter test-runner visual workbench-assets workbench-provider workspace workspace-activity'.split(' ').map(f=>f+'.mjs');
+  const allow='active-repo assessment build-info codegraph-session codegraph coding codeforest-api editor-assets editor features git-review-worker git-tools goal-review graph-rail graph-store knowledge launch node-reporter provider receipts review-handoffs semantic-index structural test-evidence test-reporter test-runner visual workbench-assets workbench-provider workspace workspace-activity'.split(' ').map(f=>f+'.mjs');
   allow.push('codeforest_v1.json','cf_pytest_reporter.py','python-intelligence.py','graph-rail.py');
   const sum=createHash('sha256');
   for(const name of allow){const src=load('server/'+name);sum.update(name).update(src);put(target,'server/'+name,src);}

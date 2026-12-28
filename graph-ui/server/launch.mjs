@@ -26,39 +26,9 @@ async function ready() {
     throw error;
   }
 }
-// The shared monitor is installed only on a workstation paired to the authenticated gateway.
 const state=process.env.CODEFOREST_CONNECTION_DIR||path.join(process.env.LOCALAPPDATA||
   path.join(os.homedir(),'.local','share'),'CodeForest','connections');
-function read(name,defaultValue){
-  try{return JSON.parse(fs.readFileSync(path.join(state,name),'utf8'));}catch{return defaultValue;}
-}
-function startDetached(exe,args,cwd){
-  const child=spawn(exe,args,{cwd,stdio:'ignore',windowsHide:true,detached:true,env:{...process.env,GIT_OPTIONAL_LOCKS:'0'}});
-  child.on('error',()=>console.error('Optional workspace service unavailable.'));
-  child.unref();
-}
 const node=process.env.DSH_NODE_EXECUTABLE||process.execPath;
-async function ensureProvider(){
-  const gateway=read('gateway.json',{});
-  if(gateway.version===1&&gateway.enabled===true&&typeof gateway.root==='string'&&path.isAbsolute(gateway.root)){
-    const python=path.join(gateway.root,'apps','python-models','.venv',process.platform==='win32'?'Scripts/python.exe':'bin/python');
-    const script=path.join(gateway.root,'scripts','shared_connection.py');
-    if(fs.existsSync(python)&&fs.existsSync(script)){
-      startDetached(python,['-B',script,'start','--codeforest'],gateway.root);
-      return;
-    }
-  }
-  // A standalone checkout can still start its local provider without a web account.
-  const rows=read('repositories.json',[]);
-  if(!Array.isArray(rows)||!rows.some(b=>b.enabled))return;
-  try{
-    const r=await fetch('http://127.0.0.1:5292/mcp',{method:'HEAD',signal:AbortSignal.timeout(4000),redirect:'error'});
-    if(r.status!==403)console.error('Another process may occupy the private provider port.');
-  }catch(e){
-    if(e.cause?.code==='ECONNREFUSED')startDetached(node,['server/provider.mjs','serve'],root);
-    else console.error('Local coding provider did not respond.');
-  }
-}
 async function acquire(){
   fs.mkdirSync(state,{recursive:true,mode:0o700});
   const name=path.join(state,'workspace.lock');
@@ -81,7 +51,6 @@ async function acquire(){
 }
 const release=await acquire();
 try{
-  await ensureProvider();
   const deadline=Date.now()+75000;
   let child,delay=300;
   for(;;){

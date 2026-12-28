@@ -13,14 +13,16 @@ import { indexedFiles } from './codegraph-session.mjs';
 
 /** The repository the active Harness session is working in. */
 export const DEFAULT_REPO = activeRepository().root;
-const IGNORED = new Set(['.git', '.codeforest', '.codebase-memory', 'HermesLatest', 'EngraphisLatest', 'GraphitiLatest', '.hh', 'vendored', 'recovered', '.cache', 'tmp', 'fixtures', 'node_modules', '.venv', 'venv', 'dist', 'build', 'outputs', 'recovery', 'coverage', '.next', 'db', 'data', '.codex', 'vendor']);
+const IGNORED = new Set(['.git', '.codeforest', '.codebase-memory', 'HermesLatest', 'EngraphisLatest', 'GraphitiLatest', '.hh', 'vendored', 'recovered', '.cache', '.codex', '.claude', '.dsh', '__pycache__', 'spillover', 'tool-output', 'transcripts', 'tmp', 'fixtures', 'node_modules', '.venv', 'venv', 'dist', 'build', 'outputs', 'recovery', 'coverage', '.next', 'db', 'data', 'vendor']);
 const SOURCE_EXT = new Set(['.ts','.tsx','.mts','.cts','.js','.jsx','.mjs','.cjs','.py','.pyi','.rs','.php','.java','.kt','.swift','.go','.cpp','.c','.cs','.hpp','.h','.rb','.html','.css','.scss','.vue','.svelte','.sql','.sh','.ps1','.dart','.lua','.ex','.zig','.r','.scala','.pl','.clj']);
 const CONFIG_EXT = new Set(['.json','.jsonc','.json5','.toml','.yaml','.yml','.xml','.ini','.conf','.properties','.cfg','.lock']);
-const DOCUMENT_EXT = new Set(['.md','.mdx','.markdown','.rst','.txt','.adoc','.wiki']);
+const DOCUMENT_EXT = new Set(['.md','.mdx','.markdown','.rst','.adoc','.wiki']);
 const PRIVATE = /(?:^|\/)(?:\.env[^/]*|env|[^/]+\.env\.[^/]+|\.?credentials?|secrets?|\.netrc|\.npmrc|\.pypirc|id_rsa|id_ed25519|auth\.json|\.?credentials?[._-][^/]+|\.?secrets?[._-][^/]+)(?:\/|$)|\.(?:env|pem|key|crt|kdbx|pfx|p12|jks|keystore)$/i;
 export function privatePath(p){
   const file=p.replaceAll('\\','/');
-  return PRIVATE.test(file)||/\.(?:sqlite3?|db)(?:-wal|-shm|-journal)?$|\.dump$|(?:^|\/)db\/full_backup\.sql$|\.sqlite\.migration\.lock$/i.test(file);
+  return PRIVATE.test(file)||file.split('/').some(part=>IGNORED.has(part))||
+    /(?:^|\/)(?:conversations|sessions|runtime-cache|tool-outputs)(?:\/|$)|(?:^|\/)(?:conversation|transcript|tool[-_]output|spillover)(?:[-_.][^/]*)?\.(?:txt|jsonl?|md)$/i.test(file)||
+    /\.(?:sqlite3?|db)(?:-wal|-shm|-journal)?$|\.dump$|(?:^|\/)db\/full_backup\.sql$|\.sqlite\.migration\.lock$/i.test(file);
 }
 
 /** Whether a filesystem event path can change the CodeForest inventory. */
@@ -125,32 +127,6 @@ function isSkillDoc(file) {
   return /(^|\/)(skills|\.agents\/skills)\//.test(file);
 }
 
-/** One exact Entity name occurrence, bounded so `Team` does not match `Teams`. */
-function countLiteralName(text, name) {
-  if (!name) return { count: 0, lines: [] };
-  let count = 0;
-  const lines = [];
-  let pos = 0;
-  while ((pos = text.indexOf(name, pos)) !== -1) {
-    const before = pos === 0 ? '' : text[pos - 1];
-    const after = text[pos + name.length] || '';
-    if (!/[A-Za-z0-9_]/.test(before) && !/[A-Za-z0-9_]/.test(after)) {
-      if (count === 0) {
-        let line = 1;
-        for (let i = 0; i < pos; i += 1) if (text.charCodeAt(i) === 10) line += 1;
-        lines.push(line);
-      } else if (lines.length < 5) {
-        let line = 1;
-        for (let i = 0; i < pos; i += 1) if (text.charCodeAt(i) === 10) line += 1;
-        lines.push(line);
-      }
-      count += 1;
-    }
-    pos += name.length;
-  }
-  return { count, lines };
-}
-
 function build(root = activeRepository().root, snapshot) {
   const found = walk(root,snapshot);
   const sourceSet = new Set(found.source);
@@ -174,7 +150,6 @@ function build(root = activeRepository().root, snapshot) {
   const docs = new Map();
   const tests = new Map();
   const unresolved = [];
-  const entityNames = () => [...entities.keys()];
 
   const entityOf = (name) => {
     if (!entities.has(name)) entities.set(name, { name, code: [], tests: [], docs: [] });
@@ -226,24 +201,13 @@ function build(root = activeRepository().root, snapshot) {
       }
       missing.push(mention);
     }
-    const literalMentions = [];
-    for (const name of entityNames()) {
-      const hit = countLiteralName(text, name);
-      if (hit.count) literalMentions.push({ entity: name, count: hit.count, lines: hit.lines });
-    }
     if(page&&!resolvedEntities.includes(title))resolvedEntities.push(title);
-    const authored = new Set(resolvedEntities);
-    for (const hit of literalMentions) {
-      if (!page && !file.startsWith('docs/entities/') && !resolvedEntities.includes(hit.entity)) resolvedEntities.push(hit.entity);
-    }
     for (const name of resolvedEntities) {
-      const evidence = literalMentions.find(item => item.entity === name);
       entityOf(name).docs.push({
-        file, kind, source: page?.name===name?'entity-page':authored.has(name) ? 'authored-mention' : 'name-mention',
-        ...(evidence ? { count: evidence.count, lines: evidence.lines } : {}),
+        file, kind, source: page?.name===name?'entity-page':'authored-mention',
       });
     }
-    docs.set(file, { file, title, kind, links, mentions, entities: resolvedEntities, files: fileRefs, missing, literalMentions });
+    docs.set(file, { file, title, kind, links, mentions, entities: resolvedEntities, files: fileRefs, missing, literalMentions:[] });
     for (const m of missing) unresolved.push({ kind: 'markdown-mention', file, value: m });
   }
 
@@ -281,7 +245,6 @@ function build(root = activeRepository().root, snapshot) {
       }
     }
     const linkedEntities = new Set(record.entities);
-    for (const dep of linkedFiles) for (const ent of files.get(dep)?.entities || []) linkedEntities.add(ent);
     record.linkedFiles = [...linkedFiles];
     for (const ent of linkedEntities) {
       if (!record.entities.includes(ent)) record.entities.push(ent);

@@ -214,12 +214,11 @@ export function buildGraph(bundle: EntityBundle): CodeForest {
       const source = entityNodeId(entity);
       if (!nodes.has(source)) continue;
       const mention=bundle.entities.find(e=>e.name===entity)?.docs.find(d=>d.file===entry.file)||entry;
-      const authored=mention.source==='authored-mention'||mention.source==='entity-page';
-      const description=authored?'Explicit Entity reference':'Text mention · possible relevance';
-      const relation=link(entry.kind==='skill'?'skill':'doc',source,id,description);
-      relation.category=authored?'Authored':'Text overlap';
+      const authored=mention.source!=='name-mention';
+      if(!authored)continue;
+      const relation=link(entry.kind==='skill'?'skill':'doc',source,id,'Explicit Entity reference');
+      relation.category='Authored';
       relation.evidence=[entry.file+(mention.lines?.length?' · lines '+mention.lines.join(', '):'')];
-      if(!authored){relation.spring_strength=0.0006;relation.line_dash=[1,6];relation.directional_arrow_length=0;}
       links.set(relation.id,relation);
     }
   }

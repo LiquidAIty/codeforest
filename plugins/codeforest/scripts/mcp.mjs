@@ -35,7 +35,6 @@ async function dispatch(m){
   if(m.id===undefined)return;
   const reply=result=>send({jsonrpc:'2.0',id:m.id,result});
   if(m.method==='initialize'){
-    void launch().catch(()=>console.error('CodeForest startup was not ready. Check local plugin status.'));
     return reply({protocolVersion:['2025-11-25','2025-06-18','2025-03-26'].includes(m.params?.protocolVersion)?m.params.protocolVersion:'2025-03-26',
       serverInfo:{name:'codeforest',version:'0.1.0'},capabilities:{tools:{}},instructions:'Use the codeforest skill. Supply the absolute selected folder as repo. Review observed activity and test evidence; Git comparison is optional.'});
   }
