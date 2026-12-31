@@ -4,6 +4,7 @@ import {useImperativeHandle,useRef,useState,type Ref} from 'react';
 import type {Matrix4} from 'three';
 import type {CameraAction} from './GraphCanvas';
 import type {Filters} from './relationships';
+import {sideDirection} from './relationshipRivers';
 
 export type Compass={orient:(matrix:Matrix4)=>void};
 type Go=(kind:CameraAction['kind'])=>void;
@@ -12,7 +13,8 @@ function Orientation({compass,go}:{compass:Ref<Compass>;go:Go}){
   const previous=useRef('');
   useImperativeHandle(compass,()=>({orient(matrix){
     const m=matrix.elements;
-    const view=m[6]>.999?'top':m[2]>.999?'side':'';
+    const side=m[2]*sideDirection.x+m[6]*sideDirection.y+m[10]*sideDirection.z;
+    const view=m[6]>.999?'top':side>.999?'side':'';
     if(view!==previous.current){previous.current=view;setPerspective(view);}
   }}),[]);
   return (

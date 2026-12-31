@@ -126,3 +126,42 @@ export async function structuralDependencies(root, files) {
   if (!Array.isArray(files) || files.length === 0) return { project: codegraphProjectName(root), edges: [], metrics: {} };
   return shape(root, [...new Set(files)].sort());
 }
+
+/** Read typed file pairs for elevation only, without rescanning files or changing graph links. */
+export async function indexedElevationPairs(project, files) {
+  if (!files.length) return [];
+  const allowed = new Set(files);
+  const paths = JSON.stringify([...allowed].sort());
+  const query = 'MATCH (a)-[r:CALLS|IMPORTS]->(b) WHERE a.file_path IN ' + paths +
+    ' AND b.file_path IN ' + paths +
+    ' RETURN DISTINCT a.file_path,b.file_path,type(r),r.confidence,b.name LIMIT 12000';
+  const rows = await new Promise((resolve, reject) => {
+    const child = execFile(process.env.CODEGRAPH_CLI || 'codebase-memory-mcp',
+      ['cli', '--quiet', '--json', 'query_graph'],
+      {encoding: 'utf8', timeout: 12000, windowsHide: true, maxBuffer: 4 * 1024 * 1024},
+      (error, stdout) => {
+        if (error) { reject(error); return; }
+        try {
+          const result = JSON.parse(stdout);
+          if (result.isError || !Array.isArray(result.structuredContent?.rows)) {
+            throw Error('CBM did not return dependency evidence.');
+          }
+          resolve(result.structuredContent.rows);
+        } catch (cause) { reject(cause); }
+      });
+    child.stdin.on('error', reject);
+    child.stdin.end(JSON.stringify({
+      project, query, format: 'json', max_rows: 12000, max_output_tokens: 420000,
+    }));
+  });
+  const pairs = new Map();
+  for (const [source, target, relation, confidence, targetName] of rows) {
+    if (source === target || !allowed.has(source) || !allowed.has(target)) continue;
+    // A resolved file import names its target path. Ignore speculative symbol
+    // matches and keep calls whose index confidence denotes a resolved target.
+    const verified = relation === 'IMPORTS' ? targetName === target : relation === 'CALLS' && Number(confidence) >= .85;
+    if (!verified) continue;
+    pairs.set(source + '\0' + target + '\0' + relation, [source, target, relation]);
+  }
+  return [...pairs.values()];
+}

@@ -1,5 +1,5 @@
 // Entity: Relationship Exploration
-// Relationship: Projects file positions, arrows and native details using the same orbit camera for picking and navigation.
+// Relationship: Projects the canopy and its dependency elevations using the same orbit camera for picking and navigation.
 // Entity: Verification Impact
 // Relationship: Draws distinct rings for observed verification and possible downstream impact.
 // Entity: Agent Integration
@@ -8,8 +8,10 @@ import {useLayoutEffect,useRef} from 'react';
 import {PerspectiveCamera,Vector3,Matrix4,MOUSE,Quaternion} from 'three';
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
 import {codeForestMaterial} from './engraphisMaterial';
-import {EdgeExposure} from './edgeExposure';
+import {EdgeExposure,overview} from './edgeExposure';
+import {codeForestRiverLinks,createRelationshipRivers,planRelationshipRivers,sideDirection,type RiverLink,type RiverPaint,type RiverStroke} from './relationshipRivers';
 import {FileLayout} from './fileLayout';
+import {dependencyElevation,sideElevations} from './dependencyElevation';
 import {fileNodeId,type CodeForest,type GraphNode} from './graphModel';
 import type {CodeForestPrefs} from './codeforestPreferences';
 import type {Lens,Projection,Detail} from './repositoryGraph';
@@ -22,6 +24,7 @@ import {colorForLabel} from '../codegraph-galaxy/colors';
 export type CameraFrame={eye:Vector3;target:Vector3;dx:number;dy:number};
 export type CameraAction={id:number;file?:string;frame?:CameraFrame;kind:'fit'|'focus'|'home'|'in'|'out'|'close'|'top'|'front'|'side'|'perspective'|'neighborhood'|'restore'};
 export type CanvasProps={
+  indexedRivers:boolean;
   centerFile:React.RefObject<string|null>;compass:React.RefObject<Compass|null>;pose:React.RefObject<CameraFrame|null>;range:Neighborhood;
   onFrame:(id:string)=>void;onGesture:(frame:CameraFrame)=>void;
   sortBy:GraphOrder;colorBy:GraphColor;root:string;pan:boolean;projection:Projection; visible:CodeForest;lens:Lens; prefs:CodeForestPrefs; freeze:boolean;
@@ -74,6 +77,17 @@ function install(canvas:HTMLCanvasElement,props:()=>CanvasProps) {
   controls.zoomToCursor=true;
   controls.screenSpacePanning=true;
   const layout=new FileLayout();
+  let groves:ReturnType<typeof dependencyElevation>|undefined;
+  let rivers:ReturnType<typeof createRelationshipRivers>|null|undefined;
+  let riverVisible:CodeForest|undefined, riverIndexed:boolean|undefined, riverNodeSize:number|undefined;
+  let riverStrokes:RiverStroke[]=[];
+  let routed=new Set<string>(), shared=new Set<string>();
+  let elevations=new Map<string,number>();
+  const spatialPosition=(id:string)=>{
+    const point=layout.bodies.get(id)?.p;
+    const y=elevations.get(id);
+    return point&&y!==undefined?point.clone().setY(y):point;
+  };
   const exposure=new EdgeExposure();
   const cameraKey='codeforest.camera.'+props().root;
   // Only view geometry survives a reload in this tab. No file or selection history.
@@ -107,6 +121,7 @@ function install(canvas:HTMLCanvasElement,props:()=>CanvasProps) {
     const ratio=Math.min(devicePixelRatio||1,1.75);
     canvas.width=Math.floor(width*ratio);canvas.height=Math.floor(height*ratio);
     ctx.setTransform(ratio,0,0,ratio,0,0);
+    rivers?.resize(width,height,ratio);
     if(!first&&props().node&&(offsetX||offsetY))frameSpace();
     shiftView();request();
   };
@@ -199,20 +214,20 @@ function install(canvas:HTMLCanvasElement,props:()=>CanvasProps) {
   function fit(p:CanvasProps,action?:CameraAction){
     const axis=camera.position.clone().sub(controls.target).normalize();
     const kind=action?.kind, file=action?.file;
-    const position=file && layout.bodies.get(file)?.p;
+    const position=file && spatialPosition(file);
     if(action?.frame){place(action.frame);return;}
     if(kind==='in'||kind==='out'){
       camera.position.sub(controls.target).multiplyScalar(kind==='in'?.77:1.3).add(controls.target);
     }else if(kind==='top'||kind==='front'||kind==='side'||kind==='perspective'){
-      const views={top:[0,1,.000001],front:[0,0,1],side:[1,0,0],perspective:[.85,.65,1]};
+      const views={top:[0,1,.000001],front:[0,0,1],side:sideDirection.toArray(),perspective:[.85,.65,1]};
       const distance=controls.getDistance();
       axis.fromArray(views[kind]).normalize();
       camera.position.copy(controls.target).addScaledVector(axis,distance);
     }else if(position&&kind==='focus'){
       const distances=p.visible.links.flatMap(l=>{
         const other=l.source===file?l.target:l.target===file?l.source:null;
-        const body=other&&layout.bodies.get(other);
-        return body?[body.p.distanceTo(position)]:[];
+        const nearby=other&&spatialPosition(other);
+        return nearby?[nearby.distanceTo(position)]:[];
       }).sort((a,b)=>a-b);
       const local=distances[Math.floor(distances.length*.4)]||65;
       const distance=Math.max(145,Math.min(340,local*2.65,controls.getDistance()));
@@ -230,7 +245,7 @@ function install(canvas:HTMLCanvasElement,props:()=>CanvasProps) {
         }
         members=members.filter(n=>group.has(n.id));
       }
-      const points=members.map(n=>layout.bodies.get(n.id)!.p);
+      const points=members.map(n=>spatialPosition(n.id)!);
       if(!points.length)return;
       const center=points.reduce((a,b)=>a.add(b),new Vector3()).divideScalar(points.length);
       const radius=points.reduce((r,v)=>Math.max(r,v.distanceTo(center)),52);
@@ -279,10 +294,15 @@ function install(canvas:HTMLCanvasElement,props:()=>CanvasProps) {
     const begin=performance.now();
     const state=props(), {prefs,projection,visible,lens}=state;
     controls.mouseButtons.LEFT=state.pan?MOUSE.PAN:MOUSE.ROTATE;
-    if(activeGraph!==projection.graph||order!==state.sortBy){order=state.sortBy;layout.update(projection.graph,order);activeGraph=projection.graph;}
+    const graphChanged=activeGraph!==projection.graph;
+    const orderChanged=order!==state.sortBy;
+    if(graphChanged||orderChanged){order=state.sortBy;layout.update(projection.graph,order);activeGraph=projection.graph;}
+    if(graphChanged)groves=dependencyElevation(projection.graph,projection.elevationPairs);
     const nextForces=[prefs.attraction,prefs.repulsion].join('/');
     if(nextForces!==forceKey){forceKey=nextForces;layout.resume();}
     const moving=!state.freeze&&layout.step(prefs.attraction,prefs.repulsion);
+    if(graphChanged||orderChanged||moving)riverVisible=undefined;
+    if(groves&&(graphChanged||orderChanged||moving))elevations=sideElevations(groves,id=>layout.bodies.get(id)!.p.y);
     if(first&&visible.nodes.length){if(!restore())fit(state);first=false;}
     if(state.camera&&actionId!==state.camera.id){actionId=state.camera.id;leave();navigate(state,state.camera);}
     animate();
@@ -297,7 +317,7 @@ function install(canvas:HTMLCanvasElement,props:()=>CanvasProps) {
     const onScreen=(a:Point)=>a.z<1&&a.z>-1&&a.x>=-42&&a.x<width+42&&a.y>=-42&&a.y<height+42;
     for(const n of visible.nodes){
       const body=layout.bodies.get(n.id)!;
-      const v=point(body.p,body.radius*prefs.nodeSize/100);
+      const v=point(spatialPosition(n.id)!,body.radius*prefs.nodeSize/100);
       points.set(n.id,v);
       if(onScreen(v))hits.push({...v,key:n.id,title:n.file||n.name});
     }
@@ -374,6 +394,29 @@ function install(canvas:HTMLCanvasElement,props:()=>CanvasProps) {
     const dim=!!(hot||!range&&selected||focusEdge);
     const relate=!!(hot||!range||focusEdge);
     const nominalRadius=height*camera.projectionMatrix.elements[5]*3/Math.max(1,controls.getDistance());
+    const tilt=Math.abs(camera.matrixWorldInverse.elements[6]);
+    const riverBlend=Math.min(1,Math.max(0,(.999-tilt)/.22));
+    const useRivers=!moving&&riverBlend>0&&prefs.edgeOpacity>0;
+    if(useRivers&&rivers===undefined){
+      try{
+        rivers=createRelationshipRivers();
+        rivers.resize(width,height,canvas.width/width);
+      }catch{rivers=null;}
+    }
+    if(useRivers&&rivers&&(riverVisible!==visible||riverIndexed!==state.indexedRivers||riverNodeSize!==prefs.nodeSize)){
+      const indexed=state.indexedRivers?projection.riverEvidence:[];
+      riverStrokes=planRelationshipRivers(codeForestRiverLinks(visible,indexed,
+        id=>spatialPosition(id)!,id=>layout.bodies.get(id)!.radius*prefs.nodeSize/100));
+      routed=new Set(riverStrokes.flatMap(stroke=>stroke.members.map(member=>member.id)));
+      shared=new Set(riverStrokes.filter(stroke=>stroke.trunk).flatMap(stroke=>stroke.members.map(member=>member.id)));
+      rivers.setRoutes(riverStrokes);
+      riverVisible=visible;
+      riverIndexed=state.indexedRivers;
+      riverNodeSize=prefs.nodeSize;
+    }
+    const riverFrame=useRivers&&rivers?riverBlend:0;
+    const distant=overview(nominalRadius*.5)*riverFrame;
+    const paints=new Map<string,RiverPaint>();
     if(exposure.reset(width,height,nominalRadius)&&prefs.edgeOpacity>0){
       for(const l of visible.links){
         const a=points.get(l.source),b=points.get(l.target);
@@ -401,10 +444,49 @@ function install(canvas:HTMLCanvasElement,props:()=>CanvasProps) {
       const highlight=selected===l.source?'#8effcb':'#ffd58b';
       const impactColor=range?.impact&&within?(range.anchors.has(l.source)?'#ffa75c':'#eabe70'):color;
       const lineAlpha=lit||pulse?.98:dim?.014:range?within?.78:.009:strong?.17:l.kind==='code'?.19:.07;
-      direction(a,b,wave?'#ffe4ac':lit?highlight:pulse?'#adffdf':impactColor,wave?2.45:lit||pulse?1.65:Math.max(.45,l.visual_width*.56),
+      const throughRiver=riverFrame>0&&routed.has(l.id);
+      const colorAtFocus=wave?'#ffe4ac':lit?highlight:pulse?'#adffdf':impactColor;
+      if(throughRiver){
+        const opacity=priority||within?Math.max(lineAlpha,workAlpha*.78):
+          dim?.06:range?.009:shared.has(l.id)?.4:.4-.32*distant;
+        paints.set(l.id,{opacity:opacity*riverFrame*prefs.edgeOpacity/100,
+          color:focusEdge===l.id?'#eff7f7':priority||within?colorAtFocus:prefs.colors.river,
+          width:focusEdge===l.id?Math.max(2,l.visual_width*1.6):l.visual_width*(selected?(lit?1.7:.35):1),
+          arrow:prefs.markers>0});
+      }
+      const baseOpacity=Math.max(lineAlpha,workAlpha*.78)*fade;
+      const secondary=!strong&&!priority&&!within&&!dim?1-distant*.92:1;
+      if(!throughRiver||riverFrame<1)direction(a,b,colorAtFocus,wave?2.45:lit||pulse?1.65:Math.max(.45,l.visual_width*.56),
         lit?Math.max(7,l.directional_arrow_length):l.directional_arrow_length,
-        Math.max(lineAlpha,workAlpha*.78)*fade,l.line_dash,l.kind==='import');
-      if((!range||within||lit)&&(onScreen(a)||onScreen(b)))lines.push({a,b,id:l.id,title:l.hover_label});
+        baseOpacity*secondary*(throughRiver?1-riverFrame:1),l.line_dash,l.kind==='import');
+      if(!throughRiver&&(!range||within||lit)&&(onScreen(a)||onScreen(b)))lines.push({a,b,id:l.id,title:l.hover_label});
+    }
+    if(rivers&&riverFrame){
+      const paint=(link:RiverLink):RiverPaint=>{
+        const existing=paints.get(link.id);
+        if(existing)return existing;
+        const source=link.from.node.id,target=link.to.node.id;
+        const lit=selected===source||selected===target;
+        const active=Math.max(work.get(source)||0,work.get(target)||0);
+        const opacity=link.title?0:lit?.85:dim?.04:range?.02:shared.has(link.id)?.4:.4-.397*distant;
+        return {opacity:Math.max(opacity,active*.52)*riverFrame*prefs.edgeOpacity/100,
+          color:active?'#97dbb7':prefs.colors.river,width:link.width*(selected?(lit?1.7:.35):1),
+          arrow:prefs.markers>0&&(lit||shared.has(link.id)||distant<.6)};
+      };
+      rivers.draw(camera,paint,dim?0:distant,prefs.riverThickness/100);
+      ctx.globalAlpha=1;
+      ctx.drawImage(rivers.canvas,0,0,width,height);
+      for(const stroke of riverStrokes){
+        const member=stroke.members.find(link=>link.id===focusEdge&&link.title)
+          ||stroke.members.find(link=>link.title&&paint(link).opacity>0);
+        if(!member?.title)continue;
+        let a=point(stroke.path[0],0);
+        for(let i=1;i<stroke.path.length;i++){
+          const b=point(stroke.path[i],0);
+          if(a.z<1&&b.z<1&&(onScreen(a)||onScreen(b)))lines.push({a,b,id:member.id,title:member.title});
+          a=b;
+        }
+      }
     }
     const perFile=new Map<string,number>(),index=new Map<string,number>();
     for(const d of lens.details)perFile.set(d.file,(perFile.get(d.file)||0)+1);
@@ -414,10 +496,11 @@ function install(canvas:HTMLCanvasElement,props:()=>CanvasProps) {
       const count=perFile.get(d.file)!;
       const angle=i*2.39996+(d.node.label.charCodeAt(0)%5);
       const owner=layout.bodies.get(fileNodeId(d.file))!;
+      const origin=spatialPosition(owner.id)!;
       const r=owner.radius+11+Math.sqrt(i+1)*Math.min(8,85/Math.sqrt(count));
       const z=2*((i+.5)/count)-1;
       const scale=r*Math.sqrt(1-z*z);
-      const v=point(new Vector3(owner.p.x+scale*Math.cos(angle),owner.p.y+scale*Math.sin(angle),owner.p.z+z*r),2);
+      const v=point(new Vector3(origin.x+scale*Math.cos(angle),origin.y+scale*Math.sin(angle),origin.z+z*r),2);
       v.r=state.symbol===d.id?5:Math.min(5,Math.max(2.6,v.r));
       detailPoints.set(d.id,v);
       if(onScreen(v))hits.push({...v,key:'symbol:'+d.id,detail:d,title:d.node.label+' · '+d.node.name+' · '+d.file});
@@ -432,7 +515,8 @@ function install(canvas:HTMLCanvasElement,props:()=>CanvasProps) {
       if(lit){near.add(key(e.source));near.add(key(e.target));}
       const included=!range||[e.source,e.target].every(id=>range.nodes.has(fileNodeId(projection.owner.get(id)||'')));
       if(!included&&range?.isolate)continue;
-      direction(a,b,lit?'#f7d79b':e.type==='CALLS'?'#89eac5':'#97bccc',lit?1.4:.8,lit?6:3,(lit?.92:dim||!included?.035:.48)*exposure.factor(a,b,.4,lit||!!(range?.impact&&included)));
+      direction(a,b,lit?'#f7d79b':e.type==='CALLS'?'#89eac5':'#97bccc',lit?1.4:.8,lit?6:3,
+        (lit?.92:dim||!included?.035:.48)*exposure.factor(a,b,.4,lit||!!(range?.impact&&included)));
       lines.push({a,b,id,title:e.type});
     }
     let opacity=1;
@@ -566,12 +650,14 @@ function install(canvas:HTMLCanvasElement,props:()=>CanvasProps) {
       paint(text,x,y);occupied.push(box);labelHits.push(box);
     }
     samples++;totalMs+=performance.now()-begin;
-    const b=layout.bodies.get(selected||'') || layout.bodies.get(visible.nodes[0]?.id);
-    canvas.setAttribute('aria-description', '3D perspective · '+visible.nodes.length+' nodes · '+(totalMs/samples).toFixed(1)+' ms/draw · camera '+camera.position.toArray().map(x=>x.toFixed(1)).join(', ')+' · '+(b?b.id+' XYZ '+b.p.toArray().map(x=>x.toFixed(1)).join(', '):''));
+    const subject=selected&&layout.bodies.has(selected)?selected:visible.nodes[0]?.id;
+    const location=subject&&spatialPosition(subject);
+    canvas.setAttribute('aria-description', '3D perspective · '+visible.nodes.length+' nodes · '+(totalMs/samples).toFixed(1)+' ms/draw · camera '+camera.position.toArray().map(x=>x.toFixed(1)).join(', ')+' · '+(location?subject+' XYZ '+location.toArray().map(x=>x.toFixed(1)).join(', '):''));
     if(moving||livePulse)request();
   }
   resize();request();
   return {request,dispose:()=>{
+    rivers?.dispose();
     cancelAnimationFrame(frame);observer.disconnect();controls.removeEventListener('change',request);controls.removeEventListener('end',remember);controls.dispose();
     canvas.removeEventListener('wheel',wheel,true);canvas.removeEventListener('pointerdown',down);
     canvas.removeEventListener('pointerleave',leave);canvas.removeEventListener('wheel',leave);

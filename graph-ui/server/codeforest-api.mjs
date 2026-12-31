@@ -19,6 +19,7 @@ import {readEditor,saveEditor,createPage,analyzePython,readImage} from './editor
 import {connectedView, openView, closeViews, reportSelection, visualTools, visualTool, emit } from './visual.mjs';
 import { buildInfo } from './build-info.mjs';
 import { openIndex, releaseIndexes, searchIndex, refreshIndex } from './codegraph-session.mjs';
+import { indexedElevationPairs } from './structural.mjs';
 import { activeRepository, repositoryFor } from './active-repo.mjs';
 import { prepareInventory, privatePath, allowedIndexedPaths, repositoryGraph, listEntities, getEntity, getFileContext, getDocumentContext, searchKnowledge, validateKnowledge, listDocuments, knowledge } from './knowledge.mjs';
 import { compareGit, gitRefs, reviewFile, pollStatus, gitStatus, gitDiff, gitLog, reviewChange, runGit } from './git-tools.mjs';
@@ -180,7 +181,7 @@ async function codegraphLayout(root,maxNodes,refresh=false){
   const budget=Math.max(100,Number(maxNodes)||Math.min(Number(nodes)||2000,2000));
   const key=[root,project,indexed_at,budget].join('|');
   const hit=layoutCache.get(key);
-  if(!refresh&&hit&&Date.now()-hit.at<hit.ttl)return hit.value;
+  if(!refresh&&hit&&Array.isArray(hit.value.riverEvidence)&&Date.now()-hit.at<hit.ttl)return hit.value;
   if(layoutPending.has(key))return layoutPending.get(key);
   const request=(async()=>{
     const target=CODEGRAPH_UI_ORIGIN+'/api/layout?'+new URLSearchParams({project,max_nodes:String(budget)});
@@ -189,6 +190,9 @@ async function codegraphLayout(root,maxNodes,refresh=false){
     const value=await response.json();
     if(!value||!Array.isArray(value.nodes)||!Array.isArray(value.edges))throw Error('Code Based Memory layout unavailable.');
     value.project=project;
+    const inventory=await prepareInventory(root);
+    const files=inventory.inventory.filter(entry=>entry.kind==='file').map(entry=>entry.file);
+    value.riverEvidence=await indexedElevationPairs(project,files.slice(0,budget)).catch(()=>[]);
     for(const id of layoutCache.keys())if(id.startsWith(root+'|'))layoutCache.delete(id);
     if(layoutCache.size>=4)layoutCache.delete(layoutCache.keys().next().value);
     layoutCache.set(key,{at:Date.now(),value,ttl:1800000});return value;
@@ -227,10 +231,13 @@ async function resetCodeForestSession(root){
 }
 
 async function callTool(name, args = {}) {
+  if(name==='refresh_project'&&(typeof args.repo!=='string'||!path.isAbsolute(args.repo))){
+    throw Error('absolute_selected_folder_required');
+  }
   let root = rootOf(args);
   if (name === 'start_codeforest_session') return resetCodeForestSession(root);
   if (name === 'refresh_project') {
-    const mode = ['full','moderate','fast'].includes(String(args.mode)) ? String(args.mode) : 'full';
+    const mode = args.mode ?? 'full';
     const index = await refreshIndex(root, mode);
     for (const key of [...layoutCache.keys()]) if (key.startsWith(root + '|')) layoutCache.delete(key);
     await prepareInventory(root, true);
@@ -445,7 +452,9 @@ export function codeForestApi() {
             const allowed=new Set((await prepareInventory(root)).inventory.map(f=>f.file));
             const nodes=layout.nodes.filter(n=>n.file_path&&allowed.has(n.file_path.replaceAll('\\','/')));
             const ids=new Set(nodes.map(n=>n.id));
-            send(res,200,{nodes,edges:layout.edges.filter(e=>ids.has(e.source)&&ids.has(e.target)),project:layout.project,total_nodes:layout.total_nodes,repo:root});
+            const riverEvidence=layout.riverEvidence?.filter(([a,b])=>allowed.has(a)&&allowed.has(b))||[];
+            const elevationPairs=[...new Map(riverEvidence.map(([a,b])=>[a+'\0'+b,[a,b]])).values()];
+            send(res,200,{nodes,edges:layout.edges.filter(e=>ids.has(e.source)&&ids.has(e.target)),elevationPairs,riverEvidence,project:layout.project,total_nodes:layout.total_nodes,repo:root});
             return;
           }
           if (url.pathname === '/api/codeforest/assessments' && req.method === 'POST') {
@@ -589,7 +598,8 @@ export function codeForestApi() {
             if (m.method && String(m.method).startsWith('notifications/')) { res.statusCode = 202; res.end(); return; }
             if (m.method === 'tools/list') {
               const catalog = tools.map(([name, description, properties]) => ({
-                name, description, inputSchema: { type: 'object', properties, additionalProperties: true },
+                name, description, inputSchema: { type: 'object', properties,
+                  ...(name==='refresh_project'?{required:['repo'],additionalProperties:false}:{additionalProperties:true}) },
                 annotations: toolAnnotations(name),
               }));
               send(res, 200, { jsonrpc: '2.0', id: m.id, result: { tools: catalog } });

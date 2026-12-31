@@ -1015,13 +1015,14 @@ function Repository({switchFolder,sessionId,sessionTitle,liveWork,film,hostRevis
       <main className="dg-main"><WorkspaceLayout inspector className="dg-graph-view" contentClassName="dg-stage" contentLabel="CodeForest graph" sideLabel="Inspector" side={panel}>
         <GraphPaperBackground background={appearance.background} intensity={appearance.paperIntensity}/>
         {projection&&<GraphCanvas sortBy={sortBy} colorBy={colorBy} root={root!} projection={projection} visible={visible} pan={pan} lens={lens} prefs={presenting?{...appearance,showLabels:proposalLabels}:appearance} freeze={freeze||!!editing}
+          indexedRivers={showEdges&&!hideLinks.has('Imports')&&!hideLinks.has('Code Based Memory context')&&!range?.isolate}
           centerFile={centerFile} compass={compass} pose={pose} range={range} onGesture={remember}
           onFrame={id=>{remember();setFollow(false);focus('neighborhood',id);}}
           node={nodeId} edge={linkId} symbol={symbol} camera={camera} checked={plan?result.planned:checked} hasPlan={!!plan} inspected={signals.inspected}
           changes={edits} fresh={signals.fresh} activity={activity} writing={activityEdits} reading={activityReads} written={activityWritten}
           newFiles={newFiles} flash={signals.flash} verification={verification?.statuses}
           onSelect={openNode} onLink={pickLink} onDetail={selectDetail}
-          onBackground={()=>{if(!editing){remember();if(!impact)setAnchors([]);clearSelection();}}} onManual={()=>setFollow(false)}/>}
+          onBackground={()=>{if(!editing){remember();if(!impact)setAnchors([]);clearSelection();setOpen(false);}}} onManual={()=>setFollow(false)}/>}
         {projection&&<GraphNavigation compass={compass} go={navigate} value={filters} update={adjust} maximum={walk.max} ticks={filters.mode==='strength'?new Map():walk.levels}/>}
         {noData&&<div className="dg-empty"><span>{noData}</span></div>}
       </WorkspaceLayout></main>

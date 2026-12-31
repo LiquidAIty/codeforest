@@ -10,6 +10,7 @@ import { LiquidFilmSettings, useLiquidFilmAppearance } from './LiquidFilmSetting
 import { useCodeForestPrefs, type MaterialColors } from './codeforestPreferences';
 
 const COLOR_ROWS: Array<{ key: keyof MaterialColors; label: string }> = [
+  { key: 'river', label: 'Relationship rivers' },
   { key: 'entity', label: 'Entity' }, {key:'python',label:'Python'}, { key: 'typescript', label: 'TypeScript' },{key:'tsx',label:'TSX'}, {key:'js',label:'JavaScript'},
   {key:'css',label:'CSS'}, {key:'html',label:'HTML'}, {key:'json',label:'JSON'}, {key:'other',label:'Other code'}, {key:'config',label:'Config'}, { key: 'markdown', label: 'Markdown' },
 ];
@@ -96,6 +97,7 @@ export default function SettingsView({repo,view,busy,refresh,switchFolder}:{swit
         <label className="dg-pref-color"><span>Background</span><input className="cf-hex" aria-label="Background hex" key={prefs.background} defaultValue={prefs.background} onBlur={e=>{if(/^#[0-9a-f]{6}$/i.test(e.target.value))updatePrefs({background:e.target.value});}}/><input type="color" aria-label="Background color" value={prefs.background} onChange={event => updatePrefs({ background: event.target.value })} /></label>
         <RangeRow label="Node size" value={prefs.nodeSize} min={30} max={200} display={prefs.nodeSize+'%'} onChange={nodeSize=>updatePrefs({nodeSize})}/>
         <RangeRow label="Relationship arrows" value={prefs.markers} min={0} max={200} display={prefs.markers?prefs.markers+'%':'Off'} onChange={markers=>updatePrefs({markers})}/>
+        <RangeRow label="River thickness" value={prefs.riverThickness} min={50} max={200} display={prefs.riverThickness+'%'} onChange={riverThickness=>updatePrefs({riverThickness})}/>
         <RangeRow label="Label size" value={prefs.labelSize} min={9} max={22} display={prefs.labelSize+' px'} onChange={labelSize=>updatePrefs({labelSize})}/>
         <RangeRow label="Node illumination"  value={prefs.illumination} min={0} max={100} display={`${prefs.illumination}%`} onChange={value => updatePrefs({ illumination: value })} />
         <RangeRow label="Edge opacity" value={prefs.edgeOpacity} min={0} max={100} display={`${prefs.edgeOpacity}%`} onChange={value => updatePrefs({ edgeOpacity: value })} />
@@ -104,7 +106,7 @@ export default function SettingsView({repo,view,busy,refresh,switchFolder}:{swit
           <label><input type="checkbox" checked={prefs.transitions} onChange={event => updatePrefs({ transitions: event.target.checked })} />Transitions</label>
         </div>
       </section>
-      <details><summary>Colors by file type</summary>
+      <details><summary>Colors</summary>
         <div className="dg-pref-colors">
           {COLOR_ROWS.map(row => <label key={row.key} className="dg-pref-color">
             <span>{row.label}</span>

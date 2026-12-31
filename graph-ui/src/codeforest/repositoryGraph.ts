@@ -12,7 +12,8 @@ export type Inventory={
   bundle:EntityBundle;tests:TestEntry[];summaries:EntitySummary[];
   documents:Array<{file:string;kind?:string;title?:string;entities:string[];links:{kind:string;target:string;lines:number[]}[]}>;
 };
-export type NativeGraph=GraphData & {repo:string;project:string};
+export type NativeGraph=GraphData & {repo:string;project:string;elevationPairs?: Array<[string,string]>;
+  riverEvidence?: Array<[string,string,'CALLS'|'IMPORTS']>};
 type Dep=NonNullable<EntityBundle['structural']>['edges'][number];
 export const normalize=(path:string)=>path.replaceAll('\\','/').replace(/^\.\//,'');
 export const fileType=(entry:Entry):FileType=>{
@@ -193,7 +194,21 @@ export function projectFiles(input:Inventory, native:NativeGraph|null, missing:G
     }
     relate(l);
   }
-  return {graph,byId,byFile,byNative,owner,edges,related,curated,bundle:graphBundle,
+  const resolvePair=(a:string,b:string):[string,string]|undefined=>{
+    const source=resolve(a), target=resolve(b);
+    if (!source || !target) return;
+    const from=fileNodeId(source), to=fileNodeId(target);
+    if(from!==to&&byId.has(from)&&byId.has(to))return [from,to];
+  };
+  const elevationPairs = (native?.elevationPairs || []).flatMap(([a,b])=>{
+    const pair=resolvePair(a,b);
+    return pair?[pair]:[];
+  });
+  const riverEvidence = (native?.riverEvidence || []).flatMap(([a,b,kind]):Array<[string,string,'CALLS'|'IMPORTS']>=>{
+    const pair=resolvePair(a,b);
+    return pair?[[...pair,kind]]:[];
+  });
+  return {graph,byId,byFile,byNative,owner,edges,related,curated,bundle:graphBundle,elevationPairs,riverEvidence,
     unmatched:[...curated].filter(p=>!byFile.has(p)),byPath};
 }
 export type Projection=ReturnType<typeof projectFiles>;
