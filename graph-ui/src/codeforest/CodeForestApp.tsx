@@ -1012,16 +1012,6 @@ function Repository({switchFolder,sessionId,sessionTitle,liveWork,film,hostRevis
   </>;
   return <WorkspaceFilm projectId={root||'codeforest'} hostFilm={film} className="dg-root" data-testid="codeforest-root" data-dg-motion={appearance.transitions?'on':'off'}>
     <InspectorPanelContext.Provider value={{open,wide,toggleWide:()=>setWide(v=>!v),onOpen:()=>setOpen(true),onClose:()=>setOpen(false)}}>
-      <nav className="dg-rail" aria-label="CodeForest navigation">
-        <button className={'dg-rail-repo'+(open?' is-active':'')} data-wall-grip="" aria-label="CodeForest Inspector" aria-expanded={open}
-          onClick={()=>{
-            if(node||link||structuralEdge){clearSelection();setOpen(true);}
-            else setOpen(v=>!v);
-          }} title="CodeForest Inspector"><svg viewBox="0 0 64 64" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M32 4.5L55.5 18V46L32 59.5L8.5 46V18Z" strokeWidth="4.75"/>
-          <path d="M29 20L25 44 M39 20L35 44 M21 27H44 M20 37H43" strokeWidth="4.1"/>
-        </svg></button>
-      </nav>
       <main className="dg-main"><WorkspaceLayout inspector className="dg-graph-view" contentClassName="dg-stage" contentLabel="CodeForest graph" sideLabel="Inspector" side={panel}>
         <GraphPaperBackground background={appearance.background} intensity={appearance.paperIntensity}/>
         {projection&&<GraphCanvas sortBy={sortBy} colorBy={colorBy} root={root!} projection={projection} visible={visible} pan={pan} lens={lens} prefs={presenting?{...appearance,showLabels:proposalLabels}:appearance} freeze={freeze||!!editing}

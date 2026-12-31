@@ -19,10 +19,10 @@ export default function WorkspaceLayout({
     return <div data-inspector-canvas="" className={`dg-workspace is-inspector-surface ${className}`.trim()}>
       <section className={`dg-workspace-content ${contentClassName}`.trim()} aria-label={contentLabel}>{children}</section>
       <RightGlassDrawer
-        isOpen={panel.open} title="" onClose={panel.onClose}
+        isOpen={panel.open} title="" onClose={panel.onClose} onOpen={panel.onOpen}
         compact wide={panel.wide} toggleWide={panel.toggleWide} storageKey="codeforest.inspector.v2" defaultWidth={240} minWidth={218} maxWidth={Number.MAX_SAFE_INTEGER}
         top={42} right={8} bottom={12} zIndex={30} maxHeight={332} collapsedLabel={null} openAriaLabel="Inspector"
-        gripSide="left" gripPlacement="top"
+        gripSide="right"
         dataTestId="codeforest-inspector">
         {side}
       </RightGlassDrawer>

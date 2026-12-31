@@ -2,7 +2,8 @@
 // Relationship: Reads existing CBM index data without managing its lifecycle.
 import fs from 'node:fs';
 import path from 'node:path';
-import {spawn} from 'node:child_process';
+import {spawn,execFile} from 'node:child_process';
+import {promisify} from 'node:util';
 import {createInterface} from 'node:readline';
 
 const projects=new Map();
@@ -86,6 +87,19 @@ export async function indexedFiles(root){
   return files;
 }
 
+/** Reindex the selected worktree through Codebase Memory's index_repository tool and drop cached discovery. */
+export async function refreshIndex(root,mode='full'){
+  const key=canonical(root);
+  if(!['full','moderate','fast'].includes(mode))throw Error('invalid_index_mode');
+  projects.delete(key);
+  try{
+    const {stdout}=await promisify(execFile)(process.env.CODEGRAPH_CLI||'codebase-memory-mcp',
+      ['cli','--json','index_repository','--repo-path',root,'--mode',mode],
+      {windowsHide:true,maxBuffer:16*1024*1024,timeout:900000});
+    let value;try{value=JSON.parse(stdout);}catch{value={text:String(stdout).slice(0,8000)};}
+    return value;
+  }finally{projects.delete(key);}
+}
 // Results come from CodeGraph's structured tool output. Only the active view receives file and symbol references.
 export async function searchIndex(root, {query,mode='code',limit=50,offset=0,direction}) {
   query=String(query||'').trim();

@@ -33170,6 +33170,7 @@ window.__ModuleLoader__.load({
               isOpen: panel.open,
               title: "",
               onClose: panel.onClose,
+              onOpen: panel.onOpen,
               compact: true,
               wide: panel.wide,
               toggleWide: panel.toggleWide,
@@ -33184,8 +33185,7 @@ window.__ModuleLoader__.load({
               maxHeight: 332,
               collapsedLabel: null,
               openAriaLabel: "Inspector",
-              gripSide: "left",
-              gripPlacement: "top",
+              gripSide: "right",
               dataTestId: "codeforest-inspector",
               children: side
             })
@@ -37243,128 +37243,88 @@ window.__ModuleLoader__.load({
         className: "dg-root",
         "data-testid": "codeforest-root",
         "data-dg-motion": appearance.transitions ? "on" : "off",
-        children: /* @__PURE__ */ jsx_runtime18.jsxs(InspectorPanelContext.Provider, {
+        children: /* @__PURE__ */ jsx_runtime18.jsx(InspectorPanelContext.Provider, {
           value: { open, wide, toggleWide: () => setWide((v) => !v), onOpen: () => setOpen(true), onClose: () => setOpen(false) },
-          children: [
-            /* @__PURE__ */ jsx_runtime18.jsx("nav", {
-              className: "dg-rail",
-              "aria-label": "CodeForest navigation",
-              children: /* @__PURE__ */ jsx_runtime18.jsx("button", {
-                className: "dg-rail-repo" + (open ? " is-active" : ""),
-                "data-wall-grip": "",
-                "aria-label": "CodeForest Inspector",
-                "aria-expanded": open,
-                onClick: () => {
-                  if (node || link || structuralEdge) {
-                    clearSelection();
-                    setOpen(true);
-                  } else
-                    setOpen((v) => !v);
-                },
-                title: "CodeForest Inspector",
-                children: /* @__PURE__ */ jsx_runtime18.jsxs("svg", {
-                  viewBox: "0 0 64 64",
-                  width: "22",
-                  height: "22",
-                  "aria-hidden": "true",
-                  fill: "none",
-                  stroke: "currentColor",
-                  strokeLinecap: "round",
-                  strokeLinejoin: "round",
-                  children: [
-                    /* @__PURE__ */ jsx_runtime18.jsx("path", {
-                      d: "M32 4.5L55.5 18V46L32 59.5L8.5 46V18Z",
-                      strokeWidth: "4.75"
-                    }),
-                    /* @__PURE__ */ jsx_runtime18.jsx("path", {
-                      d: "M29 20L25 44 M39 20L35 44 M21 27H44 M20 37H43",
-                      strokeWidth: "4.1"
-                    })
-                  ]
-                })
-              })
-            }),
-            /* @__PURE__ */ jsx_runtime18.jsx("main", {
-              className: "dg-main",
-              children: /* @__PURE__ */ jsx_runtime18.jsxs(WorkspaceLayout, {
-                inspector: true,
-                className: "dg-graph-view",
-                contentClassName: "dg-stage",
-                contentLabel: "CodeForest graph",
-                sideLabel: "Inspector",
-                side: panel,
-                children: [
-                  /* @__PURE__ */ jsx_runtime18.jsx(GraphPaperBackground, {
-                    background: appearance.background,
-                    intensity: appearance.paperIntensity
-                  }),
-                  projection && /* @__PURE__ */ jsx_runtime18.jsx(GraphCanvas, {
-                    sortBy,
-                    colorBy,
-                    root,
-                    projection,
-                    visible,
-                    pan,
-                    lens,
-                    prefs: presenting ? { ...appearance, showLabels: proposalLabels } : appearance,
-                    freeze: freeze || !!editing,
-                    centerFile,
-                    compass,
-                    pose,
-                    range,
-                    onGesture: remember,
-                    onFrame: (id) => {
+          children: /* @__PURE__ */ jsx_runtime18.jsx("main", {
+            className: "dg-main",
+            children: /* @__PURE__ */ jsx_runtime18.jsxs(WorkspaceLayout, {
+              inspector: true,
+              className: "dg-graph-view",
+              contentClassName: "dg-stage",
+              contentLabel: "CodeForest graph",
+              sideLabel: "Inspector",
+              side: panel,
+              children: [
+                /* @__PURE__ */ jsx_runtime18.jsx(GraphPaperBackground, {
+                  background: appearance.background,
+                  intensity: appearance.paperIntensity
+                }),
+                projection && /* @__PURE__ */ jsx_runtime18.jsx(GraphCanvas, {
+                  sortBy,
+                  colorBy,
+                  root,
+                  projection,
+                  visible,
+                  pan,
+                  lens,
+                  prefs: presenting ? { ...appearance, showLabels: proposalLabels } : appearance,
+                  freeze: freeze || !!editing,
+                  centerFile,
+                  compass,
+                  pose,
+                  range,
+                  onGesture: remember,
+                  onFrame: (id) => {
+                    remember();
+                    setFollow(false);
+                    focus("neighborhood", id);
+                  },
+                  node: nodeId,
+                  edge: linkId,
+                  symbol,
+                  camera,
+                  checked: plan ? result.planned : checked,
+                  hasPlan: !!plan,
+                  inspected: signals.inspected,
+                  changes: edits,
+                  fresh: signals.fresh,
+                  activity,
+                  writing: activityEdits,
+                  reading: activityReads,
+                  written: activityWritten,
+                  newFiles,
+                  flash: signals.flash,
+                  verification: verification?.statuses,
+                  onSelect: openNode,
+                  onLink: pickLink,
+                  onDetail: selectDetail,
+                  onBackground: () => {
+                    if (!editing) {
                       remember();
-                      setFollow(false);
-                      focus("neighborhood", id);
-                    },
-                    node: nodeId,
-                    edge: linkId,
-                    symbol,
-                    camera,
-                    checked: plan ? result.planned : checked,
-                    hasPlan: !!plan,
-                    inspected: signals.inspected,
-                    changes: edits,
-                    fresh: signals.fresh,
-                    activity,
-                    writing: activityEdits,
-                    reading: activityReads,
-                    written: activityWritten,
-                    newFiles,
-                    flash: signals.flash,
-                    verification: verification?.statuses,
-                    onSelect: openNode,
-                    onLink: pickLink,
-                    onDetail: selectDetail,
-                    onBackground: () => {
-                      if (!editing) {
-                        remember();
-                        if (!impact)
-                          setAnchors([]);
-                        clearSelection();
-                      }
-                    },
-                    onManual: () => setFollow(false)
-                  }),
-                  projection && /* @__PURE__ */ jsx_runtime18.jsx(GraphNavigation, {
-                    compass,
-                    go: navigate,
-                    value: filters,
-                    update: adjust,
-                    maximum: walk.max,
-                    ticks: filters.mode === "strength" ? new Map : walk.levels
-                  }),
-                  noData && /* @__PURE__ */ jsx_runtime18.jsx("div", {
-                    className: "dg-empty",
-                    children: /* @__PURE__ */ jsx_runtime18.jsx("span", {
-                      children: noData
-                    })
+                      if (!impact)
+                        setAnchors([]);
+                      clearSelection();
+                    }
+                  },
+                  onManual: () => setFollow(false)
+                }),
+                projection && /* @__PURE__ */ jsx_runtime18.jsx(GraphNavigation, {
+                  compass,
+                  go: navigate,
+                  value: filters,
+                  update: adjust,
+                  maximum: walk.max,
+                  ticks: filters.mode === "strength" ? new Map : walk.levels
+                }),
+                noData && /* @__PURE__ */ jsx_runtime18.jsx("div", {
+                  className: "dg-empty",
+                  children: /* @__PURE__ */ jsx_runtime18.jsx("span", {
+                    children: noData
                   })
-                ]
-              })
+                })
+              ]
             })
-          ]
+          })
         })
       });
     }

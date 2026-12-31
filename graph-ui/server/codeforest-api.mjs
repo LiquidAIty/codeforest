@@ -18,7 +18,7 @@ import {workbenchAsset} from './workbench-assets.mjs';
 import {readEditor,saveEditor,createPage,analyzePython,readImage} from './editor.mjs';
 import {connectedView, openView, closeViews, reportSelection, visualTools, visualTool, emit } from './visual.mjs';
 import { buildInfo } from './build-info.mjs';
-import { openIndex, releaseIndexes, searchIndex } from './codegraph-session.mjs';
+import { openIndex, releaseIndexes, searchIndex, refreshIndex } from './codegraph-session.mjs';
 import { activeRepository, repositoryFor } from './active-repo.mjs';
 import { prepareInventory, privatePath, allowedIndexedPaths, repositoryGraph, listEntities, getEntity, getFileContext, getDocumentContext, searchKnowledge, validateKnowledge, listDocuments, knowledge } from './knowledge.mjs';
 import { compareGit, gitRefs, reviewFile, pollStatus, gitStatus, gitDiff, gitLog, reviewChange, runGit } from './git-tools.mjs';
@@ -92,6 +92,7 @@ const tools = [
     reviewer: { type: 'string', description: 'Optional reviewer name or harness label.' },
   }],
   ['start_codeforest_session', 'Start a new CodeForest session: drop all of this repository\'s CodeForest session data — requests, verification receipts, review handoffs, recorded test evidence and activity. A new coder calls this first, then scopes its plan with focus_files action propose. Destructive; call when the user asks to reset CodeForest or start a new session.', { repo: repoProperty }],
+  ['refresh_project', 'Refresh Project: re-index this repository with Code Based Memory, drop its cached inventory and layout, and reload the CodeForest graph. Explicit action only — never runs on a timer.', { repo: repoProperty, mode: { type: 'string', enum: ['full','moderate','fast'], description: 'Code Based Memory index mode. Default full.' } }],
 ];
 
 const readOnlyTools = new Set([
@@ -105,7 +106,7 @@ const readOnlyTools = new Set([
 function toolAnnotations(name) {
   if (readOnlyTools.has(name)) return { readOnlyHint: true, destructiveHint: false };
   // These reads also publish an investigation event to the open graph.
-  if (name === 'read_source' || name === 'search_cbm' || name === 'publish_review_findings') {
+  if (name === 'read_source' || name === 'search_cbm' || name === 'publish_review_findings' || name === 'refresh_project') {
     return { readOnlyHint: false, destructiveHint: false };
   }
   // Focus can replace a proposal or finish an armed test run. Repository tests execute local code.
@@ -228,6 +229,14 @@ async function resetCodeForestSession(root){
 async function callTool(name, args = {}) {
   let root = rootOf(args);
   if (name === 'start_codeforest_session') return resetCodeForestSession(root);
+  if (name === 'refresh_project') {
+    const mode = ['full','moderate','fast'].includes(String(args.mode)) ? String(args.mode) : 'full';
+    const index = await refreshIndex(root, mode);
+    for (const key of [...layoutCache.keys()]) if (key.startsWith(root + '|')) layoutCache.delete(key);
+    await prepareInventory(root, true);
+    emit(root, { kind: 'graph-sync', inventoryReady: true });
+    return { repo: root, refreshed: true, mode, index };
+  }
   if (visualTools.some(([tool]) => tool === name)) {
     if(name==='focus_files'&&args.action!=='review')await prepareInventory(root);
     return visualTool(root,name,args);
