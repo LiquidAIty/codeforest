@@ -90,7 +90,8 @@ test('start_codeforest_session is an MCP tool that drops all session data for on
 
   const entry=codeForestTools.find(([name])=>name==='start_codeforest_session');
   assert.ok(entry,'the shared MCP catalog exposes start_codeforest_session');
-  assert.match(entry[1],/Drop all CodeForest session data/);
+  assert.match(entry[1],/Start a new CodeForest session/);
+  assert.match(entry[1],/new coder calls this first/);
   assert.deepEqual(Object.keys(entry[2]),['repo']);
 
   const result=await callCodeForestTool('start_codeforest_session',{repo:root});

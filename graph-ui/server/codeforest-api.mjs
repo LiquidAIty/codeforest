@@ -91,7 +91,7 @@ const tools = [
     summary: { type: 'string', description: 'Optional reviewer summary.' },
     reviewer: { type: 'string', description: 'Optional reviewer name or harness label.' },
   }],
-  ['start_codeforest_session', 'Drop all CodeForest session data for this repository and start a new session: clears requests, verification receipts, review handoffs, recorded test evidence and activity. Destructive; call only when the user asks to reset CodeForest or start a new CodeForest session.', { repo: repoProperty }],
+  ['start_codeforest_session', 'Start a new CodeForest session: drop all of this repository\'s CodeForest session data — requests, verification receipts, review handoffs, recorded test evidence and activity. A new coder calls this first, then scopes its plan with focus_files action propose. Destructive; call when the user asks to reset CodeForest or start a new session.', { repo: repoProperty }],
 ];
 
 const readOnlyTools = new Set([
@@ -214,18 +214,20 @@ function auditRepository(root) {
   };
 }
 
+async function resetCodeForestSession(root){
+  const binding=connectionFor(root);
+  if(!binding)throw Error('repository_not_connected');
+  let cleared;
+  try{cleared=(await localConnection(root,{action:'reset'})).cleared;}
+  catch{cleared=clearCodeForestSession(root,binding.repositoryId);}
+  const activitySources=clearWorkspaceActivity(root);
+  emit(root,{kind:'activity',work:null});
+  return {repositoryId:binding.repositoryId,started:true,cleared:{...cleared,activitySources}};
+}
+
 async function callTool(name, args = {}) {
   let root = rootOf(args);
-  if (name === 'start_codeforest_session') {
-    const binding=connectionFor(root);
-    if(!binding)throw Error('repository_not_connected');
-    let cleared;
-    try{cleared=(await localConnection(root,{action:'reset'})).cleared;}
-    catch{cleared=clearCodeForestSession(root,binding.repositoryId);}
-    const activitySources=clearWorkspaceActivity(root);
-    emit(root,{kind:'activity',work:null});
-    return {repositoryId:binding.repositoryId,started:true,cleared:{...cleared,activitySources}};
-  }
+  if (name === 'start_codeforest_session') return resetCodeForestSession(root);
   if (visualTools.some(([tool]) => tool === name)) {
     if(name==='focus_files'&&args.action!=='review')await prepareInventory(root);
     return visualTool(root,name,args);
@@ -536,6 +538,15 @@ export function codeForestApi() {
           }
           if (url.pathname === '/api/codeforest/events' && req.method==='GET') {
             openView(rootOf({},url),url.searchParams.get('view'),res);return;
+          }
+          if (url.pathname === '/api/codeforest/session/reset' && req.method === 'POST') {
+            if(!origin||!(origin==='http://'+req.headers.host||/^(?:(?:dsh|app|deepseek):\/\/[\w.-]+|dsh-app:\/\/app)$/.test(origin))
+              ||!url.searchParams.has('repo')||!req.headers['content-type']?.startsWith('application/json')){
+              send(res,403,{error:'Use the local CodeForest Inspector.'});return;
+            }
+            const root=rootOf({},url);
+            if(!connectedView(root,req.headers['x-codeforest-view'])){send(res,403,{error:'Reopen the graph.'});return;}
+            send(res,200,await resetCodeForestSession(root));return;
           }
           if (url.pathname === '/api/codeforest/activity' && req.method==='GET') {
             send(res,200,{ok:true,work:getWorkspaceActivity(rootOf({},url))});return;

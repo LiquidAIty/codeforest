@@ -31,7 +31,23 @@ export default function SettingsView({repo,view,busy,refresh,switchFolder}:{swit
   const [preview,setPreview]=useState<RepoInfo|null>(null);
   const [problem,setProblem]=useState('');
   const [choosing,setChoosing]=useState(false);
+  const [resetting,setResetting]=useState(false);
+  const [resetMessage,setResetMessage]=useState('');
+  const [resetError,setResetError]=useState('');
   useEffect(()=>setPath(repo?.root||''),[repo?.root]);
+  async function resetCodeForest(){
+    if(!repo?.root||resetting)return;
+    if(!window.confirm('Drop all CodeForest session data for this repository?'))return;
+    setResetting(true);setResetMessage('');setResetError('');
+    try{
+      const response=await fetch(apiUrl('/api/codeforest/session/reset'),{method:'POST',headers:{'content-type':'application/json','x-codeforest-view':view},body:'{}'});
+      const result=await response.json();
+      if(!response.ok)throw Error(result.error||'Reset unavailable.');
+      setResetMessage('CodeForest session reset.');
+      refresh();
+    }catch(error){setResetError(error instanceof Error?error.message:'Reset unavailable.');}
+    finally{setResetting(false);}
+  }
   async function resolveFolder(folder:string){
     setPreview(null);setProblem('');setPath(folder);
     try{
@@ -100,6 +116,12 @@ export default function SettingsView({repo,view,busy,refresh,switchFolder}:{swit
           </label>)}
         </div>
       </details>
+    </details>
+    <details><summary>Reset CodeForest</summary>
+      <p>Drop this repository's CodeForest session: requests, review handoffs, test evidence and activity. The code graph and files stay.</p>
+      <button type="button" className="dg-button" disabled={resetting||busy||!repo?.root} onClick={()=>void resetCodeForest()}>{resetting?'Resetting…':'Reset CodeForest'}</button>
+      {resetMessage&&<p role="status">{resetMessage}</p>}
+      {resetError&&<p role="alert" className="dg-error">{resetError}</p>}
     </details>
     <div className="dg-settings-actions"><button type="button" className="dg-button" onClick={resetDefaults}>Restore appearance defaults</button></div>
   </div>;

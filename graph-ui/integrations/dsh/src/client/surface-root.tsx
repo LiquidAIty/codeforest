@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Application from "../../../../src/codeforest/CodeForestApp";
-import { bindWorkspace } from "../../../../src/codeforest/api";
+import { apiUrl, bindWorkspace } from "../../../../src/codeforest/api";
 import { notifyCodeForestWorkspace } from "./workspace-lifecycle.ts";
 import { readTrajectoryWork } from "./trajectory-work.ts";
 
@@ -70,6 +70,21 @@ export function SurfaceRoot({ useTabInfo, useSessions, useTrajectory, sessionId 
     notifyCodeForestWorkspace();
     return () => { notifyCodeForestWorkspace(); };
   }, [expanded, tabVisible]);
+
+  useEffect(() => {
+    if (!expanded || !tabVisible || !sessionId || !sessionDirectory) return;
+    const url = apiUrl("/api/codeforest/dsh-surface");
+    const token = crypto.randomUUID();
+    const write = (id: string | null) => fetch(url, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ token, sessionId: id }),
+      keepalive: id === null,
+    }).catch(() => {});
+    void write(sessionId);
+    const timer = window.setInterval(() => { void write(sessionId); }, 5000);
+    return () => { window.clearInterval(timer); void write(null); };
+  }, [expanded, tabVisible, sessionId, sessionDirectory]);
 
   useLayoutEffect(() => {
     const host = hostRef.current;

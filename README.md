@@ -19,7 +19,7 @@ An adapter can associate a tool event with exact worktree file paths. Those path
 
 Other coders can use the portable MCP manifest if their host supports MCP. Automatic Activity and camera following also require a host adapter that supplies its own public events. MCP registration alone provides the repository tools.
 
-CodeForest keeps one coder session per repository. When a session goes stale, the new coder can call the repository MCP tool `start_codeforest_session` to drop all CodeForest session data for that repository — requests, verification receipts, review handoffs, recorded test evidence and activity — and start over. The code graph and repository files are untouched, and other repositories keep their data.
+CodeForest keeps one coder session per repository. A new coder calls the repository MCP tool `start_codeforest_session` first to drop all CodeForest session data for that repository — requests, verification receipts, review handoffs, recorded test evidence and activity — then scopes its plan with `focus_files` action propose. The human can do the same in Settings → Reset CodeForest. The code graph and repository files are untouched, and other repositories keep their data.
 
 ## Goal and PromptSpec
 

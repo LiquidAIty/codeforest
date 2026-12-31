@@ -1,5 +1,5 @@
 window.__DSH_REACT_SURFACE_STYLES__ ??= Object.create(null);
-window.__DSH_REACT_SURFACE_STYLES__["codeforest.split"] = "/* integrations/dsh/src/client/surface.css */\n.codeforest-surface {\n  overflow: hidden;\n  width: 100%;\n  height: 100%;\n  min-height: 0;\n}\n\n:host {\n  --dsh-surface-background: transparent !important;\n}\n\n#dsh-react-surface-root {\n  width: 100%;\n  min-width: 0;\n  height: 100%;\n  min-height: 0;\n  background: none !important;\n}\n\n.codeforest-surface .dg-root {\n  background: none !important;\n}\n\n.codeforest-surface .dg-rail {\n  background: none !important;\n  border-left-color: #0000 !important;\n}\n\n.codeforest-surface .dg-cats {\n  backdrop-filter: blur(8px) saturate(112%);\n  background: #0b0e1224 !important;\n}\n\n.codeforest-surface .dg-stage, .codeforest-surface .dg-empty {\n  background: none !important;\n}\n\n/* src/codeforest/CodeForestApp.css */\n:root, :host {\n  --dg-bg: #0b0e12;\n  --dg-bg-2: #11161d;\n  --dg-panel: #11161dc7;\n  --dg-line: #a7b0ba29;\n  --dg-line-strong: #a7b0ba4d;\n  --dg-text: #f5f7fa;\n  --dg-muted: #a7b0ba;\n  --dg-faint: #6f7a85;\n  --dg-green: #60d995;\n  --dg-emerald: #2ba877;\n  --dg-mint: #98f3bd;\n  --dg-teal: #79b9c0;\n  --dg-danger: #f08b8b;\n  --dg-sans: \"Public Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif;\n  --dg-mono: \"Cascadia Code\", Consolas, \"SFMono-Regular\", Menlo, monospace;\n  --buncss-light: ;\n  --buncss-dark: initial;\n  color-scheme: dark;\n}\n\nhtml, body, #root {\n  height: 100%;\n  margin: 0;\n}\n\nbody {\n  background: var(--dg-bg);\n  overflow: hidden;\n}\n\n* {\n  box-sizing: border-box;\n}\n\nbutton, input {\n  font-family: inherit;\n}\n\nbutton:focus-visible {\n  outline: 1px solid var(--dg-mint);\n  outline-offset: 1px;\n}\n\ninput:focus-visible {\n  outline: 1px solid var(--dg-mint);\n  outline-offset: 1px;\n}\n\n*::-webkit-scrollbar {\n  width: 7px;\n  height: 7px;\n}\n\n*::-webkit-scrollbar-thumb {\n  background: #a7b0ba38;\n  border-radius: 4px;\n}\n\n*::-webkit-scrollbar-thumb:hover {\n  background: #a7b0ba57;\n}\n\n*::-webkit-scrollbar-track {\n  background: none;\n}\n\n.dg-root {\n  display: flex;\n  overflow: hidden;\n  background: linear-gradient(#a7b0ba07 1px, transparent 1px) 0 0 / 28px 28px, linear-gradient(90deg, #a7b0ba07 1px, transparent 1px) 0 0 / 28px 28px, radial-gradient(1200px 600px at 64% -12%, #2ba87729, transparent 62%), radial-gradient(900px 520px at 102% 104%, #60d9950f, transparent 62%), var(--dg-bg);\n  color: var(--dg-text);\n  font: 12.5px / 1.5 var(--dg-sans);\n  flex-direction: row-reverse;\n  width: 100%;\n  height: 100%;\n}\n\n.dg-rail {\n  display: flex;\n  background: none;\n  border-left: 1px solid #a7b0ba1a;\n  flex-direction: column;\n  flex: 0 0 44px;\n  align-items:  center;\n  gap: 16px;\n  width: 44px;\n  min-height: 0;\n  padding: 11px 0 10px;\n}\n\n.dg-rail-repo {\n  display: flex;\n  color: var(--dg-green);\n  opacity: .84;\n  cursor: pointer;\n  background: none;\n  border: 1px solid #0000;\n  border-radius: 8px;\n  flex: none;\n  justify-content: center;\n  align-items:  center;\n  width: 32px;\n  height: 32px;\n  padding: 0;\n  transition: background-color .14s, color .14s, border-color .14s;\n}\n\n.dg-rail-repo:hover, .dg-rail-repo.is-active {\n  opacity: 1;\n  color: var(--dg-mint);\n  background: #60d99514;\n  border-color: #60d9953d;\n}\n\n.dg-rail-nav {\n  display: flex;\n  flex-direction: column;\n  gap: 3px;\n}\n\n.dg-rail-button {\n  display: flex;\n  color: var(--dg-faint);\n  cursor: pointer;\n  background: none;\n  border: 1px solid #0000;\n  border-radius: 8px;\n  justify-content: center;\n  align-items:  center;\n  width: 32px;\n  height: 32px;\n  padding: 0;\n  transition: background-color .14s, color .14s, border-color .14s;\n}\n\n.dg-rail-button:hover {\n  color: var(--dg-mint);\n  border-color: var(--dg-line);\n  background: #a7b0ba0d;\n}\n\n.dg-rail-button.is-active {\n  color: var(--dg-mint);\n  background: #60d9951a;\n  border-color: #60d9953d;\n}\n\n.dg-main {\n  display: flex;\n  flex: 1;\n  min-width: 0;\n  min-height: 0;\n}\n\n.dg-workspace {\n  position: relative;\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) var(--dg-workspace-side-width, 272px);\n  overflow: hidden;\n  flex: 1;\n  min-width: 0;\n  min-height: 0;\n}\n\n.dg-workspace.is-inspector-surface, .dg-workspace.is-inspector-closed {\n  grid-template-columns: minmax(0, 1fr);\n}\n\n.dg-inspector-resize {\n  position: absolute;\n  top: 0;\n  bottom: 0;\n  right: var(--dg-workspace-side-width, 272px);\n  z-index: 40;\n  cursor: col-resize;\n  touch-action: none;\n  width: 6px;\n  margin-right: -3px;\n}\n\n.dg-inspector-resize:hover {\n  outline: none;\n  background: #60d99547;\n}\n\n.dg-inspector-resize:focus-visible {\n  outline: none;\n  background: #60d99547;\n}\n\n.dg-graph-inspector-context {\n  overflow: auto;\n  flex: none;\n  max-height: 46%;\n  padding: 2px;\n}\n\n.dg-graph-inspector-context .dg-inspector-content {\n  min-height: 0;\n}\n\n.dg-workspace.is-inspector-surface {\n  --inspector-material: var(--film-glint), var(--film-inspector-fill);\n  --inspector-filter: var(--film-inspector-filter) brightness(.9) saturate(1.08);\n  --inspector-reflection: inset 0 1px var(--film-highlight), inset 1px 0 var(--film-reflection), 0 6px 18px #00000029;\n}\n\n.dg-inspector-drawer-body {\n  overflow-y: auto;\n  overflow-x: hidden;\n  --dg-faint: #b5c2ca;\n  --dg-muted: #d4dfe4;\n  text-shadow: 0 1px 2px #000000bf;\n  flex: auto;\n  min-height: 0;\n}\n\n.dg-inspector-drawer-body .dg-graph-inspector-context, .dg-inspector-drawer-body .dg-cats-scroll, .dg-inspector-drawer-body .dg-docs-scroll, .dg-inspector-drawer-body .dg-changes-scroll, .dg-inspector-drawer-body .dg-codegraph-tree-body, .dg-inspector-drawer-body .dg-codegraph-side {\n  overflow: visible;\n  flex: none;\n  min-height: auto;\n  max-height: none;\n}\n\n.dg-workspace-content {\n  position: relative;\n  display: flex;\n  overflow: hidden;\n  flex-direction: column;\n  min-width: 0;\n  min-height: 0;\n}\n\n.dg-workspace-content > * {\n  flex: 1;\n  min-width: 0;\n  min-height: 0;\n}\n\n.dg-workspace-side {\n  display: flex;\n  overflow: hidden;\n  backdrop-filter: blur(8px) saturate(112%);\n  background: #0b0e121f;\n  border-left: 1px solid #a7b0ba1f;\n  flex-direction: column;\n  min-width: 0;\n  min-height: 0;\n}\n\n.dg-workspace.dg-graph-view {\n  --dg-workspace-side-width: 222px;\n}\n\n.dg-workspace.dg-changes {\n  --dg-workspace-side-width: 340px;\n}\n\n.dg-layer-filter {\n  display: flex;\n  gap: 4px;\n  padding: 3px 0;\n}\n\n.dg-layer-toggle {\n  display: inline-flex;\n  color: var(--dg-muted);\n  font: inherit;\n  cursor: pointer;\n  background: none;\n  border: 0;\n  border-radius: 7px;\n  flex: 1 1 0;\n  align-items:  center;\n  gap: 5px;\n  min-width: 0;\n  padding: 2px;\n  font-size: 10.5px;\n}\n\n.dg-layer-toggle input {\n  accent-color: var(--dg-mint);\n  flex: none;\n  width: 12px;\n  height: 12px;\n  margin: 0;\n}\n\n.dg-layer-toggle:has(input:not(:checked)) {\n  color: var(--dg-faint);\n  background: none;\n  border-color: #0000;\n}\n\n.dg-layer-toggle:hover {\n  border-color: var(--dg-line-strong);\n  color: var(--dg-text);\n}\n\n.dg-layer-filter button {\n  color: var(--dg-faint);\n  font: inherit;\n  cursor: pointer;\n  background: none;\n  border: 1px solid #0000;\n  border-radius: 6px;\n  flex: 1;\n  padding: 4px 6px;\n  transition: color .12s, background-color .12s, border-color .12s;\n  font-size: 10px;\n}\n\n.dg-layer-filter button:hover {\n  color: var(--dg-text);\n  background: #a7b0ba0f;\n}\n\n.dg-layer-filter button.is-active {\n  color: var(--dg-mint);\n  background: #60d99517;\n  border-color: #60d99538;\n}\n\n.dg-list-search {\n  display: flex;\n  color: var(--dg-faint);\n  flex: none;\n  align-items:  center;\n  gap: 7px;\n  padding: 4px 2px;\n}\n\n.dg-list-search input {\n  outline: 0;\n  color: var(--dg-text);\n  background: none;\n  border: 0;\n  flex: 1;\n  min-width: 0;\n  padding: 0;\n  font-size: 11.5px;\n}\n\n.dg-list-search input::placeholder {\n  color: var(--dg-faint);\n}\n\n.dg-cats-scroll {\n  overflow: auto;\n  flex: 1;\n  min-height: 0;\n  padding: 3px 0;\n}\n\n.dg-cat-row {\n  display: flex;\n  cursor: pointer;\n  color: var(--dg-muted);\n  border-radius: 5px;\n  align-items:  center;\n  gap: 8px;\n  margin: 0 1px;\n  padding: 3px 2px;\n  transition: background-color .12s, color .12s;\n}\n\n.dg-cat-row:hover {\n  color: var(--dg-text);\n  background: #a7b0ba0f;\n}\n\n.dg-cat-row.is-selected {\n  color: var(--dg-mint);\n  background: #60d99517;\n}\n\n.dg-cat-row input {\n  accent-color: var(--dg-green);\n  cursor: pointer;\n  flex: none;\n  width: 11px;\n  height: 11px;\n  margin: 0;\n}\n\n.dg-cat-name {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  flex: 1;\n  min-width: 0;\n  font-size: 11.5px;\n}\n\n.dg-cat-count {\n  color: var(--dg-faint);\n  font-variant-numeric: tabular-nums;\n  flex: none;\n  font-size: 10px;\n}\n\n.dg-cats-foot {\n  display: flex;\n  color: var(--dg-faint);\n  flex: none;\n  justify-content: space-between;\n  align-items:  center;\n  gap: 8px;\n  padding: 3px 2px;\n  font-size: 10px;\n}\n\n.dg-stage {\n  position: relative;\n  overflow: hidden;\n  min-width: 0;\n  min-height: 0;\n}\n\n.dg-graph-host {\n  position: absolute;\n  z-index: 1;\n  width: 100%;\n  height: 100%;\n  inset: 0;\n}\n\n.dg-graph-host canvas {\n  display: block;\n  position: relative;\n  z-index: 1;\n}\n\n.dg-stage-count {\n  position: absolute;\n  z-index: 4;\n  border: 1px solid var(--dg-line);\n  background: var(--dg-panel);\n  backdrop-filter: blur(10px);\n  color: var(--dg-muted);\n  font-variant-numeric: tabular-nums;\n  pointer-events: none;\n  border-radius: 999px;\n  padding: 3px 9px;\n  font-size: 10px;\n  top: 13px;\n  left: 14px;\n}\n\n.dg-fit-button {\n  position: absolute;\n  z-index: 5;\n  bottom: 14px;\n  left: 14px;\n}\n\n.dg-icon-button {\n  display: inline-flex;\n  border: 1px solid var(--dg-line);\n  background: var(--dg-panel);\n  color: var(--dg-muted);\n  cursor: pointer;\n  backdrop-filter: blur(10px);\n  border-radius: 8px;\n  justify-content: center;\n  align-items:  center;\n  width: 28px;\n  height: 28px;\n  padding: 0;\n  font-size: 15px;\n  line-height: 1;\n}\n\n.dg-icon-button:hover {\n  color: var(--dg-mint);\n  border-color: var(--dg-line-strong);\n  background: #11161deb;\n}\n\n.dg-legend {\n  position: absolute;\n  z-index: 4;\n  display: flex;\n  border: 1px solid var(--dg-line);\n  background: var(--dg-panel);\n  backdrop-filter: blur(10px);\n  color: var(--dg-muted);\n  pointer-events: none;\n  border-radius: 999px;\n  flex-wrap: wrap;\n  gap: 10px;\n  padding: 6px 11px;\n  font-size: 10px;\n  bottom: 14px;\n  left: 52px;\n}\n\n.dg-legend-item {\n  display: inline-flex;\n  align-items:  center;\n  gap: 5px;\n}\n\n.dg-legend-item i {\n  background: var(--dg-green);\n  border-radius: 50%;\n  width: 5px;\n  height: 5px;\n}\n\n.dg-legend-item.is-entity i {\n  background: var(--dg-mint);\n}\n\n.dg-legend-item.is-file i {\n  background: var(--dg-green);\n}\n\n.dg-legend-item.is-test i {\n  background: var(--dg-mint);\n}\n\n.dg-legend-item.is-doc i {\n  background: var(--dg-teal);\n}\n\n.dg-legend-item.is-skill i {\n  background: var(--dg-emerald);\n}\n\n.dg-legend-item.is-structural i {\n  background: #3c6857;\n}\n\n.dg-empty {\n  position: absolute;\n  z-index: 2;\n  display: flex;\n  color: var(--dg-muted);\n  pointer-events: none;\n  flex-direction: column;\n  justify-content: center;\n  align-items:  center;\n  gap: 10px;\n  font-size: 11.5px;\n  inset: 0;\n}\n\n.dg-empty-glyph {\n  color: var(--dg-green);\n  opacity: .5;\n  font-size: 26px;\n  line-height: 1;\n}\n\n.dg-note {\n  color: var(--dg-faint);\n  margin: 8px 2px;\n  font-size: 10.5px;\n}\n\n.dg-error {\n  color: var(--dg-danger);\n  white-space: pre-wrap;\n  margin: 8px 2px;\n  font-size: 10.5px;\n}\n\n.dg-error-banner {\n  position: absolute;\n  z-index: 10;\n  background: var(--dg-panel);\n  color: var(--dg-danger);\n  border: 1px solid #f08b8b4d;\n  border-radius: 8px;\n  max-width: 70%;\n  padding: 5px 9px;\n  font-size: 10.5px;\n  top: 40px;\n  left: 14px;\n}\n\n.dg-inspector {\n  position: absolute;\n  z-index: 9;\n  width: 36px;\n  transition: width .18s cubic-bezier(.22,.8,.22,1);\n  top: 10px;\n  bottom: 10px;\n  right: 10px;\n}\n\n.dg-inspector.is-open {\n  width: min(370px, 42vw);\n}\n\n.dg-inspector-toggle {\n  position: absolute;\n  display: flex;\n  backdrop-filter: blur(6px) saturate(118%);\n  -webkit-backdrop-filter: blur(6px) saturate(118%);\n  color: var(--dg-muted);\n  cursor: pointer;\n  background: #0c141a6b;\n  border: 1px solid #a7b0ba2e;\n  border-radius: 8px;\n  justify-content: center;\n  align-items:  center;\n  width: 32px;\n  height: 32px;\n  padding: 0;\n  top: 0;\n  right: 0;\n}\n\n.dg-inspector-toggle:hover {\n  color: var(--dg-mint);\n  border-color: var(--dg-line-strong);\n}\n\n.dg-inspector.is-open .dg-inspector-toggle {\n  color: var(--dg-mint);\n}\n\n.dg-inspector-body {\n  position: absolute;\n  overflow: auto;\n  color: var(--dg-text);\n  backdrop-filter: blur(9px) saturate(126%);\n  -webkit-backdrop-filter: blur(9px) saturate(126%);\n  background: radial-gradient(at 0 0, #9be7ee1f, #0000 52%) padding-box padding-box, linear-gradient(123deg, #fff1, #0000 29%, #8fdaea0a 66%, #0000 85%) padding-box padding-box, linear-gradient(155deg, #1c333d7a, #0f1d278f) padding-box padding-box, linear-gradient(155deg, #d3fcff40, #8acbd412 28%, #7cb3c909 70%, #a5e8eb24) border-box;\n  border: 1px solid #0000;\n  border-radius: 14px;\n  padding: 10px 11px 12px;\n  inset: 39px 0 0;\n  box-shadow: inset 0 1px #ffffff30, inset 14px 0 30px #ffffff05, inset 0 -1px #88d8de26, inset 1px 0 #defbff26, 0 12px 34px #00000047, 0 0 14px #65cee109;\n}\n\n.dg-inspector-head {\n  display: flex;\n  justify-content: space-between;\n  align-items:  center;\n  gap: 8px;\n}\n\n.dg-inspector-kind {\n  color: var(--dg-green);\n  letter-spacing: .14em;\n  text-transform: uppercase;\n  font-size: 9.5px;\n}\n\n.dg-inspector-close {\n  color: var(--dg-faint);\n  cursor: pointer;\n  background: none;\n  border: 0;\n  padding: 0 2px;\n  font-size: 18px;\n  line-height: 1;\n}\n\n.dg-inspector-close:hover {\n  color: var(--dg-mint);\n}\n\n.dg-inspector-title {\n  color: var(--dg-text);\n  word-break: break-word;\n  margin: 5px 0 7px;\n  font-size: 16px;\n  font-weight: 600;\n  line-height: 1.3;\n}\n\n.dg-inspector-empty {\n  color: var(--dg-faint);\n  margin-top: 12px;\n  font-size: 11px;\n}\n\n.dg-inspector-counts {\n  display: flex;\n  color: var(--dg-muted);\n  flex-wrap: wrap;\n  gap: 8px;\n  padding: 2px 0;\n  font-size: 10.5px;\n}\n\n.dg-inspector-counts b {\n  color: var(--dg-mint);\n  font-weight: 600;\n}\n\n.dg-inspector-section {\n  margin-top: 6px;\n}\n\n.dg-inspector-section h3, .dg-inspector-docgroup h4 {\n  color: var(--dg-green);\n  letter-spacing: .12em;\n  text-transform: uppercase;\n  margin: 0 0 5px;\n  font-size: 9.5px;\n  font-weight: 600;\n}\n\n.dg-inspector-summary {\n  display: flex;\n  color: var(--dg-green);\n  letter-spacing: .12em;\n  text-transform: uppercase;\n  cursor: pointer;\n  justify-content: space-between;\n  align-items: baseline;\n  gap: 8px;\n  font-size: 9.5px;\n  font-weight: 600;\n}\n\n.dg-inspector-summary span {\n  color: var(--dg-faint);\n  letter-spacing: 0;\n  font-size: 9px;\n  font-weight: 400;\n}\n\n.dg-inspector-summary::-webkit-details-marker {\n  color: var(--dg-green);\n}\n\n.dg-inspector-summary:hover {\n  color: var(--dg-mint);\n}\n\n.dg-inspector-docgroup {\n  margin-top: 8px;\n}\n\n.dg-inspector-docgroup h4 {\n  color: var(--dg-faint);\n  font-size: 9px;\n}\n\n.dg-inspector-list, .dg-inspector-relations {\n  list-style: none;\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  margin: 0;\n  padding: 0;\n}\n\n.dg-entity-file {\n  display: block;\n  color: inherit;\n  font: inherit;\n  text-align: left;\n  cursor: pointer;\n  background: none;\n  border: 1px solid #0000;\n  border-radius: 6px;\n  width: 100%;\n  padding: 6px 7px;\n}\n\n.dg-entity-file:hover {\n  border-color: var(--dg-line);\n  background: #a7b0ba0d;\n}\n\n.dg-entity-file-name {\n  display: block;\n  color: var(--dg-mint);\n  overflow-wrap: anywhere;\n  font-size: 11px;\n}\n\n.dg-entity-file-dir {\n  display: block;\n  color: var(--dg-faint);\n  overflow-wrap: anywhere;\n  font-size: 9.5px;\n}\n\n.dg-mention {\n  display: block;\n  color: var(--dg-teal);\n  margin-top: 2px;\n  font-size: 9.5px;\n}\n\n.dg-relationship-text {\n  display: block;\n  color: var(--dg-muted);\n  margin: 4px 0 0;\n  font-size: 10.5px;\n  line-height: 1.5;\n}\n\n.dg-inspector-standalone {\n  margin-top: 8px;\n}\n\n.dg-inspector-relations li {\n  padding: 3px 0;\n}\n\n.dg-inspector-entities {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 4px;\n  margin: 7px 0;\n}\n\n.dg-chip {\n  display: inline-flex;\n  border: 1px solid var(--dg-line);\n  color: var(--dg-mint);\n  font: inherit;\n  cursor: pointer;\n  background: #a7b0ba0d;\n  border-radius: 6px;\n  align-items:  center;\n  gap: 4px;\n  padding: 2px 6px;\n  font-size: 10px;\n}\n\nbutton.dg-chip:hover {\n  border-color: var(--dg-line-strong);\n  background: #60d99517;\n}\n\n.dg-chip-count {\n  color: var(--dg-faint);\n  font-size: 9px;\n}\n\n.dg-inspector-path {\n  display: block;\n  color: var(--dg-teal);\n  font-family: var(--dg-mono);\n  overflow-wrap: anywhere;\n  font-size: 10px;\n  line-height: 1.45;\n}\n\n.dg-inspector-actions {\n  margin-top: 7px;\n}\n\n.dg-button {\n  color: var(--dg-mint);\n  font: inherit;\n  letter-spacing: .02em;\n  cursor: pointer;\n  background: #60d99512;\n  border: 1px solid #60d9954d;\n  border-radius: 7px;\n  padding: 5px 10px;\n  font-size: 10px;\n}\n\n.dg-button:hover {\n  background: #60d99521;\n}\n\n.dg-button:disabled {\n  opacity: .5;\n  cursor: default;\n}\n\n.dg-inspector-error {\n  color: var(--dg-danger);\n  font-size: 10.5px;\n}\n\n.dg-source {\n  border: 1px solid var(--dg-line);\n  overflow: hidden;\n  background: #05080b59;\n  border-radius: 8px;\n  margin-top: 10px;\n}\n\n.dg-inspector-body .dg-source {\n  background: #05080b3d;\n}\n\n.dg-inspector-content {\n  display: flex;\n  flex-direction: column;\n}\n\n.dg-inspector-content .dg-source {\n  background: #05080b3d;\n}\n\n.dg-inspector-md {\n  max-width: none;\n  font-size: 12px;\n  line-height: 1.55;\n}\n\n.dg-inspector-md h1 {\n  margin-bottom: 9px;\n  font-size: 17px;\n}\n\n.dg-inspector-md h2 {\n  margin-top: 16px;\n  font-size: 14px;\n}\n\n.dg-inspector-md h3 {\n  margin-top: 12px;\n  font-size: 12.5px;\n}\n\n.dg-inspector-md p {\n  margin: 6px 0;\n}\n\n.dg-inspector-md ul, .dg-inspector-md ol {\n  padding-left: 18px;\n}\n\n.dg-inspector-diff {\n  overflow: auto;\n  border: 1px solid var(--dg-line);\n  background: #05080b3d;\n  border-radius: 8px;\n  max-height: 240px;\n}\n\n.dg-inspector-diff .dg-diff-line {\n  padding: 0 8px;\n}\n\n.dg-mode-heading {\n  color: var(--dg-green);\n  letter-spacing: .12em;\n  text-transform: uppercase;\n  padding: 11px 12px 0;\n  font-size: 9.5px;\n  font-weight: 600;\n}\n\n.dg-mode-tabs {\n  display: flex;\n  gap: 4px;\n  padding: 1px 0 4px;\n}\n\n.dg-mode-tab {\n  display: inline-flex;\n  color: var(--dg-faint);\n  font: inherit;\n  cursor: pointer;\n  background: none;\n  border: 0;\n  border-radius: 6px;\n  flex: auto;\n  justify-content: center;\n  align-items:  center;\n  gap: 3px;\n  min-width: 0;\n  padding: 3px 2px;\n  font-size: 9.5px;\n}\n\n.dg-mode-tab svg {\n  flex: none;\n  width: 12px;\n  height: 12px;\n}\n\n.dg-mode-tab:hover {\n  color: var(--dg-text);\n}\n\n.dg-mode-tab.is-active {\n  color: var(--dg-mint);\n  background: #60d99517;\n}\n\n.dg-mode-tab:disabled {\n  opacity: .35;\n  cursor: default;\n}\n\n.dg-file-link {\n  color: var(--dg-teal);\n  font: inherit;\n  font-family: var(--dg-mono);\n  text-align: left;\n  overflow-wrap: anywhere;\n  cursor: pointer;\n  background: none;\n  border: 0;\n  max-width: 100%;\n  padding: 0;\n  font-size: 10px;\n  line-height: 1.5;\n}\n\n.dg-file-link:hover {\n  color: var(--dg-mint);\n  text-decoration: underline;\n}\n\n.dg-inline-button {\n  color: var(--dg-muted);\n  font: inherit;\n  cursor: pointer;\n  background: none;\n  border: 0;\n  border-radius: 5px;\n  padding: 3px 2px;\n  font-size: 9.5px;\n}\n\n.dg-inline-button:hover {\n  color: var(--dg-text);\n  border-color: var(--dg-line-strong);\n}\n\n.dg-cats-actions {\n  display: flex;\n  gap: 6px;\n  padding: 2px 0;\n}\n\n.dg-turn-summary {\n  border-bottom: 1px solid var(--dg-line);\n  background: #a7b0ba06;\n  flex: none;\n  padding: 7px 10px;\n}\n\n.dg-turn-summary-head {\n  display: flex;\n  color: var(--dg-muted);\n  flex-wrap: wrap;\n  align-items: baseline;\n  gap: 6px;\n  font-size: 9.5px;\n}\n\n.dg-turn-kicker {\n  color: var(--dg-mint);\n  font-weight: 600;\n}\n\n.dg-turn-mode, .dg-turn-error {\n  overflow-wrap: anywhere;\n}\n\n.dg-turn-error {\n  color: var(--dg-danger);\n}\n\n.dg-turn-stats {\n  display: flex;\n  color: var(--dg-muted);\n  font: 9px / 1.5 var(--dg-mono);\n  flex-wrap: wrap;\n  gap: 10px;\n  margin-top: 5px;\n}\n\n.dg-turn-stats span {\n  display: inline-flex;\n  align-items:  center;\n  gap: 4px;\n}\n\n.dg-turn-changes {\n  overflow: auto;\n  list-style: none;\n  max-height: 145px;\n  margin: 5px 0;\n  padding: 0;\n}\n\n.dg-turn-change {\n  display: flex;\n  border-bottom: 1px solid #a7b0ba0e;\n  align-items:  center;\n  gap: 6px;\n  min-width: 0;\n  padding: 3px 2px;\n}\n\n.dg-turn-change input {\n  accent-color: var(--dg-mint);\n  flex: none;\n  width: 11px;\n  height: 11px;\n  margin: 0;\n}\n\n.dg-turn-path {\n  color: var(--dg-muted);\n  font: 9px / 1.4 var(--dg-mono);\n  overflow-wrap: anywhere;\n  flex: 1;\n  min-width: 0;\n}\n\n.dg-turn-type {\n  color: var(--dg-faint);\n  text-transform: uppercase;\n  flex: none;\n  font-size: 8.5px;\n}\n\n.dg-turn-type.is-added {\n  color: var(--dg-mint);\n}\n\n.dg-turn-type.is-modified {\n  color: #e5c78a;\n}\n\n.dg-turn-type.is-deleted {\n  color: var(--dg-danger);\n}\n\n.dg-turn-actions {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 5px;\n  padding-top: 3px;\n}\n\n.dg-turn-actions .dg-turn-restore {\n  color: var(--dg-mint);\n  border-color: #60d9953d;\n}\n\n.dg-turn-actions .dg-turn-clear {\n  margin-left: auto;\n}\n\n.dg-source-meta {\n  border-bottom: 1px solid var(--dg-line);\n  color: var(--dg-faint);\n  overflow-wrap: anywhere;\n  padding: 5px 8px;\n  font-size: 9.5px;\n}\n\n.dg-source-lines {\n  overflow: auto;\n  max-height: 340px;\n  padding: 4px 0;\n}\n\n.dg-source-line {\n  display: flex;\n  white-space: pre;\n  font-size: 10px;\n  line-height: 1.55;\n}\n\n.dg-line-no {\n  text-align: right;\n  color: var(--dg-faint);\n  user-select: none;\n  font-family: var(--dg-mono);\n  flex: 0 0 34px;\n  padding-right: 8px;\n}\n\n.dg-line-text {\n  white-space: pre;\n  color: #c9d7cf;\n  font-family: var(--dg-mono);\n}\n\n.dg-docs-scroll {\n  overflow: auto;\n  flex: 1;\n  min-height: 0;\n  padding: 2px 5px 14px;\n}\n\n.dg-list-heading {\n  display: flex;\n  color: var(--dg-green);\n  letter-spacing: .12em;\n  text-transform: uppercase;\n  justify-content: space-between;\n  align-items: baseline;\n  margin: 5px 0 3px;\n  font-size: 9.5px;\n  font-weight: 600;\n}\n\n.dg-list-heading span {\n  color: var(--dg-faint);\n  letter-spacing: 0;\n  font-size: 9px;\n  font-weight: 400;\n}\n\n.dg-doc-list {\n  list-style: none;\n  margin: 0;\n  padding: 0;\n}\n\n.dg-doc-row {\n  display: flex;\n  color: var(--dg-muted);\n  font: inherit;\n  text-align: left;\n  cursor: pointer;\n  background: none;\n  border: 0;\n  border-left: 2px solid #0000;\n  border-radius: 5px;\n  align-items:  center;\n  gap: 6px;\n  width: 100%;\n  padding: 5px 8px;\n  font-size: 11px;\n}\n\n.dg-doc-row:hover {\n  color: var(--dg-text);\n  background: #a7b0ba0d;\n}\n\n.dg-doc-row.is-selected {\n  color: var(--dg-mint);\n  border-left-color: var(--dg-green);\n  background: #60d99517;\n}\n\n.dg-doc-glyph {\n  color: var(--dg-emerald);\n  flex: none;\n  font-size: 10px;\n}\n\n.dg-doc-name {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  flex: 1;\n  min-width: 0;\n}\n\n.dg-doc-count {\n  color: var(--dg-faint);\n  flex: none;\n  font-size: 9px;\n}\n\n.dg-docs-reader {\n  position: relative;\n  display: flex;\n  flex-direction: column;\n  min-width: 0;\n  min-height: 0;\n}\n\n.dg-doc-head {\n  display: flex;\n  border-bottom: 1px solid var(--dg-line);\n  flex-direction: column;\n  flex: none;\n  gap: 8px;\n  padding: 13px 24px 11px;\n}\n\n.dg-doc-head code {\n  color: var(--dg-mint);\n  font-family: var(--dg-mono);\n  overflow-wrap: anywhere;\n  font-size: 11px;\n}\n\n.dg-chip-list {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 4px;\n}\n\n.dg-doc-scroll {\n  overflow: auto;\n  flex: 1;\n  min-height: 0;\n  padding: 18px 26px 70px;\n}\n\n.dg-md {\n  color: #dbe4e0;\n  font: 13.5px / 1.65 var(--dg-sans);\n  max-width: 1050px;\n}\n\n.dg-md h1, .dg-md h2, .dg-md h3, .dg-md h4 {\n  color: var(--dg-mint);\n  scroll-margin-top: 18px;\n  font-weight: 600;\n  line-height: 1.3;\n}\n\n.dg-md h1 {\n  border-bottom: 1px solid var(--dg-line);\n  margin: 0 0 14px;\n  padding-bottom: 8px;\n  font-size: 21px;\n}\n\n.dg-md h2 {\n  border-bottom: 1px solid #a7b0ba1a;\n  margin: 24px 0 8px;\n  padding-bottom: 4px;\n  font-size: 16px;\n}\n\n.dg-md h3 {\n  margin: 18px 0 6px;\n  font-size: 13.5px;\n}\n\n.dg-md h4 {\n  margin: 14px 0 4px;\n  font-size: 12.5px;\n}\n\n.dg-md p {\n  margin: 7px 0;\n}\n\n.dg-md ul, .dg-md ol {\n  margin: 6px 0;\n  padding-left: 20px;\n}\n\n.dg-md li {\n  margin: 2px 0;\n}\n\n.dg-md a {\n  color: var(--dg-mint);\n  text-decoration: underline;\n  text-decoration-color: #98f3bd59;\n  text-underline-offset: 2px;\n}\n\n.dg-md code {\n  color: var(--dg-mint);\n  font: 11.5px / 1.5 var(--dg-mono);\n  background: #a7b0ba0f;\n  border: 1px solid #a7b0ba24;\n  border-radius: 4px;\n  padding: 1px 4px;\n}\n\n.dg-md pre {\n  overflow: auto;\n  border: 1px solid var(--dg-line);\n  background: #05080b66;\n  border-radius: 8px;\n  margin: 10px 0;\n  padding: 10px 12px;\n}\n\n.dg-md pre code {\n  color: #c9d7cf;\n  background: none;\n  border: 0;\n  padding: 0;\n  font-size: 11px;\n}\n\n.dg-md blockquote {\n  border-left: 2px solid var(--dg-emerald);\n  color: var(--dg-muted);\n  margin: 10px 0;\n  padding: 2px 12px;\n}\n\n.dg-md table {\n  border-collapse: collapse;\n  display: block;\n  overflow: auto;\n  width: auto;\n  max-width: 100%;\n  margin: 12px 0;\n  font-size: 11.5px;\n}\n\n.dg-md th, .dg-md td {\n  border: 1px solid var(--dg-line);\n  text-align: left;\n  vertical-align: top;\n  padding: 5px 9px;\n}\n\n.dg-md th {\n  color: var(--dg-mint);\n  background: #a7b0ba0d;\n  font-weight: 600;\n}\n\n.dg-md hr {\n  border: 0;\n  border-top: 1px solid var(--dg-line);\n  margin: 18px 0;\n}\n\n.dg-md img {\n  max-width: 100%;\n}\n\n.dg-changes-head {\n  display: flex;\n  border-bottom: 1px solid var(--dg-line);\n  flex: none;\n  justify-content: space-between;\n  align-items:  center;\n  gap: 8px;\n  padding: 10px 12px;\n}\n\n.dg-changes-branch {\n  display: flex;\n  color: var(--dg-mint);\n  align-items:  center;\n  gap: 7px;\n  min-width: 0;\n  font-size: 10.5px;\n}\n\n.dg-changes-branch span {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.dg-changes-scroll {\n  overflow: auto;\n  flex: 1;\n  min-height: 0;\n  padding: 8px 5px 24px;\n}\n\n.dg-status-list {\n  list-style: none;\n  margin: 0;\n  padding: 0;\n}\n\n.dg-status-row {\n  display: flex;\n  color: var(--dg-muted);\n  font: inherit;\n  text-align: left;\n  cursor: pointer;\n  background: none;\n  border: 0;\n  border-radius: 5px;\n  align-items: baseline;\n  gap: 5px;\n  width: 100%;\n  padding: 3px 2px;\n  font-size: 10.5px;\n}\n\n.dg-status-row:hover {\n  color: var(--dg-text);\n  background: #a7b0ba0d;\n}\n\n.dg-status-row.is-selected {\n  border-left-color: var(--dg-green);\n  color: var(--dg-mint);\n  background: #60d99517;\n}\n\n.dg-status-code {\n  color: var(--dg-green);\n  flex: 0 0 20px;\n  font-size: 9.5px;\n}\n\n.dg-status-code.is-deleted {\n  color: var(--dg-danger);\n}\n\n.dg-status-code.is-untracked {\n  color: var(--dg-mint);\n}\n\n.dg-status-path {\n  overflow-wrap: anywhere;\n  flex: 1;\n  min-width: 0;\n}\n\n.dg-commit-list {\n  list-style: none;\n  margin: 0;\n  padding: 0 8px;\n}\n\n.dg-commit-list li {\n  display: flex;\n  color: var(--dg-muted);\n  border-bottom: 1px solid #a7b0ba12;\n  gap: 8px;\n  padding: 3px 0;\n  font-size: 10px;\n}\n\n.dg-commit-hash {\n  color: var(--dg-green);\n  font-family: var(--dg-mono);\n  flex: 0 0 50px;\n  font-size: 9.5px;\n}\n\n.dg-commit-subject {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  flex: 1;\n  min-width: 0;\n}\n\n.dg-changes-diff {\n  position: relative;\n  display: flex;\n  flex-direction: column;\n  min-width: 0;\n  min-height: 0;\n}\n\n.dg-changes-diff-head {\n  display: flex;\n  border-bottom: 1px solid var(--dg-line);\n  color: var(--dg-mint);\n  flex: none;\n  justify-content: space-between;\n  align-items:  center;\n  gap: 10px;\n  padding: 10px 14px;\n  font-size: 10.5px;\n}\n\n.dg-changes-diff-head code {\n  overflow-wrap: anywhere;\n  font-family: var(--dg-mono);\n}\n\n.dg-diff-scroll {\n  overflow: auto;\n  flex: 1;\n  min-height: 0;\n  padding-bottom: 50px;\n}\n\n.dg-diff {\n  font: 10.5px / 1.55 var(--dg-mono);\n  margin: 0;\n}\n\n.dg-diff-line {\n  display: block;\n  white-space: pre;\n  min-width: max-content;\n  padding: 0 14px;\n}\n\n.dg-diff-line.is-add {\n  color: #a5f1b9;\n  background: #60d99514;\n}\n\n.dg-diff-line.is-del {\n  color: #ffa3a3;\n  background: #f08b8b14;\n}\n\n.dg-diff-line.is-hunk {\n  color: var(--dg-teal);\n  background: #79b9c012;\n}\n\n.dg-diff-line.is-meta {\n  color: var(--dg-faint);\n}\n\n.dg-spec-scroll {\n  overflow: auto;\n  flex: 1;\n  max-width: 980px;\n  min-height: 0;\n  padding: 22px 30px 70px;\n}\n\n.dg-spec-head {\n  border-bottom: 1px solid var(--dg-line);\n  padding-bottom: 14px;\n}\n\n.dg-spec-kicker {\n  color: var(--dg-green);\n  letter-spacing: .16em;\n  text-transform: uppercase;\n  font-size: 9.5px;\n}\n\n.dg-spec-head h1 {\n  color: var(--dg-text);\n  margin: 4px 0 0;\n  font-size: 22px;\n  font-weight: 600;\n}\n\n.dg-gaps {\n  list-style: none;\n  display: flex;\n  flex-direction: column;\n  gap: 5px;\n  margin: 12px 0 0;\n  padding: 0;\n}\n\n.dg-gaps li {\n  color: var(--dg-muted);\n  background: #79b9c00f;\n  border: 1px solid #79b9c038;\n  border-radius: 8px;\n  padding: 7px 10px;\n  font-size: 11px;\n}\n\n.dg-spec-section {\n  margin-top: 22px;\n}\n\n.dg-spec-section h2 {\n  color: var(--dg-green);\n  letter-spacing: .1em;\n  text-transform: uppercase;\n  margin: 0 0 8px;\n  font-size: 11px;\n  font-weight: 600;\n}\n\n.dg-spec-section p {\n  color: #dbe4e0;\n  margin: 4px 0;\n  font-size: 13px;\n  line-height: 1.6;\n}\n\n.dg-spec-source {\n  color: var(--dg-teal);\n  font: 10.5px / 1.5 var(--dg-mono);\n  overflow-wrap: anywhere;\n}\n\n.dg-missing {\n  color: var(--dg-faint);\n  font-style: italic;\n}\n\n.dg-spec-list {\n  list-style: none;\n  display: flex;\n  flex-direction: column;\n  gap: 7px;\n  margin: 0;\n  padding: 0;\n}\n\n.dg-spec-list li {\n  border: 1px solid var(--dg-line);\n  background: #11161d6b;\n  border-radius: 8px;\n  padding: 8px 11px;\n}\n\n.dg-spec-list li p {\n  margin: 4px 0 0;\n  font-size: 12.5px;\n}\n\n.dg-spec-criteria {\n  gap: 3px;\n}\n\n.dg-spec-criteria li {\n  color: var(--dg-muted);\n  background: none;\n  border: 0;\n  padding: 4px 10px;\n  font-size: 12px;\n}\n\n.dg-spec-criteria li:before {\n  content: \"✓  \";\n  color: var(--dg-green);\n}\n\n.dg-spec-runner {\n  color: var(--dg-muted) !important;\n  margin: 0 0 6px !important;\n  font-size: 11.5px !important;\n}\n\n.dg-spec-runner code {\n  font-family: var(--dg-mono);\n  color: var(--dg-mint);\n  font-size: 10.5px;\n}\n\n.dg-spec-kind {\n  display: inline-block;\n  color: var(--dg-faint);\n  text-transform: uppercase;\n  letter-spacing: .08em;\n  margin-left: 8px;\n  font-size: 9.5px;\n}\n\n.dg-tests-actions {\n  display: flex;\n  flex-wrap: wrap;\n  justify-content: flex-start;\n  align-items:  center;\n  gap: 8px;\n  padding: 3px 0;\n}\n\n.dg-tests-actions .dg-button {\n  margin-left: auto;\n}\n\n.dg-test-list li {\n  display: flex;\n  align-items:  center;\n  gap: 4px;\n}\n\n.dg-test-list .dg-test-row {\n  flex: 1;\n  min-width: 0;\n}\n\n.dg-tests-actions .dg-list-heading {\n  margin: 0;\n}\n\n.dg-test-list, .dg-file-list {\n  list-style: none;\n  margin: 0;\n  padding: 0;\n}\n\n.dg-tests-panel .dg-test-list {\n  overflow: auto;\n  max-height: 230px;\n  padding: 3px 0;\n}\n\n.dg-tests-panel .dg-tests-actions {\n  gap: 4px;\n  padding: 3px 0;\n}\n\n.dg-tests-panel .dg-test-summary {\n  border-top: 1px solid var(--dg-line);\n  gap: 7px;\n  padding: 8px 4px;\n}\n\n.dg-tests-panel .dg-test-run {\n  padding: 8px 4px 10px;\n}\n\n.dg-tests-panel .dg-test-output-scroll {\n  flex: none;\n  max-height: 280px;\n  padding: 0 0 12px;\n}\n\n.dg-tests-panel .dg-test-output {\n  padding: 4px;\n}\n\n.dg-test-name-button, .dg-test-result-file-button {\n  font: inherit;\n  text-align: left;\n  cursor: pointer;\n  text-decoration: underline;\n  text-decoration-color: #98f3bd40;\n  text-underline-offset: 2px;\n  background: none;\n  border: 0;\n  padding: 0;\n}\n\n.dg-test-name-button:hover, .dg-test-result-file-button:hover {\n  color: var(--dg-mint);\n  text-decoration-color: currentColor;\n}\n\n.dg-diff-context {\n  display: flex;\n  flex-direction: column;\n  min-width: 0;\n  min-height: 0;\n}\n\n.dg-diff-context .dg-changes-head {\n  border-bottom: 0;\n  padding: 4px 0;\n}\n\n.dg-diff-context .dg-changes-scroll {\n  overflow: auto;\n  flex: none;\n  max-height: 210px;\n  padding: 5px 0 8px;\n}\n\n.dg-diff-context .dg-changes-diff-head {\n  padding: 8px 4px;\n}\n\n.dg-diff-context .dg-diff-scroll {\n  background: #05080b3d;\n  border-radius: 8px;\n  flex: none;\n  max-height: 260px;\n  padding-bottom: 10px;\n}\n\n.dg-diff-context .dg-diff-line {\n  padding: 0 8px;\n}\n\n.dg-diff-context .dg-commit-list {\n  padding: 0 4px;\n}\n\n.dg-test-row {\n  display: flex;\n  cursor: pointer;\n  color: var(--dg-muted);\n  border-radius: 5px;\n  align-items: baseline;\n  gap: 7px;\n  padding: 5px 8px;\n}\n\n.dg-test-row:hover {\n  background: #a7b0ba0d;\n}\n\n.dg-test-row input {\n  accent-color: var(--dg-green);\n  flex: none;\n  width: 11px;\n  height: 11px;\n  margin: 0;\n}\n\n.dg-test-name {\n  color: var(--dg-mint);\n  overflow-wrap: anywhere;\n  font-size: 10.5px;\n}\n\n.dg-test-dir {\n  display: block;\n  color: var(--dg-faint);\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  flex: 1;\n  min-width: 0;\n  font-size: 9px;\n}\n\n.dg-test-summary {\n  display: flex;\n  border-bottom: 1px solid var(--dg-line);\n  color: var(--dg-muted);\n  flex-wrap: wrap;\n  flex: none;\n  align-items:  center;\n  gap: 12px;\n  padding: 11px 16px;\n  font-size: 11px;\n}\n\n.dg-test-badge {\n  letter-spacing: .06em;\n  border-radius: 6px;\n  padding: 2px 8px;\n  font-size: 10px;\n  font-weight: 600;\n}\n\n.dg-test-summary.is-pass .dg-test-badge {\n  color: var(--dg-mint);\n  background: #60d9951f;\n  border: 1px solid #60d99547;\n}\n\n.dg-test-summary.is-fail .dg-test-badge {\n  color: var(--dg-danger);\n  background: #f08b8b1a;\n  border: 1px solid #f08b8b47;\n}\n\n.dg-test-command {\n  color: var(--dg-faint);\n  font-family: var(--dg-mono);\n  overflow-wrap: anywhere;\n  font-size: 10px;\n}\n\n.dg-test-output-scroll {\n  overflow: auto;\n  flex: 1;\n  min-height: 0;\n  padding: 10px 0 50px;\n}\n\n.dg-test-output {\n  color: #c9d7cf;\n  font: 10.5px / 1.55 var(--dg-mono);\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n  margin: 0;\n  padding: 4px 16px;\n}\n\n.dg-test-error {\n  margin: 16px;\n}\n\n.dg-file-source-scroll {\n  overflow: auto;\n  flex: 1;\n  min-height: 0;\n  padding: 0 0 50px;\n}\n\n.dg-file-meta {\n  border-bottom: 1px solid var(--dg-line);\n  background: none;\n  border-top: 0;\n  border-left: 0;\n  border-right: 0;\n  border-radius: 0;\n  padding: 9px 16px;\n}\n\n.dg-file-source {\n  display: block;\n  padding: 8px 0;\n}\n\n.dg-file-source-line {\n  display: flex;\n  white-space: pre;\n  font: 10.5px / 1.55 var(--dg-mono);\n}\n\n.dg-load-all {\n  margin: 12px 16px;\n}\n\n.dg-settings {\n  overflow: auto;\n  flex: 1;\n  min-height: 0;\n  padding: 26px 34px 70px;\n}\n\n.dg-settings-head {\n  margin-bottom: 16px;\n}\n\n.dg-settings-head h1 {\n  margin: 3px 0 0;\n  font-size: 21px;\n  font-weight: 600;\n}\n\n.dg-settings-grid {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));\n  gap: 14px;\n  max-width: 1180px;\n}\n\n.dg-settings-card {\n  border: 1px solid var(--dg-line);\n  background: var(--inspector-material, var(--dg-panel));\n  backdrop-filter: var(--inspector-filter, blur(12px));\n  border-radius: 11px;\n  padding: 14px 16px;\n}\n\n.dg-settings-card h2 {\n  color: var(--dg-green);\n  letter-spacing: .1em;\n  text-transform: uppercase;\n  margin: 0 0 8px;\n  font-size: 10.5px;\n  font-weight: 600;\n}\n\n.dg-kv {\n  margin: 0;\n}\n\n.dg-kv-row {\n  display: flex;\n  border-bottom: 1px solid #a7b0ba12;\n  gap: 12px;\n  padding: 5px 0;\n}\n\n.dg-kv-row:last-child {\n  border-bottom: 0;\n}\n\n.dg-kv-row dt {\n  color: var(--dg-muted);\n  flex: 0 0 130px;\n  font-size: 11px;\n}\n\n.dg-kv-row dd {\n  color: var(--dg-text);\n  overflow-wrap: anywhere;\n  flex: 1;\n  min-width: 0;\n  margin: 0;\n  font-size: 11px;\n}\n\n.dg-pref-range {\n  display: flex;\n  color: var(--dg-muted);\n  flex-direction: column;\n  gap: 2px;\n  margin: 7px 0;\n  font-size: 11px;\n}\n\n.dg-pref-range > span, .dg-pref-color {\n  display: flex;\n  justify-content: space-between;\n  align-items:  center;\n  gap: 10px;\n}\n\n.dg-pref-range output {\n  color: var(--dg-text);\n  font: 10px / 1.4 var(--dg-mono);\n}\n\n.dg-pref-range input[type=\"range\"] {\n  accent-color: var(--dg-mint);\n  width: 100%;\n  margin: 0;\n}\n\n.dg-pref-color {\n  color: var(--dg-muted);\n  padding: 5px 0;\n  font-size: 11px;\n}\n\n.dg-pref-color input[type=\"color\"] {\n  cursor: pointer;\n  background: none;\n  border: 0;\n  border-radius: 4px;\n  width: 34px;\n  height: 24px;\n  padding: 0;\n}\n\n.dg-pref-checks {\n  display: flex;\n  color: var(--dg-muted);\n  flex-wrap: wrap;\n  gap: 14px;\n  margin-top: 8px;\n  font-size: 11px;\n}\n\n.dg-pref-checks label {\n  display: inline-flex;\n  cursor: pointer;\n  align-items:  center;\n  gap: 5px;\n}\n\n.dg-pref-checks input {\n  accent-color: var(--dg-mint);\n}\n\n.dg-pref-colors {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  gap: 2px 18px;\n}\n\n.dg-settings-actions {\n  max-width: 1180px;\n  margin-top: 14px;\n}\n\n.dg-pref-color input[type=\"color\"], .dg-pref-range input[type=\"range\"] {\n  accent-color: var(--dg-mint);\n}\n\n.dg-root[data-dg-motion=\"off\"] *, .dg-root[data-dg-motion=\"off\"] *:before, .dg-root[data-dg-motion=\"off\"] *:after {\n  animation-duration: .001ms !important;\n  scroll-behavior: auto !important;\n  transition-duration: .001ms !important;\n}\n\n.dg-spec-help {\n  color: var(--dg-faint);\n  margin: 0 0 12px;\n  font-size: 11px;\n  line-height: 1.55;\n}\n\n.dg-spec-paths li {\n  background: #a7b0ba06;\n  padding: 6px 10px;\n}\n\n.dg-structural-edge {\n  display: flex;\n  flex-wrap: wrap;\n  align-items:  center;\n  gap: 6px;\n}\n\n.dg-structural-edge span {\n  color: var(--dg-green);\n}\n\n.dg-spec-doclines {\n  color: var(--dg-faint) !important;\n  margin: 6px 0 0 !important;\n  font-size: 10.5px !important;\n}\n\n.dg-test-run {\n  border-bottom: 1px solid #a7b0ba24;\n  padding: 10px 14px 12px;\n}\n\n.dg-test-run-head {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: baseline;\n  gap: 8px;\n  margin-bottom: 8px;\n}\n\n.dg-test-runner {\n  color: var(--dg-mint);\n  letter-spacing: .09em;\n  text-transform: uppercase;\n  font-size: 9.5px;\n  font-weight: 600;\n}\n\n.dg-test-run-status {\n  margin-left: auto;\n  font-size: 9.5px;\n  font-weight: 600;\n}\n\n.dg-test-run-status.is-pass {\n  color: var(--dg-mint);\n}\n\n.dg-test-run-status.is-fail {\n  color: var(--dg-danger);\n}\n\n.dg-test-results {\n  list-style: none;\n  display: flex;\n  flex-direction: column;\n  gap: 3px;\n  margin: 0;\n  padding: 0;\n}\n\n.dg-test-result {\n  display: flex;\n  border-left: 2px solid #0000;\n  border-radius: 5px;\n  align-items:  flex-start;\n  gap: 9px;\n  padding: 5px 7px;\n}\n\n.dg-test-result.is-passed {\n  background: #60d99509;\n  border-left-color: #60d9958c;\n}\n\n.dg-test-result.is-failed {\n  border-left-color: var(--dg-danger);\n  background: #f08b8b0f;\n}\n\n.dg-test-result.is-skipped {\n  border-left-color: var(--dg-faint);\n}\n\n.dg-test-result-status {\n  color: var(--dg-faint);\n  font: 600 9px / 1.5 var(--dg-mono);\n  letter-spacing: .04em;\n  flex: 0 0 31px;\n  padding-top: 1px;\n}\n\n.dg-test-result.is-passed .dg-test-result-status {\n  color: var(--dg-mint);\n}\n\n.dg-test-result.is-failed .dg-test-result-status {\n  color: var(--dg-danger);\n}\n\n.dg-test-result-main {\n  display: flex;\n  flex-direction: column;\n  flex: 1;\n  gap: 2px;\n  min-width: 0;\n}\n\n.dg-test-result-name {\n  color: var(--dg-text);\n  overflow-wrap: anywhere;\n  font-size: 11.5px;\n  line-height: 1.45;\n}\n\n.dg-test-result-file {\n  color: var(--dg-faint);\n  font: 9.5px / 1.4 var(--dg-mono);\n  overflow-wrap: anywhere;\n}\n\n.dg-test-result-time {\n  color: var(--dg-faint);\n  font: 9.5px / 1.5 var(--dg-mono);\n  flex: none;\n}\n\n.dg-test-result-message {\n  color: var(--dg-danger);\n  font: 10px / 1.55 var(--dg-mono);\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n  background: #05080b42;\n  border-radius: 5px;\n  margin: 5px 0 0;\n  padding: 6px 8px;\n}\n\n.dg-test-raw {\n  margin-top: 8px;\n}\n\n.dg-test-raw summary {\n  color: var(--dg-faint);\n  cursor: pointer;\n  font-size: 10px;\n}\n\n.dg-test-raw .dg-test-output {\n  background: #05080b38;\n  border: 1px solid #a7b0ba1f;\n  border-radius: 6px;\n  margin-top: 6px;\n  padding: 8px 10px;\n}\n\n.dg-workspace.dg-codegraph {\n  --dg-workspace-side-width: 272px;\n}\n\n.dg-codegraph-workspace {\n  overflow: hidden;\n}\n\n.dg-codegraph-stage {\n  position: relative;\n  overflow: hidden;\n  background: #0b0e12;\n  flex: 1;\n  min-height: 0;\n}\n\n.dg-codegraph-scene {\n  position: absolute;\n  z-index: 1;\n  inset: 0;\n}\n\n.dg-codegraph-stage canvas {\n  display: block;\n}\n\n.dg-codegraph-state {\n  position: absolute;\n  display: flex;\n  color: var(--dg-muted);\n  text-align: center;\n  flex-direction: column;\n  justify-content: center;\n  align-items:  center;\n  gap: 8px;\n  padding: 24px;\n  inset: 0;\n}\n\n.dg-codegraph-hud {\n  position: absolute;\n  z-index: 3;\n  display: flex;\n  pointer-events: none;\n  color: var(--dg-muted);\n  text-shadow: 0 1px 4px #000000b8;\n  flex-direction: column;\n  gap: 2px;\n  font-size: 10px;\n  top: 12px;\n  left: 14px;\n}\n\n.dg-codegraph-hud strong {\n  color: var(--dg-text);\n  font-size: 11px;\n  font-weight: 600;\n}\n\n.dg-codegraph-hud-error {\n  pointer-events: auto;\n  top: 40px;\n}\n\n.dg-codegraph-toolbar {\n  position: absolute;\n  z-index: 5;\n  display: flex;\n  gap: 6px;\n  bottom: 12px;\n  left: 12px;\n}\n\n.dg-codegraph-side {\n  overflow-y: auto;\n}\n\n.dg-codegraph-side-head {\n  display: grid;\n  grid-template-columns: auto minmax(0, 1fr);\n  align-items: baseline;\n  gap: 2px 8px;\n  padding: 1px 2px 3px;\n}\n\n.dg-codegraph-side-head strong {\n  color: var(--dg-text);\n  overflow-wrap: anywhere;\n  font-size: 13px;\n  font-weight: 600;\n}\n\n.dg-codegraph-side-head span:not(.dg-spec-kicker) {\n  color: var(--dg-faint);\n  grid-column: 1 / -1;\n  font-size: 10px;\n  line-height: 1.45;\n}\n\n.dg-codegraph-side-head .dg-codegraph-budget-note {\n  color: var(--dg-danger);\n  opacity: .75;\n}\n\n.dg-codegraph-assessment {\n  padding: 2px;\n}\n\n.dg-codegraph-coverage-line {\n  display: flex;\n  color: var(--dg-muted);\n  justify-content: space-between;\n  align-items: baseline;\n  gap: 10px;\n  font-size: 10.5px;\n}\n\n.dg-codegraph-coverage-line strong {\n  color: var(--dg-mint);\n  font: 600 16px / 1.1 var(--dg-mono);\n}\n\n.dg-codegraph-coverage-bar {\n  overflow: hidden;\n  background: #a7b0ba1f;\n  border-radius: 99px;\n  height: 4px;\n  margin: 6px 0 5px;\n}\n\n.dg-codegraph-coverage-bar span {\n  display: block;\n  border-radius: inherit;\n  background: var(--dg-mint);\n  height: 100%;\n}\n\n.dg-codegraph-coverage-note {\n  display: block;\n  color: var(--dg-faint);\n  font-size: 9.5px;\n  line-height: 1.45;\n}\n\n.dg-codegraph-assessment-list {\n  margin: 8px 0 0;\n}\n\n.dg-codegraph-assessment-row {\n  display: flex;\n  border-bottom: 1px solid #a7b0ba12;\n  flex-direction: column;\n  gap: 2px;\n  padding: 5px 0;\n}\n\n.dg-codegraph-assessment-row:last-child {\n  border-bottom: 0;\n  padding-bottom: 0;\n}\n\n.dg-codegraph-assessment-row dt {\n  color: var(--dg-faint);\n  letter-spacing: .06em;\n  text-transform: uppercase;\n  font-size: 9px;\n}\n\n.dg-codegraph-assessment-row dd {\n  color: var(--dg-muted);\n  overflow-wrap: anywhere;\n  margin: 0;\n  font-size: 10.5px;\n  line-height: 1.45;\n}\n\n.dg-codegraph-assessment-row dd strong {\n  color: var(--dg-text);\n  font-weight: 600;\n}\n\n.dg-codegraph-assess-counts {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 5px;\n  margin: 7px 0 0;\n}\n\n.dg-codegraph-assess-count {\n  color: var(--dg-faint);\n  border: 1px solid #a7b0ba21;\n  border-radius: 99px;\n  padding: 2px 6px;\n  font-size: 9.5px;\n  line-height: 1.4;\n}\n\n.dg-codegraph-assess-count.is-pass {\n  color: #8fd8b3;\n  border-color: #8fd8b338;\n}\n\n.dg-codegraph-assess-count.is-fail {\n  color: #f08b8b;\n  border-color: #f08b8b38;\n}\n\n.dg-codegraph-assess-count.is-warn {\n  color: #e5c27a;\n  border-color: #e5c27a38;\n}\n\n.dg-codegraph-assessment .dg-codegraph-toggle {\n  display: block;\n  margin: 0;\n}\n\n.dg-codegraph-pass-rate {\n  display: flex;\n  color: var(--dg-muted);\n  justify-content: space-between;\n  align-items: baseline;\n  gap: 10px;\n  margin-top: 7px;\n  font-size: 10.5px;\n}\n\n.dg-codegraph-pass-rate strong {\n  color: var(--dg-text);\n  font: 600 12px / 1.3 var(--dg-mono);\n}\n\n.dg-codegraph-render {\n  padding: 4px 2px;\n}\n\n.dg-codegraph-render-head {\n  display: flex;\n  flex-wrap: wrap;\n  justify-content: space-between;\n  align-items: baseline;\n  gap: 1px 6px;\n}\n\n.dg-codegraph-render-count {\n  color: var(--dg-faint);\n  font: 9.5px / 1.4 var(--dg-mono);\n}\n\n.dg-codegraph-range {\n  display: flex;\n  color: var(--dg-muted);\n  flex-direction: column;\n  gap: 1px;\n  margin-top: 4px;\n  font-size: 10px;\n}\n\n.dg-codegraph-range > span {\n  display: flex;\n  justify-content: space-between;\n  align-items: baseline;\n  gap: 8px;\n}\n\n.dg-codegraph-range output {\n  color: var(--dg-text);\n  font: 9.5px / 1.4 var(--dg-mono);\n}\n\n.dg-codegraph-range input {\n  accent-color: var(--dg-mint);\n  width: 100%;\n  height: 14px;\n  margin: 0;\n}\n\n.dg-codegraph-render-line {\n  display: flex;\n  justify-content: space-between;\n  align-items:  center;\n  gap: 8px;\n  margin-top: 4px;\n}\n\n.dg-codegraph-reset {\n  color: var(--dg-faint);\n  font: inherit;\n  cursor: pointer;\n  background: none;\n  border: 0;\n  border-radius: 6px;\n  padding: 2px;\n  font-size: 9.5px;\n}\n\n.dg-codegraph-reset:hover {\n  color: var(--dg-text);\n  border-color: var(--dg-line-strong);\n}\n\n.dg-codegraph-filters {\n  padding: 3px 0;\n}\n\n.dg-codegraph-filters .dg-list-heading {\n  padding-left: 2px;\n  padding-right: 2px;\n}\n\n.dg-codegraph-filter-list {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  padding: 0 7px 8px;\n}\n\n.dg-codegraph-filter {\n  display: flex;\n  color: var(--dg-faint);\n  font: inherit;\n  text-align: left;\n  cursor: pointer;\n  background: none;\n  border: 1px solid #0000;\n  border-radius: 6px;\n  justify-content: space-between;\n  align-items: baseline;\n  gap: 10px;\n  padding: 5px 8px;\n  font-size: 10.5px;\n}\n\n.dg-codegraph-filter:hover {\n  color: var(--dg-text);\n  background: #a7b0ba0d;\n}\n\n.dg-codegraph-filter.is-active {\n  color: var(--dg-mint);\n  background: #60d99511;\n  border-color: #60d99524;\n}\n\n.dg-codegraph-filter-count {\n  color: var(--dg-faint);\n  font: 9.5px / 1.4 var(--dg-mono);\n  font-variant-numeric: tabular-nums;\n}\n\n.dg-codegraph-toggle {\n  font: inherit;\n  cursor: pointer;\n  color: var(--dg-mint);\n  background: none;\n  border: 0;\n  border-radius: 7px;\n  margin: 4px 12px;\n  padding: 3px 1px;\n  font-size: 10.5px;\n}\n\n.dg-codegraph-toggle:hover {\n  color: var(--dg-text);\n  border-color: var(--dg-line-strong);\n}\n\n.dg-codegraph-filter-head {\n  display: flex;\n  justify-content: space-between;\n  align-items:  center;\n  gap: 8px;\n  padding: 0 2px;\n}\n\n.dg-codegraph-filter-head .dg-list-heading {\n  padding: 0;\n}\n\n.dg-codegraph-filter-head > div {\n  display: flex;\n  gap: 8px;\n}\n\n.dg-codegraph-filter-head button {\n  color: var(--dg-teal);\n  font: inherit;\n  cursor: pointer;\n  background: none;\n  border: 0;\n  font-size: 10px;\n}\n\n.dg-codegraph-filter-head button:hover {\n  color: var(--dg-mint);\n}\n\n.dg-codegraph-filters h4.dg-list-heading {\n  padding-top: 5px;\n  padding-bottom: 5px;\n  font-size: 9.5px;\n}\n\n.dg-codegraph-check-list {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 2px 5px;\n  padding: 0 0 4px;\n}\n\n.dg-codegraph-check {\n  display: inline-flex;\n  color: var(--dg-faint);\n  font: inherit;\n  cursor: pointer;\n  background: none;\n  border: 0;\n  border-radius: 6px;\n  align-items:  center;\n  gap: 5px;\n  padding: 2px;\n  font-size: 10px;\n  line-height: 1.4;\n}\n\n.dg-codegraph-check:hover {\n  color: var(--dg-text);\n  background: #a7b0ba0d;\n}\n\n.dg-codegraph-check.is-active {\n  color: var(--dg-muted);\n  background: none;\n}\n\n.dg-codegraph-check-box {\n  display: inline-flex;\n  color: var(--dg-mint);\n  border: 1px solid #a7b0ba40;\n  border-radius: 3px;\n  flex: none;\n  justify-content: center;\n  align-items:  center;\n  width: 12px;\n  height: 12px;\n  font-size: 9px;\n  line-height: 1;\n}\n\n.dg-codegraph-check.is-active .dg-codegraph-check-box {\n  background: #72b8a626;\n  border-color: #72b8a68c;\n}\n\n.dg-codegraph-check-swatch {\n  display: inline-block;\n  border: 1px solid;\n  border-radius: 50%;\n  flex: none;\n  width: 5px;\n  height: 5px;\n}\n\n.dg-codegraph-check-label {\n  white-space: normal;\n  overflow-wrap: anywhere;\n}\n\n.dg-codegraph-check-count {\n  color: var(--dg-faint);\n  font: 9px / 1.4 var(--dg-mono);\n}\n\n.dg-codegraph-tree {\n  padding-bottom: 10px;\n}\n\n.dg-codegraph-tree > .dg-list-heading {\n  padding-top: 8px;\n}\n\n.dg-codegraph-tree > input {\n  display: block;\n  color: var(--dg-text);\n  font: 10.5px / 1.4 var(--dg-sans);\n  outline: none;\n  background: #a7b0ba0a;\n  border: 0;\n  border-radius: 6px;\n  width: 100%;\n  margin: 2px 0;\n  padding: 4px;\n}\n\n.dg-codegraph-tree > input:focus {\n  border-color: var(--dg-teal);\n}\n\n.dg-codegraph-tree-body {\n  overflow: auto;\n  max-height: 230px;\n  padding-bottom: 4px;\n}\n\n.dg-codegraph-tree-row, .dg-codegraph-tree-node {\n  display: flex;\n  color: var(--dg-muted);\n  font: inherit;\n  text-align: left;\n  cursor: pointer;\n  background: none;\n  border: 0;\n  align-items:  center;\n  gap: 5px;\n  width: 100%;\n  padding: 3px 8px;\n  font-size: 10.5px;\n}\n\n.dg-codegraph-tree-row:hover, .dg-codegraph-tree-node:hover {\n  color: var(--dg-text);\n  background: #a7b0ba0d;\n}\n\n.dg-codegraph-tree-row.is-selected {\n  color: var(--dg-mint);\n  background: #72b8a61a;\n}\n\n.dg-codegraph-tree-caret {\n  color: var(--dg-faint);\n  flex: none;\n  width: 10px;\n  font-size: 9px;\n}\n\n.dg-codegraph-tree-name {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.dg-codegraph-tree-count {\n  color: var(--dg-faint);\n  font: 9px / 1.4 var(--dg-mono);\n  margin-left: auto;\n}\n\n.dg-codegraph-tree-node i, .dg-codegraph-connection-group button i, .dg-codegraph-node-swatch {\n  display: inline-block;\n  border-radius: 50%;\n  flex: none;\n  width: 6px;\n  height: 6px;\n}\n\n.dg-codegraph-tree-node span {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.dg-codegraph-tree-node em {\n  color: var(--dg-faint);\n  font: 9px / 1.4 var(--dg-mono);\n  margin-left: auto;\n  font-style: normal;\n}\n\n.dg-codegraph-selection {\n  position: absolute;\n  z-index: 6;\n  overflow: auto;\n  background: var(--inspector-material);\n  backdrop-filter: var(--inspector-filter);\n  box-shadow: var(--inspector-reflection);\n  border-radius: 12px;\n  width: min(240px, 46%);\n  max-height: 45%;\n  padding: 8px 10px;\n  bottom: 14px;\n  right: 14px;\n}\n\n.dg-codegraph-selection header {\n  display: flex;\n  justify-content: space-between;\n  align-items:  center;\n  gap: 8px;\n}\n\n.dg-codegraph-selection h2 {\n  color: var(--dg-text);\n  overflow-wrap: anywhere;\n  display: flex;\n  align-items:  center;\n  gap: 6px;\n  margin: 6px 0 0;\n  font-size: 15px;\n  font-weight: 600;\n}\n\n.dg-codegraph-node-kind {\n  color: var(--dg-mint);\n  margin: 3px 0 0;\n  font-size: 10px;\n}\n\n.dg-codegraph-node-counts {\n  display: flex;\n  color: var(--dg-muted);\n  gap: 12px;\n  margin: 8px 0 0;\n  font-size: 10.5px;\n}\n\n.dg-codegraph-node-counts b {\n  color: var(--dg-text);\n  font: 600 13px / 1.2 var(--dg-mono);\n}\n\n.dg-codegraph-selection .dg-inspector-close {\n  color: var(--dg-faint);\n  cursor: pointer;\n  background: none;\n  border: 0;\n  padding: 2px 6px;\n  font-size: 17px;\n}\n\n.dg-codegraph-selection .dg-inspector-path {\n  display: block;\n  color: var(--dg-faint);\n  font: 10px / 1.4 var(--dg-mono);\n  overflow-wrap: anywhere;\n  margin: 5px 0 0;\n}\n\n.dg-codegraph-assess-detail {\n  display: flex;\n  border-top: 1px solid #a7b0ba21;\n  flex-direction: column;\n  gap: 4px;\n  margin-top: 9px;\n  padding-top: 8px;\n}\n\n.dg-codegraph-assess-detail strong {\n  font-size: 11px;\n}\n\n.dg-codegraph-assess-detail.is-passed strong {\n  color: #8fd8b3;\n}\n\n.dg-codegraph-assess-detail.is-failed strong {\n  color: #f08b8b;\n}\n\n.dg-codegraph-assess-detail.is-incomplete strong {\n  color: #e5c27a;\n}\n\n.dg-codegraph-assess-detail p {\n  color: var(--dg-muted);\n  margin: 0;\n  font-size: 10.5px;\n  line-height: 1.45;\n}\n\n.dg-codegraph-source-preview {\n  overflow: auto;\n  background: #03080c4d;\n  border: 1px solid #a7b0ba1c;\n  border-radius: 6px;\n  max-height: 190px;\n  margin-top: 4px;\n}\n\n.dg-codegraph-source-preview pre {\n  color: var(--dg-muted);\n  font: 9px / 1.5 var(--dg-mono);\n  white-space: pre;\n  margin: 0;\n  padding: 7px 8px;\n}\n\n.dg-codegraph-source-preview .dg-note {\n  padding: 8px;\n}\n\n.dg-codegraph-connections {\n  border-top: 1px solid #a7b0ba21;\n  margin-top: 9px;\n  padding-top: 7px;\n}\n\n.dg-codegraph-connections h3 {\n  color: var(--dg-faint);\n  letter-spacing: .06em;\n  text-transform: uppercase;\n  margin: 0 0 5px;\n  font-size: 9.5px;\n  font-weight: 500;\n}\n\n.dg-codegraph-connection-group {\n  margin-bottom: 6px;\n}\n\n.dg-codegraph-connection-group h4 {\n  color: var(--dg-faint);\n  font: 500 9px / 1.5 var(--dg-mono);\n  text-transform: uppercase;\n  margin: 0 0 2px;\n}\n\n.dg-codegraph-connection-group button {\n  display: flex;\n  color: var(--dg-muted);\n  font: inherit;\n  text-align: left;\n  cursor: pointer;\n  background: none;\n  border: 0;\n  border-radius: 4px;\n  align-items:  center;\n  gap: 5px;\n  width: 100%;\n  padding: 2px 4px;\n  font-size: 10px;\n}\n\n.dg-codegraph-connection-group button:hover {\n  color: var(--dg-text);\n  background: #a7b0ba0f;\n}\n\n.dg-codegraph-connection-group button span {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.dg-codegraph-connection-group button em {\n  color: var(--dg-faint);\n  margin-left: auto;\n  font-size: 9px;\n  font-style: normal;\n}\n\n.dg-codegraph-connection-group p {\n  color: var(--dg-faint);\n  margin: 2px 4px;\n  font-size: 9px;\n}\n\n.dg-panel-error {\n  color: var(--dg-danger);\n  font-size: 11px;\n}\n\n.codegraph-galaxy-tooltip {\n  color: var(--dg-text);\n  font: 11px / 1.4 var(--dg-sans);\n  white-space: nowrap;\n  background: #0b1016e0;\n  border: 1px solid #a7b0ba2e;\n  border-radius: 9px;\n  max-width: 350px;\n  padding: 7px 9px;\n  box-shadow: 0 7px 20px #0000003d;\n}\n\n.codegraph-galaxy-tooltip-row {\n  display: flex;\n  align-items:  center;\n  gap: 6px;\n}\n\n.codegraph-galaxy-tooltip-dot {\n  border-radius: 50%;\n  flex: none;\n  width: 6px;\n  height: 6px;\n}\n\n.codegraph-galaxy-tooltip-name {\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n\n.codegraph-galaxy-tooltip-kind {\n  color: var(--dg-faint);\n  font-size: 10px;\n}\n\n.codegraph-galaxy-tooltip-path {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  color: var(--dg-faint);\n  font: 10px / 1.4 var(--dg-mono);\n  margin: 4px 0 0;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .dg-inspector, .dg-rail-repo, .dg-layer-filter button, .dg-rail-button {\n    transition: none;\n  }\n}\n\n.dg-rail-button:disabled {\n  opacity: .32;\n  cursor: default;\n  filter: grayscale(1);\n  background: none;\n  border-color: #0000;\n}\n\n.dg-rail-button:disabled:hover {\n  color: var(--dg-faint);\n  background: none;\n  border-color: #0000;\n}\n\n.dg-overlay-legend {\n  position: absolute;\n  z-index: 6;\n  display: flex;\n  background: var(--inspector-material);\n  backdrop-filter: var(--inspector-filter);\n  color: var(--dg-muted);\n  pointer-events: none;\n  border-radius: 9px;\n  flex-wrap: wrap;\n  align-items:  center;\n  gap: 9px;\n  max-width: min(480px, 100% - 28px);\n  padding: 4px 7px;\n  font-size: 10px;\n  top: 13px;\n  left: 13px;\n}\n\n.dg-overlay-legend > span {\n  display: inline-flex;\n  white-space: nowrap;\n  align-items:  center;\n  gap: 4px;\n}\n\n.dg-overlay-legend .dg-overlay-note {\n  color: var(--dg-faint);\n  font-size: 9.5px;\n}\n\n.dg-dot {\n  display: inline-block;\n  background: var(--dg-faint);\n  border-radius: 50%;\n  width: 6px;\n  height: 6px;\n}\n\n.dg-dot.is-pass {\n  background: #8fd8b3;\n}\n\n.dg-dot.is-fail {\n  background: #f08b8b;\n}\n\n.dg-dot.is-running {\n  background: #83b6e6;\n}\n\n.dg-dot.is-stale {\n  background: #e5c27a;\n}\n\n.dg-dot.is-modified {\n  background: #e5c78a;\n}\n\n.dg-dot.is-added {\n  background: #72b8a6;\n}\n\n.dg-dot.is-deleted {\n  background: #d7897c;\n}\n\n.dg-verification .dg-inspector-note {\n  margin-top: 4px;\n}\n\n.dg-verification-status {\n  margin: 4px 0 0;\n  font-size: 11px;\n  font-weight: 600;\n}\n\n.dg-verification-status.is-passed {\n  color: #8fd8b3;\n}\n\n.dg-verification-status.is-failed {\n  color: #f08b8b;\n}\n\n.dg-verification-status.is-running {\n  color: #83b6e6;\n}\n\n.dg-verification-status.is-stale {\n  color: #e5c27a;\n}\n\n.dg-verification-tests {\n  list-style: none;\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n  margin: 7px 0 0;\n  padding: 0;\n}\n\n.dg-verification-tests li {\n  display: flex;\n  border-top: 1px solid #a7b0ba1a;\n  align-items:  flex-start;\n  gap: 7px;\n  padding: 5px 0;\n}\n\n.dg-verification-tests li > div {\n  display: flex;\n  flex-direction: column;\n  flex: 1;\n  gap: 3px;\n  min-width: 0;\n}\n\n.dg-verification-badge {\n  color: var(--dg-faint);\n  font: 600 8.5px / 1.5 var(--dg-mono);\n  flex: 0 0 29px;\n  padding-top: 1px;\n}\n\n.dg-verification-tests li.is-passed .dg-verification-badge {\n  color: #8fd8b3;\n}\n\n.dg-verification-tests li.is-failed .dg-verification-badge {\n  color: #f08b8b;\n}\n\n.dg-verification-name {\n  color: var(--dg-text);\n  overflow-wrap: anywhere;\n  font-size: 11px;\n  line-height: 1.45;\n}\n\n.dg-verification-source {\n  color: var(--dg-teal);\n  font: 10px / 1.4 var(--dg-mono);\n  text-align: left;\n  overflow-wrap: anywhere;\n  cursor: pointer;\n  background: none;\n  border: 0;\n  padding: 0;\n}\n\n.dg-verification-source:hover {\n  color: var(--dg-mint);\n  text-decoration: underline;\n}\n\n.dg-verification-message {\n  color: #f0b0b0;\n  font: 9.5px / 1.5 var(--dg-mono);\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n  overflow: auto;\n  background: #05080b47;\n  border-radius: 5px;\n  max-height: 130px;\n  margin: 3px 0 0;\n  padding: 5px 6px;\n}\n\n.cf-review {\n  color: var(--dg-muted);\n  overflow-wrap: anywhere;\n  padding: 3px 0;\n  font-size: 11px;\n}\n\n.cf-review p {\n  margin: 6px 0;\n}\n\n.cf-review small {\n  color: var(--dg-teal);\n}\n\n.cf-line, .cf-file {\n  display: flex;\n  flex-wrap: wrap;\n  align-items:  center;\n  gap: 6px;\n  padding: 3px 0;\n}\n\n.cf-line .dg-inline-button, .cf-file button {\n  text-align: left;\n  overflow-wrap: anywhere;\n  padding: 3px 2px;\n  font-size: 11px;\n}\n\n.cf-line .dg-inline-button:first-child {\n  color: var(--dg-mint);\n}\n\n.cf-file {\n  font: 10px / 1.5 var(--dg-mono);\n  flex-wrap: nowrap;\n}\n\n.cf-file span {\n  flex: 1;\n}\n\n.cf-file input {\n  accent-color: var(--dg-green);\n}\n\n.cf-amber {\n  color: #efbd68;\n}\n\n.cf-red {\n  color: #f99;\n}\n\n.cf-scope {\n  color: var(--dg-teal);\n  justify-content: space-between;\n  padding: 3px 0;\n  font-size: 10px;\n}\n\n.cf-review details {\n  padding: 4px 0;\n}\n\n.cf-review summary {\n  cursor: pointer;\n  color: var(--dg-text);\n}\n\n.cf-item {\n  border-left: 1px solid var(--dg-line-strong);\n  padding: 3px 6px;\n}\n\n.cf-line input, .cf-hex, .cf-line select, .cf-review textarea {\n  color: var(--dg-text);\n  border: 1px solid var(--dg-line);\n  font: 11px / 1.4 var(--dg-sans);\n  background: #111a20;\n  border-radius: 6px;\n  min-width: 0;\n  max-width: 100%;\n  padding: 5px;\n}\n\n.cf-hex {\n  font-family: var(--dg-mono);\n  width: 72px;\n  margin-left: auto;\n}\n\n.cf-line input, .cf-line select {\n  flex: 1;\n}\n\n.cf-review textarea {\n  resize: vertical;\n  width: 100%;\n  min-height: 42px;\n}\n\n.cf-diff {\n  overflow: auto;\n  max-height: 240px;\n}\n\n.dg-settings-head {\n  max-width: 1180px;\n}\n\n.dg-pref-colors {\n  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));\n}\n\n.dg-settings-card {\n  min-width: 0;\n}\n\n@media (max-width: 600px) {\n  .dg-settings {\n    padding: 14px 12px 60px;\n  }\n\n  .dg-overlay-legend {\n    gap: 5px;\n  }\n}\n\n.cf-scope-files {\n  overflow: auto;\n  max-height: 180px;\n}\n\n.dg-settings .film-settings {\n  border: 0;\n  padding: 0;\n}\n\n.dg-settings .film-settings legend {\n  display: none;\n}\n\n.dg-settings .film-selector {\n  margin: 4px 0 12px;\n}\n\n.dg-settings .film-range {\n  grid-template-columns: 90px minmax(30px, 1fr) 44px;\n  gap: 10px;\n  min-height: 32px;\n}\n\n.dg-settings .film-range input {\n  accent-color: var(--dg-mint);\n}\n\n.dg-settings .film-options:empty {\n  display: none;\n}\n\n.dg-settings .film-range span:last-child {\n  font: 10px var(--dg-mono);\n}\n\n.dg-settings .dg-pref-colors {\n  grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr));\n}\n\n@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {\n  .dg-workspace.is-inspector-surface {\n    --inspector-material: #1f1f1f;\n    --inspector-filter: none;\n  }\n}\n\n.dg-inspector-drawer-body .dg-inline-button {\n  color: var(--dg-text);\n  font-size: 11px;\n}\n\n.dg-inspector-drawer-body :is(.dg-button, .dg-icon-button, .cf-line select, .cf-review textarea) {\n  border: 0;\n  padding: 3px 5px;\n}\n\n.dg-inspector-drawer-body .dg-note {\n  margin: 3px 2px;\n}\n\n.dg-inspector-drawer-body :-webkit-any(.dg-test-list, .dg-source, .dg-diff) {\n  background: #060a0e4d;\n}\n\n.dg-inspector-drawer-body :-moz-any(.dg-test-list, .dg-source, .dg-diff) {\n  background: #060a0e4d;\n}\n\n.dg-inspector-drawer-body :is(.dg-test-list, .dg-source, .dg-diff) {\n  background: #060a0e4d;\n}\n\n.dg-root .dg-rail {\n  position: absolute;\n  z-index: 35;\n  border: none;\n  width: auto;\n  height: auto;\n  padding: 0;\n  top: 6px;\n  right: 5px;\n}\n\n.dg-root {\n  position: relative;\n}\n\n.dg-root .dg-main {\n  width: 100%;\n  height: 100%;\n}\n\n.dg-root .dg-codegraph-hud {\n  pointer-events: none;\n  max-width: 45%;\n  font-size: 10px;\n}\n\n.dg-root .dg-codegraph-hud strong {\n  font-size: 10px;\n}\n\n.dg-inspector-drawer-body {\n  overflow-wrap: anywhere;\n  font-size: 11px;\n}\n\n.cf-flags {\n  display: flex;\n  flex-wrap: wrap;\n  align-items:  center;\n  gap: 3px 8px;\n  margin: 4px 0;\n}\n\n.cf-check, .cf-file {\n  display: flex;\n  color: var(--dg-muted);\n  font: 11px / 1.4 var(--dg-sans);\n  cursor: pointer;\n  align-items:  center;\n  gap: 4px;\n  padding: 1px 0;\n}\n\n.cf-check input, .cf-file input {\n  accent-color: var(--dg-green);\n  flex: none;\n  width: 12px;\n  height: 12px;\n  margin: 0;\n}\n\n.cf-file .dg-inline-button {\n  overflow-wrap: anywhere;\n  text-align: left;\n  flex: 1;\n  min-width: 0;\n}\n\n.cf-file small, .cf-counts, .cf-path small {\n  font: 10px / 1.5 var(--dg-sans);\n  color: var(--dg-faint);\n}\n\n.cf-counts {\n  margin: 2px 0;\n}\n\n.cf-path {\n  display: block;\n  text-align: left;\n  overflow-wrap: anywhere;\n  max-width: 100%;\n}\n\n.cf-path small {\n  display: block;\n}\n\n.cf-search {\n  display: block;\n  color: inherit;\n  font: 11px var(--dg-sans);\n  background: #00000038;\n  border: 0;\n  border-radius: 5px;\n  width: 100%;\n  margin: 6px 0;\n  padding: 5px;\n}\n\n.dg-inspector-drawer-body summary {\n  cursor: pointer;\n  color: var(--dg-mint);\n  padding: 3px 0;\n}\n\n.dg-inspector-drawer-body .dg-settings {\n  overflow: visible;\n  padding: 0 2px 6px;\n}\n\n.dg-inspector-drawer-body .dg-settings-card {\n  backdrop-filter: none;\n  background: none;\n  border: 0;\n  padding: 5px 0;\n}\n\n.dg-inspector-drawer-body .film-selector select {\n  min-width: 0;\n  max-width: 120px;\n}\n\n.dg-inspector-drawer-body .film-range {\n  grid-template-columns: 77px minmax(30px, 1fr) 38px;\n  gap: 5px;\n  min-height: 24px;\n}\n\n.dg-inspector-drawer-body .dg-settings .dg-pref-colors {\n  display: block;\n}\n\n.dg-inspector-drawer-body .dg-inline-button:hover, .cf-tabs button:hover {\n  color: var(--dg-mint);\n}\n\n[data-film-graph=\"on\"] .dg-stage:after {\n  content: \"\";\n  position: absolute;\n  z-index: 2;\n  pointer-events: none;\n  background: linear-gradient(125deg, var(--film-graph-glint), transparent 22%, transparent 79%, var(--film-graph-glint)), var(--film-graph-fill);\n  backdrop-filter: blur(var(--film-graph-softness));\n  inset: 0;\n}\n\n.dg-inspector-drawer-body {\n  display: flex;\n  overflow: hidden;\n  flex-direction: column;\n}\n\n.dg-inspector-drawer-body > [role=\"tabpanel\"] {\n  overflow: auto;\n  scrollbar-width: thin;\n  scrollbar-color: #60d99547 transparent;\n  min-height: 0;\n}\n\n.dg-inspector-drawer-body .film-range {\n  grid-template-columns: 82px 1fr 36px;\n}\n\n.dg-inspector-drawer-body .dg-settings .film-range {\n  grid-template-columns: 83px minmax(24px, 1fr) 37px;\n  gap: 4px;\n}\n\n.dg-inspector-drawer-body .film-options {\n  margin-top: 5px;\n}\n\n.dg-inspector-drawer-body .dg-settings {\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n}\n\n.dg-inspector-drawer-body .cf-line input, .dg-inspector-drawer-body .cf-line select, .dg-inspector-drawer-body .cf-search, .dg-inspector-drawer-body .cf-hex {\n  background: #0c141e3d;\n}\n\n.dg-inspector-drawer-body option {\n  background: #142229;\n}\n\n.cf-comparison {\n  overflow-wrap: anywhere;\n  min-width: 0;\n  margin: 0 0 9px;\n}\n\n.cf-metrics {\n  display: grid;\n  grid-template-columns: repeat(3, minmax(0, 1fr));\n  gap: 2px;\n}\n\n.cf-metrics button {\n  font: 500 11px / 1.5 var(--dg-sans);\n  color: var(--dg-muted);\n  cursor: pointer;\n  background: #070d1340;\n  border: none;\n  border-radius: 6px;\n  padding: 4px 2px;\n}\n\n.cf-metrics button:disabled {\n  opacity: .68;\n  cursor: default;\n}\n\n.cf-metrics strong {\n  display: block;\n  font: 600 12px / 1.4 var(--dg-sans);\n  font-variant-numeric: tabular-nums;\n}\n\n.cf-review-row:hover {\n  background: #6edcb424;\n}\n\n.cf-metrics button:-webkit-any(:hover, [aria-pressed=\"true\"]):enabled {\n  background: #6edcb424;\n}\n\n.cf-metrics button:-moz-any(:hover, [aria-pressed=\"true\"]):enabled {\n  background: #6edcb424;\n}\n\n.cf-metrics button:is(:hover, [aria-pressed=\"true\"]):enabled {\n  background: #6edcb424;\n}\n\n.cf-switch {\n  justify-content: space-between;\n}\n\n.cf-switch button[aria-pressed=\"true\"], .cf-review-group > .cf-line button:first-child {\n  color: var(--dg-mint);\n  font-weight: 600;\n}\n\n.cf-comparison select {\n  text-overflow: ellipsis;\n  font: 11px / 1.5 var(--dg-mono);\n  flex: 1;\n  min-width: 0;\n}\n\n.cf-comparison small {\n  font: 10px / 1.45 var(--dg-sans);\n  color: var(--dg-faint);\n}\n\n.cf-file-review > strong, .cf-review-row small {\n  display: block;\n}\n\n.cf-review-row small:last-child {\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n\n.cf-file .cf-review-row {\n  display: block;\n  white-space: normal;\n  border-radius: 4px;\n  min-width: 0;\n  padding: 4px 5px;\n  line-height: 1.5;\n}\n\n.cf-difference {\n  overflow: hidden;\n  text-shadow: none;\n  overflow-wrap: normal;\n  background: #060c11a8;\n  height: clamp(220px, 50vh, 640px);\n}\n\n.cf-comparison .dg-diff {\n  overflow: auto;\n  max-height: 48vh;\n}\n\n.dg-inspector-drawer-body .cf-tabs {\n  display: grid;\n  grid-template-columns: repeat(4, minmax(0, 1fr));\n  flex: none;\n  gap: 2px;\n  padding: 1px 2px 5px 0;\n}\n\n.cf-tabs button {\n  display: flex;\n  color: var(--dg-muted);\n  cursor: pointer;\n  font: 500 clamp(10px, 4cqw, 13px) / 20px var(--dg-sans);\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  background: none;\n  border: 0;\n  justify-content: center;\n  align-items:  center;\n  gap: 5px;\n  min-width: 0;\n  padding: 4px 0;\n}\n\n.cf-tabs button[aria-selected=\"true\"] {\n  color: var(--dg-mint);\n  box-shadow: inset 0 -2px;\n}\n\n.cf-tabs svg {\n  display: none;\n}\n\n@container (width >= 325px) {\n  .cf-tabs svg {\n    display: block;\n  }\n}\n\n.dg-inspector-drawer-body > [role=\"tabpanel\"] {\n  font: 12px / 1.45 var(--dg-sans);\n  color: var(--dg-muted);\n  min-width: 0;\n  padding-right: 4px;\n}\n\n.dg-inspector-drawer-body :where(button, summary, input, select, a):focus-visible {\n  outline: 2px solid var(--dg-mint);\n  outline-offset: -2px;\n}\n\n.cf-attention:focus-visible {\n  outline: 2px solid var(--dg-mint);\n  outline-offset: -2px;\n}\n\n.dg-inspector-drawer-body summary {\n  color: var(--dg-text);\n  padding: 5px 0;\n  font-weight: 550;\n}\n\n.dg-inspector-drawer-body details[open] > summary {\n  color: var(--dg-mint);\n}\n\n.dg-inspector-drawer-body :is(.cf-edit-tools button, .cf-edit-tools a, .dg-inline-button, .cf-search, .cf-counts, .cf-check) {\n  font-size: 12px;\n  line-height: 1.4;\n}\n\n.dg-inspector-drawer-body :is(.dg-inline-button, .cf-edit-tools button, .cf-edit-tools a) {\n  white-space: normal;\n  overflow-wrap: anywhere;\n  max-width: 100%;\n  min-height: 23px;\n}\n\n.dg-inspector-drawer-body .cf-line select, .cf-folder select {\n  min-width: 0;\n  max-width: 100%;\n}\n\n.cf-wiki-modes button[aria-pressed=\"true\"] {\n  box-shadow: inset 0 -1px var(--dg-mint);\n}\n\n.cf-editor .cf-edit-tools {\n  gap: 0 4px;\n}\n\n.cf-folder select {\n  color: inherit;\n  background: #0810144d;\n  border: 0;\n  width: 100%;\n}\n\n.cf-metrics.cf-pair {\n  grid-template-columns: 1fr 1fr;\n}\n\n.cf-metrics button {\n  overflow-wrap: anywhere;\n  min-width: 0;\n}\n\n@container (width <= 290px) {\n  .cf-metrics {\n    grid-template-columns: repeat(2, minmax(0, 1fr));\n  }\n}\n\n.dg-inspector-drawer-body .cf-access > summary {\n  color: var(--dg-mint);\n  font-size: 13px;\n}\n\n.cf-access p {\n  margin: 5px 0;\n}\n\n.cf-access .dg-inline-button {\n  color: var(--dg-mint);\n  padding: 2px 4px;\n}\n\n.cf-access .cf-incoming button:last-child:not(:first-child) {\n  color: var(--dg-muted);\n}\n\n.dg-inspector-drawer-body .cf-switch button:disabled {\n  color: var(--dg-faint);\n  opacity: .65;\n  cursor: default;\n}\n\n.cf-access small {\n  display: block;\n  color: var(--dg-faint);\n  font-size: 11px;\n  line-height: 1.45;\n}\n\n.cf-access .cf-line {\n  gap: 2px 7px;\n}\n\n.cf-access .cf-incoming, .cf-access [aria-label=\"Codex permission\"] {\n  padding-block-start: 6px;\n  padding-block-end: 6px;\n}\n\n.cf-review-handoff {\n  background: linear-gradient(135deg, #60d99516, #ffffff05 42%, #74becd08);\n  border: 1px solid #60d99530;\n  border-radius: 11px;\n  margin: 8px 0;\n  padding: 8px 10px;\n  box-shadow: inset 0 1px #ffffff17, 0 5px 16px #0000001a;\n}\n\n.cf-review-handoff > strong {\n  display: block;\n  color: var(--dg-mint);\n  letter-spacing: .04em;\n  font-size: 11px;\n}\n\n.cf-review-handoff > p {\n  color: var(--dg-text);\n  margin: 5px 0;\n  font-size: 11px;\n  line-height: 1.55;\n}\n\n.cf-review-pickup {\n  display: block;\n  color: var(--dg-teal);\n  font: 10px / 1.55 var(--dg-mono);\n  white-space: normal;\n  overflow-wrap: anywhere;\n  background: #01070352;\n  border: 1px solid #a5d6a724;\n  border-radius: 7px;\n  margin-top: 5px;\n  padding: 6px 7px;\n}\n\n.cf-message {\n  white-space: pre-wrap;\n  color: var(--dg-text);\n  overflow: auto;\n  scrollbar-width: thin;\n  max-height: 12em;\n}\n\n.cf-attention {\n  position: absolute;\n  cursor: pointer;\n  font: 700 13px / 19px var(--dg-sans);\n  color: #101817;\n  background: #f3ca7a;\n  border: 0;\n  border-radius: 50%;\n  width: 19px;\n  height: 19px;\n  padding: 0;\n  bottom: -4px;\n  left: -7px;\n  box-shadow: 0 1px 5px #04111390;\n}\n\n.cf-attention:before {\n  position: absolute;\n  content: \"\";\n  inset: -3px;\n}\n\n.dg-inspector-drawer-body .dg-settings > details {\n  min-width: 0;\n}\n\n.dg-inspector-drawer-body .dg-settings-card {\n  padding: 2px 0;\n}\n\n.dg-inspector-drawer-body .dg-tests-panel {\n  display: block;\n  min-width: 0;\n}\n\n.dg-inspector-drawer-body .dg-test-row {\n  flex-wrap: wrap;\n}\n\n.dg-inspector-drawer-body .dg-test-dir {\n  max-width: 100%;\n}\n\n.dg-inspector-drawer-body .dg-test-output {\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n}\n\n.cf-fields, .cf-filter-row {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  align-items:  start;\n  gap: 4px 10px;\n}\n\n.cf-fields label {\n  color: var(--dg-faint);\n  min-width: 0;\n  font-size: 11px;\n}\n\n.cf-fields select, .cf-object select, .cf-range-label select, .cf-traversal select {\n  display: block;\n  color: var(--dg-text);\n  font: 12px / 1.3 var(--dg-sans);\n  background: #09131638;\n  border: none;\n  width: 100%;\n  min-width: 0;\n  max-width: 100%;\n  padding: 4px 2px;\n}\n\n.cf-filter-row details[open] {\n  grid-column: 1 / -1;\n}\n\n.cf-key, .cf-symbols, .cf-range-label {\n  display: flex;\n  flex-wrap: wrap;\n  align-items:  center;\n  gap: 4px 10px;\n  margin: 5px 0;\n}\n\n.cf-range-label select {\n  flex: 1;\n  width: auto;\n}\n\n.cf-key {\n  font-size: 11px;\n}\n\n.cf-symbols {\n  justify-content: space-between;\n}\n\n.cf-symbols input {\n  accent-color: var(--dg-mint);\n  width: 100%;\n  min-width: 0;\n  margin: 0;\n}\n\n.cf-bounds {\n  position: relative;\n  border-radius: 2px;\n  height: 3px;\n  margin: 9px 8px 17px;\n}\n\n.cf-bounds input[type=\"range\"] {\n  appearance: none;\n  pointer-events: none;\n  position: absolute;\n  background: none;\n  border: 0;\n  width: calc(100% + 14px);\n  height: 21px;\n  margin: 0;\n  padding: 0;\n  inset: -9px -7px;\n}\n\n.cf-bounds input::-webkit-slider-thumb {\n  appearance: none;\n  pointer-events: auto;\n  cursor: ew-resize;\n  background: var(--dg-mint);\n  border-radius: 50%;\n  width: 14px;\n  height: 14px;\n}\n\n.cf-bounds input:first-child::-webkit-slider-thumb {\n  background: #89b9d6;\n}\n\n.cf-bounds input::-moz-range-thumb {\n  pointer-events: auto;\n  cursor: ew-resize;\n  background: var(--dg-mint);\n  width: 14px;\n  height: 14px;\n}\n\n.cf-object .dg-inspector-title, .cf-object .dg-inspector-kind {\n  color: var(--object-color);\n}\n\n.cf-object > .cf-line button:first-child {\n  color: var(--dg-mint);\n}\n\n.cf-graph-controls, .cf-traversal {\n  max-width: 620px;\n}\n\n.cf-found {\n  overflow: auto;\n  scrollbar-width: thin;\n  max-height: 145px;\n}\n\n.cf-code-read {\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n  overflow: auto;\n  font: 12px / 18px var(--dg-mono);\n  color: var(--dg-text);\n  max-height: 58vh;\n}\n\n.cf-graph-controls .cf-flags {\n  gap: 3px 10px;\n}\n\n.cf-graph-controls summary {\n  padding: 3px 0;\n}\n\n.cf-object .dg-inspector-content {\n  overflow: visible;\n  max-width: 100%;\n  padding: 0;\n}\n\n.cf-cli-view {\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n  min-width: 0;\n  height: 100%;\n  min-height: 0;\n  padding: 7px 9px 10px;\n}\n\n.cf-cli-summary {\n  color: var(--dg-faint);\n  font: 9.5px / 1.3 var(--dg-sans);\n  border-bottom: 1px solid #ffffff0f;\n  align-self:  flex-end;\n  padding: 0 1px 4px;\n}\n\n.dg-inspector-drawer-body > #cf-panel[aria-labelledby=\"cf-tab-CLI\"] {\n  overflow: hidden;\n  display: flex;\n  flex-direction: column;\n  flex: auto;\n  min-height: 0;\n  margin: 0 -5px -8px -10px;\n  padding: 0;\n}\n\n.cf-cli-status {\n  display: flex;\n  border-bottom: 1px solid var(--dg-line);\n  flex-wrap: wrap;\n  align-items:  center;\n  gap: 8px;\n  padding: 4px 2px 7px;\n}\n\n.cf-cli-status > small {\n  flex: 0 auto;\n}\n\n.cf-cli-status > small:last-child {\n  text-align: right;\n  margin-left: auto;\n}\n\n.cf-cli-status small {\n  color: var(--dg-muted);\n  font-size: 10px;\n}\n\n.cf-cli-pulse {\n  background: #a7b0ba73;\n  border-radius: 50%;\n  flex: none;\n  width: 7px;\n  height: 7px;\n  box-shadow: 0 0 0 3px #a7b0ba0f;\n}\n\n.cf-cli-pulse.is-active {\n  animation: 1.7s ease-in-out infinite cf-cli-breathe;\n  background: #22b8c7;\n  box-shadow: 0 0 0 3px #22b8c721, 0 0 11px #22b8c761;\n}\n\n.cf-cli-section {\n  backdrop-filter: blur(7px) saturate(118%);\n  background: linear-gradient(125deg, #ffffff0e, #0000 30%, #8fdaea06 75%, #0000), linear-gradient(155deg, #182b3570, #0d192261);\n  border: 1px solid #a7b0ba2e;\n  border-radius: 12px;\n  min-width: 0;\n  padding: 7px 8px;\n  box-shadow: inset 0 1px #ffffff1f, 0 5px 16px #00000024;\n}\n\n.cf-cli-section-head {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: baseline;\n  gap: 7px;\n  margin-bottom: 6px;\n}\n\n.cf-cli-section-head strong {\n  letter-spacing: .07em;\n  text-transform: uppercase;\n  color: var(--dg-text);\n  font-size: 11px;\n}\n\n.cf-cli-section-head small {\n  color: var(--dg-faint);\n  flex: 1;\n  min-width: 110px;\n  font-size: 10px;\n}\n\n.cf-cli-trajectory {\n  overflow: auto;\n  scrollbar-width: thin;\n  display: flex;\n  flex-direction: column;\n  flex: 1;\n  gap: 3px;\n  min-height: 0;\n}\n\n.cf-cli-command {\n  color: var(--dg-muted);\n  border-left: 2px solid #a7b0ba42;\n  padding: 2px 0 2px 7px;\n  font-size: 11px;\n}\n\n.cf-cli-command summary {\n  display: grid;\n  grid-template-columns: auto minmax(0, 1fr);\n  cursor: pointer;\n  list-style: none;\n  align-items: baseline;\n  gap: 2px 6px;\n}\n\n.cf-cli-command summary::-webkit-details-marker {\n  display: none;\n}\n\n.cf-cli-command summary:hover {\n  color: var(--dg-text);\n}\n\n.cf-cli-command-name {\n  font: 10px / 1.4 var(--dg-mono);\n  color: var(--dg-teal);\n  text-transform: uppercase;\n}\n\n.cf-cli-command-text {\n  grid-column: 1 / -1;\n  overflow: hidden;\n  display: -webkit-box;\n  -webkit-line-clamp: 2;\n  overflow-wrap: anywhere;\n  font: 11px / 1.45 var(--dg-mono);\n  color: var(--dg-text);\n  -webkit-box-orient: vertical;\n}\n\n.cf-cli-command summary small {\n  grid-column: 2;\n  grid-row: 1;\n  white-space: nowrap;\n  color: var(--dg-faint);\n  justify-self: end;\n  font-size: 9.5px;\n}\n\n.cf-cli-command.is-running {\n  border-left-color: #22b8c7;\n}\n\n.cf-cli-command.is-running summary {\n  color: var(--dg-text);\n}\n\n.cf-cli-command.is-failed {\n  border-left-color: var(--dg-danger);\n}\n\n.cf-cli-command pre {\n  overflow: auto;\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n  font: 10.5px / 1.55 var(--dg-mono);\n  color: var(--dg-text);\n  background: #040c106b;\n  border: 1px solid #ffffff0f;\n  border-radius: 6px;\n  max-height: 240px;\n  margin: 5px 0 3px;\n  padding: 5px 7px;\n}\n\n.cf-cli-empty {\n  color: var(--dg-faint);\n  margin: 6px 2px;\n  font-size: 10.5px;\n}\n\n.cf-rail-event {\n  border-top: 1px solid #a7b0ba21;\n  padding: 6px 0 3px;\n}\n\n.cf-rail-event:first-of-type {\n  border-top: 0;\n}\n\n.cf-rail-event[data-selected=\"true\"] > .cf-rail-event-head {\n  color: var(--dg-mint);\n}\n\n.cf-rail-event-head {\n  display: flex;\n  color: var(--dg-text);\n  cursor: pointer;\n  text-align: left;\n  font: 11px / 1.4 var(--dg-sans);\n  background: none;\n  border: 0;\n  justify-content: space-between;\n  align-items: baseline;\n  gap: 8px;\n  width: 100%;\n  padding: 2px 0;\n}\n\n.cf-rail-event-head small {\n  color: var(--dg-faint);\n  white-space: nowrap;\n  font-size: 9.5px;\n}\n\n.cf-rail-event.is-start .cf-rail-event-head span {\n  color: #22b8c7;\n}\n\n.cf-rail-event.is-error .cf-rail-event-head span {\n  color: var(--dg-danger);\n}\n\n.cf-cli-counts {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 3px 8px;\n  padding: 3px 0 2px;\n}\n\n.cf-cli-counts span {\n  color: var(--dg-faint);\n  font-size: 9.5px;\n}\n\n.cf-cli-counts b {\n  color: var(--dg-muted);\n  font-weight: 600;\n}\n\n.cf-rail-files {\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n  margin-top: 3px;\n}\n\n.cf-cli-file {\n  border-left: 1px solid #60d99540;\n  min-width: 0;\n  padding-left: 6px;\n}\n\n.cf-cli-file-head {\n  display: flex;\n  color: var(--dg-text);\n  cursor: pointer;\n  text-align: left;\n  font: 10.5px / 1.4 var(--dg-mono);\n  background: none;\n  border: 0;\n  justify-content: space-between;\n  align-items: baseline;\n  gap: 7px;\n  width: 100%;\n  padding: 2px 0;\n}\n\n.cf-cli-file-head:hover span {\n  color: var(--dg-mint);\n}\n\n.cf-cli-file-head small {\n  color: var(--dg-faint);\n  white-space: nowrap;\n  font-size: 9px;\n}\n\n.cf-cli-evidence {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 3px;\n}\n\n.cf-cli-chip {\n  color: var(--dg-mint);\n  font: 9.5px / 1.6 var(--dg-sans);\n  cursor: pointer;\n  background: #60d9950f;\n  border: 1px solid #60d99530;\n  border-radius: 999px;\n  padding: 1px 6px;\n}\n\n.cf-cli-chip span {\n  color: var(--dg-muted);\n}\n\n.cf-cli-chip.cf-cli-import {\n  color: var(--dg-teal);\n  background: #79b9c012;\n  border-color: #79b9c047;\n}\n\n.cf-cli-note {\n  font: 9.5px / 1.7 var(--dg-mono);\n  color: var(--dg-faint);\n  padding: 0 3px;\n}\n\n@keyframes cf-cli-breathe {\n  0%, 100% {\n    opacity: .55;\n    transform: scale(.88);\n  }\n\n  50% {\n    opacity: 1;\n    transform: scale(1);\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .cf-cli-pulse.is-active {\n    animation: none;\n  }\n}\n\n.cf-cli-view {\n  --cf-code: #a6e6c1;\n  --cf-tool: #9eaaa4;\n  --cf-progress: #f2f5f2;\n  --cf-error: #d98282;\n  --cf-running: #6db5dd;\n  position: relative;\n  color: var(--cf-code);\n}\n\n.cf-cli-context {\n  color: var(--dg-muted);\n  border-bottom: 1px solid #a6e6c11a;\n  flex: none;\n  min-width: 0;\n  margin: 0 2px 4px;\n  padding: 0 0 6px;\n}\n\n.cf-cli-context > summary {\n  display: flex;\n  list-style: none;\n  cursor: pointer;\n  color: var(--dg-muted);\n  font: 10px / 1.7 var(--dg-sans);\n  align-items: baseline;\n  gap: 7px;\n  min-width: 0;\n}\n\n.cf-cli-context > summary::-webkit-details-marker {\n  display: none;\n}\n\n.cf-cli-context > summary:before {\n  content: \"▸\";\n  color: var(--cf-tool);\n  font: 10px / 1.7 var(--dg-mono);\n  flex: none;\n}\n\n.cf-cli-context[open] > summary:before {\n  content: \"▾\";\n}\n\n.cf-cli-context > summary:hover b {\n  color: var(--dg-text);\n}\n\n.cf-cli-context > summary span {\n  color: var(--cf-tool);\n  font: 9px / 1.7 var(--dg-mono);\n  letter-spacing: .06em;\n  text-transform: uppercase;\n  flex: none;\n}\n\n.cf-cli-context > summary b {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  color: var(--dg-muted);\n  flex: 1;\n  min-width: 0;\n  font-weight: 500;\n}\n\n.cf-cli-context > summary small {\n  color: #8d9993;\n  font: 8.5px / 1.7 var(--dg-mono);\n  flex: none;\n}\n\n.cf-cli-context > .cf-cli-message {\n  margin-top: 6px;\n}\n\n.cf-cli-context > .cf-cli-message h4 {\n  font-weight: 500;\n}\n\n.cf-cli-goal {\n  color: var(--dg-text);\n  font: 11px / 1.55 var(--dg-sans);\n  overflow-wrap: anywhere;\n  margin: 5px 0 6px;\n}\n\n.cf-cli-goal small {\n  color: var(--cf-tool);\n  font: 9px / 1.4 var(--dg-mono);\n  text-transform: uppercase;\n  margin-left: 7px;\n}\n\n.cf-cli-view ::selection {\n  color: #f0faed;\n  background: #a5d6a73d;\n}\n\n.cf-cli-trajectory {\n  display: flex;\n  scrollbar-color: #8db9d84d transparent;\n  flex-direction: column;\n  gap: 7px;\n  padding: 4px 2px 8px;\n}\n\n.cf-cli-message {\n  border-left: 1px solid #f2f5f257;\n  padding: 2px 1px 0 10px;\n}\n\n.cf-cli-message header {\n  display: flex;\n  color: var(--cf-progress);\n  font: 8.5px / 1.4 var(--dg-mono);\n  letter-spacing: .07em;\n  text-transform: uppercase;\n  flex-wrap: wrap;\n  align-items: baseline;\n  gap: 6px;\n  margin-bottom: 2px;\n  font-weight: 600;\n}\n\n.cf-cli-message header small {\n  color: #8d9993;\n  letter-spacing: .02em;\n  margin-left: auto;\n  font-size: 8.5px;\n}\n\n.cf-cli-message h4 {\n  color: var(--cf-progress);\n  font: 600 11px / 1.5 var(--dg-sans);\n  overflow-wrap: anywhere;\n  margin: 0 0 1px;\n}\n\n.cf-cli-message p {\n  color: var(--cf-progress);\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n  font: 11px / 1.62 var(--dg-sans);\n  margin: 0;\n}\n\n.cf-cli-message.is-context p {\n  color: #c8d0cc;\n}\n\n.cf-cli-command {\n  --cf-tool-ink: var(--cf-tool);\n  color: var(--cf-tool);\n  border-left: 1px solid #a6e6c11a;\n  padding: 0 0 0 9px;\n}\n\n.cf-cli-command.tool-read {\n  --cf-tool-ink: var(--cf-path);\n}\n\n.cf-cli-command.tool-search {\n  --cf-tool-ink: var(--cf-string);\n}\n\n.cf-cli-command.tool-edit {\n  --cf-tool-ink: var(--cf-number);\n}\n\n.cf-cli-command.tool-terminal {\n  --cf-tool-ink: var(--cf-keyword);\n}\n\n.cf-cli-command.tool-test {\n  --cf-tool-ink: var(--cf-operator);\n}\n\n.cf-cli-command.tool-inspect {\n  --cf-tool-ink: var(--cf-delimiter);\n}\n\n.cf-cli-command > summary {\n  display: flex;\n  list-style: none;\n  cursor: pointer;\n  color: var(--cf-tool);\n  font: 11px / 24px var(--dg-sans);\n  align-items:  center;\n  gap: 0;\n  min-width: 0;\n  min-height: 24px;\n}\n\n.cf-cli-command > summary::-webkit-details-marker {\n  display: none;\n}\n\n.cf-cli-command > summary:before {\n  content: \"▸\";\n  position: static;\n  color: var(--cf-tool-ink);\n  font: 10px / 24px var(--dg-mono);\n  text-shadow: none;\n  flex: none;\n  width: 14px;\n}\n\n.cf-cli-command[open] > summary:before {\n  content: \"▾\";\n}\n\n.cf-cli-command-name {\n  color: var(--cf-tool-ink);\n  font: 400 11px / 24px var(--dg-sans);\n  letter-spacing: 0;\n  text-transform: none;\n  text-shadow: none;\n  flex: none;\n}\n\n.cf-cli-command-sep {\n  background: var(--cf-tool);\n  opacity: .7;\n  border-radius: 1px;\n  flex: none;\n  width: 2px;\n  height: 2px;\n  margin: 0 8px;\n}\n\n.cf-cli-command-summary {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  color: var(--cf-tool);\n  font: 11px / 24px var(--dg-sans);\n  flex: auto;\n  min-width: 0;\n}\n\n.cf-cli-command > summary > small {\n  grid-row: auto;\n  grid-column: auto;\n  white-space: nowrap;\n  color: #8d9993;\n  font: 9.5px / 24px var(--dg-mono);\n  flex: none;\n  justify-self: auto;\n  margin-left: 8px;\n}\n\n.cf-cli-command-summary {\n  transition: color .1s;\n}\n\n@media (hover: hover) {\n  .cf-cli-command > summary:hover .cf-cli-command-summary {\n    color: var(--dg-text);\n  }\n}\n\n.cf-cli-command-text {\n  color: var(--cf-code);\n  text-shadow: none;\n}\n\n.cf-cli-token.is-command {\n  color: var(--cf-keyword);\n  text-shadow: none;\n  font-weight: 500;\n}\n\n.cf-cli-token.is-flag {\n  color: var(--cf-operator);\n}\n\n.cf-cli-token.is-path {\n  color: var(--cf-path);\n}\n\n.cf-cli-token.is-string {\n  color: var(--cf-string);\n}\n\n.cf-cli-token.is-number {\n  color: var(--cf-number);\n}\n\n.cf-cli-token.is-operator {\n  color: var(--cf-operator);\n}\n\n.cf-cli-command pre {\n  color: var(--cf-code);\n  box-shadow: none;\n  text-shadow: none;\n  scrollbar-color: #a5d6a747 transparent;\n  background: #01070380;\n  border-color: #a5d6a724;\n}\n\n.cf-cli-command-input {\n  margin-top: 5px;\n}\n\n.cf-cli-command-detail {\n  color: var(--cf-progress);\n  font: 10.5px / 1.5 var(--dg-sans);\n  margin: 4px 0 0;\n}\n\n.cf-cli-command.is-running {\n  border-left-color: var(--cf-running);\n  box-shadow: none;\n}\n\n.cf-cli-command.is-failed summary:before, .cf-cli-command.is-failed .cf-cli-command-summary {\n  color: var(--cf-error);\n}\n\n.cf-cli-command.is-failed pre {\n  color: #e2a3a3;\n  border-color: #d9828238;\n}\n\n.cf-cli-empty {\n  color: #729581;\n}\n\n.cf-graph-dock {\n  border-top: 1px solid var(--dg-line);\n  margin-top: 10px;\n  padding-top: 6px;\n}\n\n.cf-graph-dock > summary {\n  display: flex;\n  cursor: pointer;\n  color: var(--dg-muted);\n  letter-spacing: .05em;\n  text-transform: uppercase;\n  list-style: none;\n  justify-content: space-between;\n  align-items:  center;\n  padding: 3px 0;\n  font-size: 10.5px;\n}\n\n.cf-graph-dock > summary::-webkit-details-marker {\n  display: none;\n}\n\n.cf-graph-dock > summary:after {\n  content: \"+\";\n  color: var(--dg-teal);\n  font: 14px / 1 var(--dg-mono);\n}\n\n.cf-graph-dock[open] > summary:after {\n  content: \"−\";\n}\n\n.cf-graph-dock > summary:hover {\n  color: var(--dg-text);\n}\n\n.cf-file-context {\n  display: grid;\n  background: linear-gradient(130deg, #60d9950e, #0000 42%, #7bb9c909);\n  border: 1px solid #60d9952b;\n  border-radius: 10px;\n  gap: 7px;\n  min-width: 0;\n  margin: 4px 0 8px;\n  padding: 7px 8px;\n}\n\n.cf-context-group {\n  min-width: 0;\n}\n\n.cf-context-group h3 {\n  color: var(--dg-mint);\n  letter-spacing: .08em;\n  text-transform: uppercase;\n  margin: 0 0 3px;\n  font-size: 9.5px;\n  font-weight: 600;\n}\n\n.cf-context-row {\n  display: flex;\n  color: var(--dg-muted);\n  flex-wrap: wrap;\n  align-items: baseline;\n  gap: 6px;\n  font-size: 10.5px;\n}\n\n.cf-context-chip {\n  color: var(--dg-mint);\n  cursor: pointer;\n  font: 10.5px / 1.5 var(--dg-sans);\n  background: #60d99514;\n  border: 1px solid #60d99538;\n  border-radius: 999px;\n  padding: 1px 6px;\n}\n\n.cf-context-arrow {\n  display: block;\n  border: 0;\n  border-left: 2px solid var(--dg-teal);\n  text-align: left;\n  color: var(--dg-text);\n  font: 10.5px / 1.45 var(--dg-sans);\n  cursor: pointer;\n  background: none;\n  width: 100%;\n  padding: 2px 5px;\n}\n\n.cf-context-arrow:hover {\n  color: var(--dg-mint);\n  background: #79b9c017;\n}\n\n.cf-context-arrow b {\n  color: var(--dg-teal);\n  font-weight: 600;\n}\n\n.cf-context-arrow small {\n  display: block;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  color: var(--dg-faint);\n  font: 9px / 1.4 var(--dg-mono);\n}\n\n.cf-context-exports {\n  display: flex;\n  color: var(--dg-faint);\n  flex-wrap: wrap;\n  align-items: baseline;\n  gap: 4px;\n  margin-top: 2px;\n  font-size: 10px;\n}\n\n.cf-context-exports code {\n  color: var(--dg-text);\n  font: 9.5px / 1.5 var(--dg-mono);\n  background: #ffffff0f;\n  border-radius: 4px;\n  padding: 0 4px;\n}\n\n.cf-context-test {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: baseline;\n  gap: 5px;\n}\n\n.cf-context-test small {\n  color: var(--dg-faint);\n  font-size: 9.5px;\n}\n\n.cf-context-counts {\n  display: flex;\n  color: var(--dg-muted);\n  flex-direction: column;\n  gap: 1px;\n  margin-bottom: 5px;\n  font-size: 10px;\n}\n\n.cf-context-counts strong {\n  color: var(--dg-text);\n  font-size: 11px;\n  font-weight: 600;\n}\n\n.dg-hud-line {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: baseline;\n  gap: 3px 10px;\n}\n\n.dg-hud-line > span {\n  color: var(--dg-muted);\n}\n\n.dg-hud-codegraph {\n  pointer-events: auto;\n  color: var(--dg-mint);\n  border-color: #60d99538;\n  min-height: 21px;\n  padding: 1px 7px;\n  font-size: 9.5px;\n}\n\n.dg-hud-index {\n  display: inline-flex;\n  align-items:  center;\n  gap: 4px;\n}\n\n.dg-hud-index svg {\n  flex: none;\n  width: 12px;\n  height: 12px;\n}\n\n.dg-hud-codegraph-panel {\n  pointer-events: auto;\n  display: flex;\n  backdrop-filter: blur(8px) saturate(118%);\n  color: var(--dg-muted);\n  background: #0b0e12d6;\n  border: 1px solid #60d99533;\n  border-radius: 8px;\n  flex-direction: column;\n  gap: 2px;\n  max-width: min(360px, 70vw);\n  margin-top: 2px;\n  padding: 5px 7px;\n  font-size: 9.5px;\n}\n\n.dg-hud-codegraph-panel strong {\n  color: var(--dg-text);\n  font-size: 10px;\n}\n\n.cf-goal-handoff {\n  background: #08120e4d;\n  border: 1px solid #60d9952e;\n  border-radius: 9px;\n  margin: 6px 0 8px;\n  padding: 6px 8px;\n}\n\n.cf-goal-handoff strong {\n  font-size: 10.5px;\n}\n\n.cf-goal-handoff small {\n  color: var(--dg-faint);\n  font-size: 9.5px;\n}\n\n.cf-goal-handoff details {\n  margin-top: 4px;\n}\n\n.cf-goal-handoff summary {\n  cursor: pointer;\n  color: var(--dg-mint);\n  font-size: 10px;\n}\n\n.cf-handoff-prompt {\n  overflow: auto;\n  white-space: pre-wrap;\n  color: #c9f8dc;\n  font: 9.5px / 1.5 var(--dg-mono);\n  scrollbar-width: thin;\n  background: #02080573;\n  border-radius: 6px;\n  max-height: 220px;\n  margin: 5px 0 0;\n  padding: 6px 7px;\n}\n\n.cf-review-scope {\n  display: flex;\n  background: #2a190940;\n  border: 1px solid #ffc17047;\n  border-radius: 9px;\n  flex-direction: column;\n  gap: 2px;\n  margin: 5px 0 8px;\n  padding: 6px 8px;\n}\n\n.cf-review-scope strong {\n  color: #ffd59a;\n  font-size: 10.5px;\n}\n\n.cf-review-scope small {\n  color: var(--dg-faint);\n  font-size: 9.5px;\n}\n\n.cf-review-scope .cf-line {\n  gap: 4px;\n}\n\n.cf-scope-file {\n  overflow-wrap: anywhere;\n  text-align: left;\n}\n\n.cf-flag[aria-pressed=\"true\"] {\n  color: #ffd08a;\n  border-color: #ffc17066;\n}\n\n.cf-file-tabs {\n  display: flex;\n  border-bottom: 1px solid var(--dg-line);\n  gap: 16px;\n  margin: 2px 0 8px;\n  padding: 0 2px;\n}\n\n.cf-file-tabs button {\n  color: var(--dg-muted);\n  font: 10.5px / 1.4 var(--dg-sans);\n  letter-spacing: .03em;\n  cursor: pointer;\n  background: none;\n  border: 0;\n  border-bottom: 2px solid #0000;\n  padding: 4px 1px 5px;\n  font-weight: 600;\n}\n\n.cf-file-tabs button:hover {\n  color: var(--dg-text);\n}\n\n.cf-file-tabs button[aria-selected=\"true\"] {\n  color: var(--dg-mint);\n  border-bottom-color: var(--dg-mint);\n}\n\n.cf-file-tabs button:focus-visible {\n  outline: 1px solid var(--dg-teal);\n  outline-offset: 2px;\n}\n\n.cf-file-address {\n  color: var(--dg-muted);\n  font: 10px / 1.4 var(--dg-mono);\n  overflow-wrap: anywhere;\n  margin: 2px 0 7px;\n}\n\n.cf-node-counts {\n  color: var(--dg-muted);\n  margin: 0 0 6px;\n  font-size: 10px;\n}\n\n.cf-node-counts b {\n  color: var(--dg-text);\n  font-weight: 600;\n}\n\n.cf-node-counts span {\n  color: var(--dg-faint);\n}\n\n.cf-node-heading {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: baseline;\n  gap: 6px;\n  margin: 2px 0;\n}\n\n.cf-node-heading strong {\n  color: var(--dg-text);\n  font: 13px / 1.35 var(--dg-mono);\n  overflow-wrap: anywhere;\n}\n\n.cf-node-heading small {\n  color: var(--dg-faint);\n  font-size: 9.5px;\n}\n\n.cf-type-map {\n  display: flex;\n  align-items:  center;\n  gap: 9px;\n  margin: 6px 0 7px;\n}\n\n.cf-type-donut {\n  position: relative;\n  display: grid;\n  border-radius: 50%;\n  flex: none;\n  place-items:  center;\n  width: 46px;\n  height: 46px;\n  box-shadow: 0 0 0 1px #ffffff14;\n}\n\n.cf-type-donut:after {\n  content: \"\";\n  position: absolute;\n  background: #050c09db;\n  border-radius: 50%;\n  inset: 10px;\n  box-shadow: 0 0 0 1px #ffffff0f;\n}\n\n.cf-type-donut span {\n  position: relative;\n  z-index: 1;\n  color: var(--dg-muted);\n  font: 8.5px / 1 var(--dg-mono);\n}\n\n.cf-type-legend {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 2px 8px;\n  min-width: 0;\n}\n\n.cf-type-key {\n  display: inline-flex;\n  cursor: pointer;\n  color: var(--dg-muted);\n  align-items:  center;\n  gap: 3px;\n  font-size: 9.5px;\n  line-height: 1.6;\n}\n\n.cf-type-key.is-off {\n  opacity: .38;\n}\n\n.cf-type-key input {\n  accent-color: #60d79a;\n  width: 10px;\n  height: 10px;\n  margin: 0;\n}\n\n.cf-type-key i {\n  display: block;\n  border-radius: 50%;\n  flex: none;\n  width: 6px;\n  height: 6px;\n}\n\n.cf-type-key small {\n  color: var(--dg-faint);\n  font-size: 8.5px;\n}\n\n.cf-node-git, .cf-node-edges {\n  color: var(--dg-muted);\n  overflow-wrap: anywhere;\n  margin: 3px 0;\n  font-size: 10px;\n}\n\n.cf-node-git b, .cf-node-edges b {\n  color: var(--dg-text);\n  font-weight: 600;\n}\n\n.cf-node-detail {\n  color: var(--dg-muted);\n  margin: 4px 0;\n  font-size: 10px;\n}\n\n.cf-node-detail summary {\n  cursor: pointer;\n  color: var(--dg-mint);\n  font-size: 10px;\n}\n\n.cf-node-detail ul {\n  margin: 4px 0;\n  padding-left: 15px;\n}\n\n.cf-node-detail li {\n  overflow-wrap: anywhere;\n  margin: 2px 0;\n}\n\n.cf-node-detail li small {\n  color: var(--dg-faint);\n  font-size: 9px;\n}\n\n.cf-node-detail code {\n  color: var(--dg-text);\n  font: 9.5px / 1.4 var(--dg-mono);\n  overflow-wrap: anywhere;\n}\n\n.cf-pie-selector {\n  width: 100%;\n  max-width: 280px;\n  margin: 1px auto 5px;\n}\n\n.cf-pie-selector svg {\n  display: block;\n  overflow: visible;\n  width: 100%;\n  height: auto;\n}\n\n.cf-pie-selector g {\n  cursor: pointer;\n  outline: none;\n}\n\n.cf-pie-selector g path {\n  transition: fill .14s, stroke .14s;\n}\n\n.cf-pie-selector g:hover path {\n  stroke: #e8fff0e0;\n  stroke-width: 2.4;\n}\n\n.cf-pie-selector g:focus-visible path {\n  stroke: #e8fff0e0;\n  stroke-width: 2.4;\n}\n\n.cf-pie-selector g:focus-visible path {\n  filter: drop-shadow(0 0 4px #64ffa059);\n}\n\n.cf-pie-selector g text {\n  fill: var(--dg-muted);\n  font: 9px / 1 var(--dg-sans);\n  pointer-events: none;\n  user-select: none;\n}\n\n.cf-pie-selector g[aria-pressed=\"true\"] text {\n  fill: var(--dg-text);\n}\n\n.cf-pie-selector g[aria-pressed=\"false\"] text {\n  fill: var(--dg-faint);\n  opacity: .6;\n}\n\n.cf-pie-selector .cf-pie-center {\n  fill: var(--dg-faint);\n  font: 8px / 1 var(--dg-mono);\n  letter-spacing: .04em;\n}\n\n.cf-cli-view {\n  overflow: hidden;\n  color: var(--dg-text);\n  border-radius: 12px;\n  gap: 8px;\n  padding: 12px;\n}\n\n.cf-cli-context {\n  box-shadow: none;\n  color: var(--dg-muted);\n  background: none;\n  border: 1px solid #a6e6c11a;\n  border-radius: 10px;\n  flex: none;\n  min-width: 0;\n  margin: 0;\n  padding: 7px 9px;\n}\n\n.cf-cli-context[open] {\n  border-color: #a6e6c129;\n}\n\n.cf-cli-context > summary {\n  min-height: 18px;\n  padding: 0 1px;\n  line-height: 1.55;\n}\n\n.cf-cli-context > summary small {\n  font: 8.5px / 1.55 var(--dg-mono);\n}\n\n.cf-cli-context > .cf-cli-message, .cf-cli-context > .cf-cli-goal {\n  margin-top: 6px;\n}\n\n.cf-cli-context > .cf-cli-message {\n  box-shadow: none;\n  background: none;\n  border-radius: 8px;\n  padding: 8px 9px;\n}\n\n.cf-cli-trajectory {\n  overflow-y: auto;\n  overflow-x: hidden;\n  scrollbar-color: #a6e6c142 transparent;\n  gap: 8px;\n  min-width: 0;\n  max-width: 100%;\n  padding: 0 1px 2px;\n}\n\n.cf-cli-message {\n  box-shadow: none;\n  background: none;\n  border: 1px solid #a6e6c11a;\n  border-radius: 11px;\n  min-width: 0;\n  max-width: 100%;\n  padding: 10px 11px 11px;\n}\n\n.cf-cli-message.is-reasoning {\n  border-color: #a6e6c117;\n}\n\n.cf-cli-message.is-assistant {\n  border-color: #a6e6c124;\n}\n\n.cf-cli-message.is-failed {\n  border-color: #d982824d;\n}\n\n.cf-cli-message header {\n  display: flex;\n  color: var(--dg-faint);\n  font: 9px / 1.5 var(--dg-mono);\n  letter-spacing: .035em;\n  text-transform: none;\n  flex-wrap: wrap;\n  align-items: baseline;\n  gap: 6px;\n  margin: 0 0 3px;\n}\n\n.cf-cli-message header small {\n  color: #95a5a1;\n  letter-spacing: 0;\n  margin-left: 0;\n  font-size: 9px;\n}\n\n.cf-cli-message h4 {\n  color: var(--cf-progress);\n  font: 500 11.5px / 1.5 var(--dg-sans);\n  letter-spacing: 0;\n  overflow-wrap: anywhere;\n  margin: 0 0 2px;\n}\n\n.cf-cli-message.is-reasoning h4 {\n  font-weight: 400;\n}\n\n.cf-cli-message h4:last-child {\n  margin-bottom: 0;\n}\n\n.cf-cli-message-body {\n  color: var(--cf-progress);\n  overflow-wrap: anywhere;\n  min-width: 0;\n  max-width: 100%;\n}\n\n.cf-cli-message-body p {\n  color: var(--cf-progress);\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n  font: 400 11.5px / 1.62 var(--dg-sans);\n  margin: 0 0 .42em;\n}\n\n.cf-cli-message-body p:last-child {\n  margin-bottom: 0;\n}\n\n.cf-cli-message-body :-webkit-any(ul, ol) {\n  margin: .32em 0 .42em 1.2em;\n  padding: 0;\n}\n\n.cf-cli-message-body :-moz-any(ul, ol) {\n  margin: .32em 0 .42em 1.2em;\n  padding: 0;\n}\n\n.cf-cli-message-body :is(ul, ol) {\n  margin: .32em 0 .42em 1.2em;\n  padding: 0;\n}\n\n.cf-cli-message-body li {\n  font: 400 11.5px / 1.58 var(--dg-sans);\n  margin: .15em 0;\n}\n\n.cf-cli-message-body li::marker {\n  color: var(--cf-tool);\n}\n\n.cf-cli-message-body :-webkit-any(strong, b) {\n  color: #f4f7f5;\n  font-weight: 650;\n}\n\n.cf-cli-message-body :-moz-any(strong, b) {\n  color: #f4f7f5;\n  font-weight: 650;\n}\n\n.cf-cli-message-body :is(strong, b) {\n  color: #f4f7f5;\n  font-weight: 650;\n}\n\n.cf-cli-message-body :-webkit-any(em, i) {\n  color: #dbe4e1;\n}\n\n.cf-cli-message-body :-moz-any(em, i) {\n  color: #dbe4e1;\n}\n\n.cf-cli-message-body :is(em, i) {\n  color: #dbe4e1;\n}\n\n.cf-cli-message-body a {\n  color: #b9e7da;\n  text-decoration: underline;\n  text-decoration-color: #b9e7da52;\n  text-underline-offset: 2px;\n}\n\n.cf-cli-message-body :-webkit-any(h1, h2, h3, h4, h5, h6) {\n  color: var(--cf-progress);\n  font: 650 11.5px / 1.45 var(--dg-sans);\n  margin: .45em 0 .22em;\n}\n\n.cf-cli-message-body :-moz-any(h1, h2, h3, h4, h5, h6) {\n  color: var(--cf-progress);\n  font: 650 11.5px / 1.45 var(--dg-sans);\n  margin: .45em 0 .22em;\n}\n\n.cf-cli-message-body :is(h1, h2, h3, h4, h5, h6) {\n  color: var(--cf-progress);\n  font: 650 11.5px / 1.45 var(--dg-sans);\n  margin: .45em 0 .22em;\n}\n\n.cf-cli-message-body blockquote {\n  color: #d5dfdc;\n  border-left: 1px solid #a6e6c13d;\n  margin: .42em 0;\n  padding: 1px 0 1px 8px;\n}\n\n.cf-cli-message-body :-webkit-any(code) {\n  font-family: var(--dg-mono);\n}\n\n.cf-cli-message-body :-moz-any(code) {\n  font-family: var(--dg-mono);\n}\n\n.cf-cli-message-body :is(code) {\n  font-family: var(--dg-mono);\n}\n\n.cf-cli-message-body pre {\n  overflow: auto;\n  color: var(--dg-text);\n  scrollbar-color: #a6e6c147 transparent;\n  background: none;\n  border: 0;\n  border-radius: 7px;\n  max-width: 100%;\n  max-height: 300px;\n  margin: 6px 0;\n  padding: 8px 10px;\n  box-shadow: inset 0 0 0 1px #a6e6c114;\n}\n\n.cf-cli-message-body pre:last-child {\n  margin-bottom: 0;\n}\n\n.cf-cli-code {\n  display: block;\n  white-space: pre;\n  tab-size: 2;\n  color: var(--dg-text);\n  font: 12px / 1.6 var(--dg-mono);\n  text-shadow: none;\n}\n\n.cf-code-token.is-plain {\n  color: var(--dg-text);\n}\n\n.cf-code-token.is-comment {\n  color: var(--cf-comment);\n  font-style: italic;\n}\n\n.cf-code-token.is-string {\n  color: var(--cf-string);\n}\n\n.cf-code-token.is-keyword {\n  color: var(--cf-keyword);\n}\n\n.cf-code-token.is-number {\n  color: var(--cf-number);\n}\n\n.cf-code-token.is-type {\n  color: var(--cf-path);\n}\n\n.cf-code-token.is-operator {\n  color: var(--cf-operator);\n}\n\n.cf-code-token.is-delimiter {\n  color: var(--cf-delimiter);\n}\n\n.cf-cli-inline-code {\n  display: inline;\n  box-shadow: none;\n  color: var(--dg-text);\n  font: .94em / 1.5 var(--dg-mono);\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n  background: none;\n  border: 0;\n  border-radius: 3px;\n  margin: 0;\n  padding: 0 3px;\n}\n\n.cf-cli-command {\n  border: 1px solid #a6e6c11a;\n  border-left: 2px solid var(--cf-tool-ink);\n  box-shadow: none;\n  color: var(--cf-tool);\n  background: none;\n  border-radius: 8px;\n  flex: none;\n  min-width: 0;\n  max-width: 100%;\n  margin: 0;\n  padding: 0 8px;\n}\n\n.cf-cli-command[open] {\n  padding-bottom: 5px;\n}\n\n.cf-cli-command.is-running {\n  border-left-color: var(--cf-running);\n}\n\n.cf-cli-command.is-failed {\n  border-left-color: var(--cf-error);\n}\n\n.cf-cli-command > summary {\n  gap: 6px;\n  min-width: 0;\n  min-height: 34px;\n  padding: 0;\n}\n\n.cf-cli-command > summary:before {\n  font: 10px / 1 var(--dg-mono);\n  width: 9px;\n}\n\n.cf-cli-command-name {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  font: 400 11px / 1.4 var(--dg-sans);\n  flex: 0 auto;\n  min-width: 0;\n  max-width: 42%;\n}\n\n.cf-cli-command-summary {\n  font: 11px / 1.4 var(--dg-sans);\n}\n\n.cf-cli-command > summary > .cf-cli-file {\n  text-align: left;\n  cursor: pointer;\n  background: none;\n  border: 0;\n  padding: 0;\n}\n\n.cf-cli-command > summary > .cf-cli-file:hover {\n  text-decoration: underline;\n}\n\n.cf-cli-command > summary > small {\n  font: 9.5px / 1.4 var(--dg-mono);\n  margin-left: 0;\n}\n\n.cf-cli-command pre {\n  overflow: auto;\n  color: var(--dg-text);\n  font: 11px / 1.55 var(--dg-mono);\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n  text-shadow: none;\n  scrollbar-color: #a6e6c13d transparent;\n  background: none;\n  border: 0;\n  border-radius: 7px;\n  max-width: 100%;\n  max-height: 220px;\n  margin: 5px 0 3px;\n  padding: 7px 8px;\n  box-shadow: inset 0 0 0 1px #a6e6c112;\n}\n\n.cf-cli-command-input {\n  white-space: pre;\n  overflow-wrap: normal;\n}\n\n.cf-cli-command .cf-cli-command-text {\n  display: block;\n  white-space: pre;\n  overflow: visible;\n  -webkit-line-clamp: unset;\n  grid-column: auto;\n  color: var(--dg-text);\n  font: inherit;\n}\n\n.cf-cli-token.is-plain {\n  color: var(--dg-text);\n}\n\n.cf-cli-command-detail {\n  color: var(--cf-progress);\n  font: 10.5px / 1.5 var(--dg-sans);\n  overflow-wrap: anywhere;\n  margin: 4px 0 0;\n}\n\n.cf-cli-empty {\n  text-align: center;\n  color: var(--dg-muted);\n  padding: 12px 4px;\n}\n\n.cf-frozen-review {\n  background: #13232766;\n  border: 1px solid #79b9c033;\n  border-radius: 9px;\n  flex-wrap: wrap;\n  gap: 4px 8px;\n  margin: 4px 0 9px;\n  padding: 6px 8px;\n  box-shadow: inset 0 1px #ffffff0f;\n}\n\n.cf-frozen-review strong {\n  color: var(--dg-teal);\n  letter-spacing: .035em;\n  margin-right: auto;\n  font-size: 10.5px;\n}\n\n.cf-frozen-review small {\n  color: var(--dg-faint);\n  font-size: 9.5px;\n}\n\n.cf-recorded-tests {\n  background: #11231d6b;\n  border: 1px solid #60d99533;\n  border-radius: 9px;\n  margin: 6px 0;\n  padding: 6px 8px;\n}\n\n.cf-recorded-tests > .cf-line {\n  flex-wrap: wrap;\n  gap: 4px 8px;\n}\n\n.cf-recorded-tests .dg-test-results {\n  margin-top: 5px;\n}\n\n/* src/codeforest/GraphNavigation.css */\n.knowledge-viewport-tools {\n  --grip-aqua: #96e5b8;\n  --grip-edge: 1px solid #a4e6c52e;\n  --grip-glass: linear-gradient(#0717143b, #0717143b), var(--film-inspector-fill);\n  --grip-filter: var(--film-inspector-filter);\n  opacity: .83;\n  transition: opacity .15s;\n}\n\n.knowledge-viewport-tools:focus-within, .knowledge-viewport-tools:hover {\n  opacity: 1;\n}\n\n.knowledge-viewport-tools {\n  position: absolute;\n  z-index: 4;\n  display: flex;\n  pointer-events: none;\n  flex-direction: column;\n  justify-content: flex-end;\n  align-items:  center;\n  gap: 6px;\n  top: clamp(80px, 15%, 112px);\n  bottom: 12px;\n  left: 6px;\n}\n\n.knowledge-viewport-tools > * {\n  pointer-events: auto;\n}\n\n.knowledge-viewport-tools .knowledge-range {\n  position: relative;\n  flex: 1;\n  min-height: 0;\n  inset: auto;\n}\n\n.knowledge-navigation-compass {\n  display: grid;\n  grid-template: repeat(3, 20px) / repeat(3, 20px);\n  box-sizing: border-box;\n  border: var(--grip-edge);\n  background: var(--grip-glass);\n  backdrop-filter: var(--grip-filter);\n  border-radius: 50%;\n  flex: none;\n  place-content:  center;\n  width: 64px;\n  height: 64px;\n  box-shadow: 0 4px 16px #0000002e;\n}\n\n@media (pointer: coarse) {\n  .knowledge-navigation-compass {\n    grid-template: repeat(3, 24px) / repeat(3, 24px);\n    width: 76px;\n    height: 76px;\n  }\n}\n\n.knowledge-navigation-compass button {\n  display: grid;\n  color: #dce8e8;\n  cursor: pointer;\n  background: none;\n  border: 0;\n  border-radius: 8px;\n  place-items:  center;\n  padding: 0;\n  font-size: 12px;\n  font-weight: 600;\n}\n\n.knowledge-navigation-compass button:hover {\n  background: #1c352d;\n}\n\n.knowledge-navigation-compass button[aria-pressed=\"true\"] {\n  color: #f0f9fa;\n  background: #285042;\n}\n\n.knowledge-navigation-compass [data-position=\"north\"] {\n  grid-area: 1 / 2;\n  font-size: 17px;\n}\n\n.knowledge-navigation-compass [data-position=\"west\"] {\n  grid-area: 2 / 1;\n}\n\n.knowledge-navigation-compass [data-position=\"center\"] {\n  grid-area: 2 / 2;\n}\n\n.knowledge-navigation-compass [data-position=\"east\"] {\n  grid-area: 2 / 3;\n}\n\n.knowledge-navigation-compass [data-position=\"south\"] {\n  grid-area: 3 / 2;\n  font-size: 17px;\n}\n\n.knowledge-compass-fit {\n  clip-path: polygon(0 0, 42% 0, 42% 42%, 58% 42%, 58% 0, 100% 0, 100% 42%, 58% 42%, 58% 58%, 100% 58%, 100% 100%, 58% 100%, 58% 58%, 42% 58%, 42% 100%, 0 100%, 0 58%, 42% 58%, 42% 42%, 0 42%);\n  border: 1.25px solid;\n  width: 11px;\n  height: 11px;\n}\n\n.knowledge-range {\n  position: absolute;\n  z-index: 4;\n  left: calc(var(--main-edge, 0px)  + 6px);\n  border: var(--grip-edge);\n  background: var(--grip-glass);\n  backdrop-filter: var(--grip-filter);\n  border-radius: 7px;\n  width: 23px;\n  padding: 7px 2px;\n  top: 16px;\n  bottom: 16px;\n}\n\n.knowledge-range-track {\n  position: relative;\n  height: 100%;\n}\n\n.knowledge-range-track:before {\n  content: \"\";\n  position: absolute;\n  background: #49616a;\n  width: 1px;\n  top: 6px;\n  bottom: 6px;\n  left: 8px;\n}\n\n.knowledge-range-ticks {\n  position: absolute;\n  inset: 6px 0;\n}\n\n.knowledge-range-ticks i {\n  position: absolute;\n  opacity: .65;\n  background: #84969b;\n  width: 6px;\n  height: 1px;\n  left: 5px;\n}\n\n.knowledge-range-ticks i[data-activity=\"think\"] {\n  opacity: 1;\n  background: #8de5b5;\n}\n\n.knowledge-range-ticks i[data-activity=\"know\"] {\n  opacity: 1;\n  background: #e6c77d;\n}\n\n.knowledge-range-ticks i[data-activity=\"both\"] {\n  opacity: 1;\n  background: linear-gradient(to right, #8de5b5 50%, #e6c77d 50%);\n}\n\n.knowledge-range-ticks i.active-tick {\n  width: 9px;\n  left: 3px;\n}\n\n.knowledge-range-band {\n  position: absolute;\n  background: var(--grip-aqua);\n  opacity: .75;\n  width: 2px;\n  left: 10px;\n}\n\n.knowledge-range-track input {\n  appearance: none;\n  writing-mode: vertical-lr;\n  direction: rtl;\n  position: absolute;\n  pointer-events: none;\n  background: none;\n  width: 100%;\n  height: 100%;\n  margin: 0;\n  inset: 0;\n}\n\n.knowledge-range[data-acquisitions] input {\n  direction: ltr;\n}\n\n.knowledge-range-track input::-webkit-slider-runnable-track {\n  background: none;\n  width: 2px;\n}\n\n.knowledge-range-track input::-webkit-slider-thumb {\n  appearance: none;\n  border: 1px solid var(--grip-aqua);\n  background: linear-gradient(var(--grip-aqua) 0 0) center / 10px 3px no-repeat, var(--grip-glass);\n  pointer-events: auto;\n  cursor: ns-resize;\n  border-radius: 5px;\n  width: 18px;\n  height: 12px;\n  margin-left: -8px;\n}\n\n.knowledge-range-track input::-moz-range-thumb {\n  border: 1px solid var(--grip-aqua);\n  background: linear-gradient(var(--grip-aqua) 0 0) center / 10px 3px no-repeat, var(--grip-glass);\n  pointer-events: auto;\n  cursor: ns-resize;\n  border-radius: 5px;\n  width: 18px;\n  height: 12px;\n}\n\n.knowledge-range-track input:focus-visible {\n  outline: none;\n  z-index: 2;\n}\n\n.knowledge-range-track input:focus-visible::-webkit-slider-thumb {\n  outline: 2px solid #c1e6e9;\n  outline-offset: 2px;\n}\n\n.knowledge-range-track {\n  touch-action: none;\n}\n\n.knowledge-range-ticks {\n  pointer-events: none;\n}\n\n.knowledge-range-band {\n  pointer-events: auto;\n  cursor: grab;\n  touch-action: none;\n  left: 8px;\n}\n\n.knowledge-range-band:before {\n  content: \"\";\n  position: absolute;\n  inset: 0 -7px;\n}\n\n.knowledge-range input:focus-visible::-webkit-slider-thumb {\n  outline-color: var(--grip-aqua);\n}\n\n.knowledge-range-track input {\n  box-sizing: border-box;\n  border: 0;\n  padding: 0;\n}\n\n.cf-impact {\n  margin: 3px 0 6px;\n  font-size: 11px;\n  line-height: 1.35;\n}\n\n.cf-impact small {\n  color: #edcd95;\n}\n\n.cf-impact .cf-path {\n  white-space: normal;\n  overflow-wrap: anywhere;\n}\n\n/* src/codeforest/NativeGoal.css */\n.cf-native-stages {\n  display: flex;\n  list-style: none;\n  gap: 4px;\n  margin: 0 0 2px;\n  padding: 0;\n}\n\n.cf-native-stages li {\n  text-align: center;\n  border: 1px solid var(--dg-line);\n  color: var(--dg-muted);\n  letter-spacing: .08em;\n  border-radius: 5px;\n  flex: 1;\n  padding: 2px 4px;\n  font-size: 8px;\n  font-weight: 700;\n}\n\n.cf-native-stages li[aria-current=\"step\"] {\n  color: #b9f8f3;\n  background: #8cf4f112;\n  border-color: #8cf4f188;\n}\n\n.cf-native-goal {\n  display: flex;\n  border: 1px solid var(--dg-line);\n  background: #10161c99;\n  border-radius: 9px;\n  flex-direction: column;\n  gap: 7px;\n  margin: 8px 0;\n  padding: 8px 9px;\n}\n\n.cf-native-goal-detail {\n  display: flex;\n  flex-direction: column;\n  gap: 7px;\n}\n\n.cf-native-goal header {\n  display: flex;\n  flex-wrap: wrap;\n  align-items:  center;\n  gap: 7px;\n}\n\n.cf-native-goal header small {\n  color: var(--dg-muted);\n  margin-left: auto;\n  font-size: 9px;\n}\n\n.cf-native-goal-detail > summary {\n  display: flex;\n  cursor: pointer;\n  list-style: none;\n  align-items:  center;\n  gap: 6px;\n  font-size: 10px;\n}\n\n.cf-native-goal-detail > summary::-webkit-details-marker {\n  display: none;\n}\n\n.cf-native-goal-detail > summary:before {\n  content: \"▸\";\n  color: var(--dg-muted);\n  flex: none;\n}\n\n.cf-native-goal-detail[open] > summary:before {\n  content: \"▾\";\n}\n\n.cf-native-goal-detail > summary small {\n  color: var(--dg-muted);\n  text-align: right;\n  white-space: nowrap;\n  margin-left: auto;\n  font-size: 9px;\n}\n\n.cf-native-goal-detail[open] > :not(summary) {\n  margin-top: 7px;\n}\n\n.cf-native-goal-phase {\n  letter-spacing: .06em;\n  text-transform: uppercase;\n  color: var(--dg-muted);\n  border: 1px solid #a7b0ba44;\n  border-radius: 20px;\n  padding: 1px 7px;\n  font-size: 9px;\n  font-weight: 700;\n}\n\n.cf-native-goal-phase.is-active {\n  color: #98f3bd;\n  background: #98f3bd10;\n  border-color: #98f3bd55;\n}\n\n.cf-native-goal-phase.is-paused {\n  color: #f1cf82;\n  background: #f1cf8210;\n  border-color: #f1cf8255;\n}\n\n.cf-native-goal-phase.is-blocked {\n  color: #f08b8b;\n  background: #f08b8b10;\n  border-color: #f08b8b55;\n}\n\n.cf-native-goal-phase.is-complete {\n  color: #b9d9ff;\n  background: #b9d9ff10;\n  border-color: #b9d9ff55;\n}\n\n.cf-native-goal-phase.is-plan {\n  color: #b9f8f3;\n  background: #8cf4f110;\n  border-color: #8cf4f155;\n}\n\n.cf-native-goal-objective {\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n  margin: 0;\n  font-size: 11px;\n  line-height: 1.45;\n}\n\n.cf-native-goal-blocked {\n  color: #f4b4b4;\n  background: #f08b8b12;\n  border-left: 2px solid #f08b8b99;\n  margin: 0;\n  padding: 5px 7px;\n  font-size: 10px;\n}\n\n.cf-native-goal-todos {\n  display: flex;\n  border-top: 1px solid var(--dg-line);\n  flex-direction: column;\n  gap: 4px;\n  padding-top: 6px;\n}\n\n.cf-native-goal-todos > div {\n  display: flex;\n  justify-content: space-between;\n  align-items: baseline;\n  gap: 8px;\n}\n\n.cf-native-goal-todos > div small {\n  color: var(--dg-muted);\n  text-align: right;\n  font-size: 9px;\n}\n\n.cf-native-goal-todos ul, .cf-native-goal-link ul {\n  list-style: none;\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  margin: 0;\n  padding-left: 0;\n}\n\n.cf-native-goal-todos li {\n  display: grid;\n  grid-template-columns: 68px minmax(0, 1fr);\n  overflow-wrap: anywhere;\n  gap: 6px;\n  font-size: 10px;\n}\n\n.cf-native-goal-todos li span {\n  color: var(--dg-muted);\n  text-transform: uppercase;\n  letter-spacing: .04em;\n  font-size: 9px;\n}\n\n.cf-native-goal-todos li[data-status=\"in_progress\"] span {\n  color: #f1cf82;\n}\n\n.cf-native-goal-todos li[data-status=\"completed\"] span {\n  color: #98f3bd;\n}\n\n.cf-native-goal-link {\n  display: flex;\n  border-top: 1px solid var(--dg-line);\n  flex-direction: column;\n  gap: 3px;\n  padding-top: 6px;\n  font-size: 10px;\n}\n\n.cf-native-goal-link small {\n  color: var(--dg-muted);\n  line-height: 1.4;\n}\n\n.cf-native-goal-link summary {\n  cursor: pointer;\n  color: var(--dg-muted);\n}\n\n.cf-native-goal-link li {\n  overflow-wrap: anywhere;\n  margin: 2px 0;\n}\n\n.cf-native-goal-link .cf-path {\n  text-align: left;\n  padding: 0;\n}\n\n.cf-native-goal-baseline {\n  display: block;\n  overflow-wrap: anywhere;\n  color: var(--dg-muted);\n}\n\n.cf-native-goal-evidence {\n  display: flex;\n  border-top: 1px solid var(--dg-line);\n  flex-direction: column;\n  gap: 3px;\n  padding-top: 6px;\n  font-size: 10px;\n}\n\n.cf-native-goal-evidence > div {\n  display: flex;\n  justify-content: space-between;\n  align-items: baseline;\n  gap: 6px;\n}\n\n.cf-native-goal-evidence > div small {\n  color: var(--dg-muted);\n  font-size: 8px;\n}\n\n.cf-native-goal-evidence p {\n  margin: 0;\n}\n\n.cf-native-goal-evidence summary {\n  cursor: pointer;\n  color: var(--dg-muted);\n  font-size: 9px;\n}\n\n.cf-native-goal-evidence ul {\n  list-style: none;\n  margin: 2px 0 0;\n  padding: 0;\n}\n\n.cf-native-goal-evidence li {\n  overflow-wrap: anywhere;\n  margin: 1px 0;\n}\n\n.cf-native-goal-evidence .cf-path {\n  text-align: left;\n  padding: 0;\n}\n\n/* src/codeforest/liquidFilm.css */\n.film-settings {\n  display: grid;\n  color: #edf4f5;\n  border: 0;\n  border-bottom: 1px solid #ffffff1f;\n  gap: 9px;\n  min-width: 0;\n  margin: 0;\n  padding: 0 0 12px;\n  font-size: 12px;\n  line-height: 1.4;\n}\n\n.film-settings legend {\n  text-transform: uppercase;\n  letter-spacing: .06em;\n  color: #b9cacc;\n  padding: 0 0 8px;\n  font-size: 11px;\n}\n\n.film-selector, .film-options, .film-color, .film-options label {\n  display: flex;\n  justify-content: space-between;\n  align-items:  center;\n  gap: 7px;\n}\n\n.film-selector select {\n  color: inherit;\n  background: #1f1f1f;\n  border: 1px solid #aec6cf42;\n  border-radius: 7px;\n  min-width: 155px;\n  padding: 5px 7px;\n}\n\n.film-settings input, .film-settings select, .film-settings summary, .film-settings button {\n  cursor: pointer;\n  accent-color: #60d995;\n}\n\n.film-settings :-webkit-any(input, select, summary, button):focus-visible {\n  outline: 2px solid #98f3bd;\n  outline-offset: 2px;\n}\n\n.film-settings :-moz-any(input, select, summary, button):focus-visible {\n  outline: 2px solid #98f3bd;\n  outline-offset: 2px;\n}\n\n.film-settings :is(input, select, summary, button):focus-visible {\n  outline: 2px solid #98f3bd;\n  outline-offset: 2px;\n}\n\n.film-color {\n  font-variant-numeric: tabular-nums;\n  color: #cedfe5;\n}\n\n.film-color input {\n  background: none;\n  border: 0;\n  width: 38px;\n  height: 26px;\n  padding: 0;\n}\n\n.film-range {\n  display: grid;\n  grid-template-columns: 84px 1fr 40px;\n  align-items:  center;\n  gap: 5px;\n  min-height: 25px;\n}\n\n.film-range input {\n  width: 100%;\n  min-width: 0;\n}\n\n.film-range span:last-child {\n  text-align: right;\n  font-variant-numeric: tabular-nums;\n}\n\n.film-options button {\n  color: #b3e8e9;\n  border-radius: 5px;\n  padding: 2px 6px;\n}\n\n.film-options label, .film-settings summary {\n  color: #d5e2e6;\n}\n\n.film-settings details[open] summary {\n  margin-bottom: 6px;\n}\n\n[data-liquid-film] {\n  --workspace-paper: linear-gradient(#151515, #151515);\n  --film-illustration: #0f0f0f45;\n  --paper-tools: #222c;\n  --paper-edge: 1px solid #ffffff29;\n  --paper-filter: blur(4px);\n  --workspace-base: #101010;\n  --workspace-panel: #1f1f1f;\n  --workspace-raised: #2b2b2b;\n  --workspace-rule: #3a3a3a;\n  --film-glint: linear-gradient(125deg, var(--film-reflection), transparent 23%, transparent 78%, var(--film-reflection));\n  --main-material: var(--film-glint), var(--film-main-fill);\n  --main-filter: var(--film-main-filter) brightness(.78);\n  --main-edge-light: var(--film-edge);\n  --main-reflection: inset -1px 0 var(--film-edge), inset 0 var(--film-main-thickness) var(--film-highlight);\n  --inspector-material: var(--film-glint), var(--film-inspector-fill);\n  --inspector-filter: var(--film-inspector-filter) brightness(.78);\n  --inspector-reflection: inset 0 var(--film-inspector-thickness) var(--film-highlight), inset var(--film-edge-shift) 0 var(--film-edge), inset calc(-1 * var(--film-edge-shift)) -1px #00000040, 0 2px 5px #00000029, 0 14px 32px #00000047;\n}\n\n[data-liquid-film=\"smoke\"] {\n  --chat-reply: linear-gradient(160deg, #18181899, #0c0c0c78);\n  --chat-question: linear-gradient(160deg, #3b3b3bb0, #23232394);\n  --chat-composer: linear-gradient(158deg, #3a3a3aab, #1f1f1f9e);\n  --chat-rim: var(--film-reflection);\n}\n\n[data-liquid-film=\"smoke\"] [data-film-instrument] .knowledge-authority-controls :-webkit-any(section, article):not([aria-selected=\"true\"]) {\n  background-color: #0c0c0c52;\n}\n\n[data-liquid-film=\"smoke\"] [data-film-instrument] .knowledge-authority-controls :-moz-any(section, article):not([aria-selected=\"true\"]) {\n  background-color: #0c0c0c52;\n}\n\n[data-liquid-film=\"smoke\"] [data-film-instrument] .knowledge-authority-controls :is(section, article):not([aria-selected=\"true\"]) {\n  background-color: #0c0c0c52;\n}\n\n[data-liquid-film] :is(.main-chat-scroll, [data-film-instrument] > .overflow-y-auto) {\n  scrollbar-color: #60d99547 transparent;\n  scrollbar-width: thin;\n}\n\n[data-liquid-film] [data-film-instrument] {\n  text-shadow: 0 1px 2px #000000b3;\n  --buncss-light: ;\n  --buncss-dark: initial;\n  color-scheme: dark;\n}\n\n[data-liquid-film] [data-film-instrument] :-webkit-any(.graph-layer-controls, .graph-know, .graph-note) {\n  background-color: #0a0a0a47;\n  border-color: #ffffff21;\n}\n\n[data-liquid-film] [data-film-instrument] :-moz-any(.graph-layer-controls, .graph-know, .graph-note) {\n  background-color: #0a0a0a47;\n  border-color: #ffffff21;\n}\n\n[data-liquid-film] [data-film-instrument] :is(.graph-layer-controls, .graph-know, .graph-note) {\n  background-color: #0a0a0a47;\n  border-color: #ffffff21;\n}\n\n[data-liquid-film] [data-film-instrument] .knowledge-authority-controls :-webkit-any(input[type=\"range\"], input[type=\"checkbox\"]) {\n  accent-color: #60d995;\n}\n\n[data-liquid-film] [data-film-instrument] .knowledge-authority-controls :-moz-any(input[type=\"range\"], input[type=\"checkbox\"]) {\n  accent-color: #60d995;\n}\n\n[data-liquid-film] [data-film-instrument] .knowledge-authority-controls :is(input[type=\"range\"], input[type=\"checkbox\"]) {\n  accent-color: #60d995;\n}\n\n[data-liquid-film] [data-film-instrument] .knowledge-authority-controls select {\n  color: #f1f7fa;\n  background: #0c0c0c85;\n  border-color: #ffffff2b;\n  box-shadow: inset 0 1px 2px #0003, 0 1px #ffffff0a;\n}\n\n[data-liquid-film] [data-testid=\"home-creative-inspector\"] .overflow-y-auto:has(.home-slide) {\n  background-image: linear-gradient(90deg, #09090985 36px, #0000 66px 82px, #0909098c 128px) !important;\n}\n\n[data-liquid-film] [data-testid=\"workspace-chat-resize-handle\"]:focus-visible {\n  outline: 2px solid #98f3bd;\n}\n\n[data-liquid-film] [data-testid=\"main-chat-agent-builder-divider\"] {\n  border-color: var(--workspace-rule) !important;\n  background: #0f0f0fc7 !important;\n}\n\n[data-liquid-film] [data-testid=\"workspace-companion-region\"] {\n  background: var(--workspace-base) !important;\n  border-left: 0 !important;\n}\n\n[data-liquid-film] .trading-workspace {\n  background: var(--workspace-base) !important;\n}\n\n[data-liquid-film] .trading-workspace > header.trading-toolbar {\n  background: var(--workspace-panel) !important;\n  border-color: var(--workspace-rule) !important;\n}\n\n[data-liquid-film] .analyst-research {\n  --research-bg: var(--workspace-base);\n  --research-panel: var(--workspace-panel);\n  --research-line: var(--workspace-rule);\n}\n\n[data-liquid-film] .kronos-panel, [data-liquid-film] .quant-optimization .lab-axis-layout, [data-liquid-film] .quant-optimization svg:not(.surface-plot), [data-liquid-film] .quant-optimization .lab-split > .lab-surface, [data-liquid-film] .options-table-wrap, [data-liquid-film] .options-contract, [data-liquid-film] .options-dashboard-section, [data-liquid-film] .portfolio-overview > section, [data-liquid-film] .portfolio-plans, [data-liquid-film] .portfolio-exposure, [data-liquid-film] .options-workbench.studio {\n  background: var(--workspace-base);\n}\n\n[data-liquid-film] .quant-optimization .lab-surface figcaption {\n  background: none;\n}\n\n[data-liquid-film] .quant-optimization .lab-hover-readout, [data-liquid-film] .quant-optimization .surface-count, [data-liquid-film] .quant-optimization .surface-readout, [data-liquid-film] .kronos-panel .forecast-hover, [data-liquid-film] .kronos-panel .forecast-profile-status, [data-liquid-film] .quant-optimization .legend-range i > span {\n  background: #101010e6;\n}\n\n[data-liquid-film] .quant-optimization .lab-results thead th, [data-liquid-film] .quant-optimization .lab-results tr.receipt-group, [data-liquid-film] .quant-optimization .lab-results tbody tr:not([aria-selected=\"true\"]):not(:hover):not(.receipt-group) {\n  background: var(--workspace-base);\n}\n\n[data-liquid-film] .quant-optimization .lab-results .receipt-matrix thead th, [data-liquid-film] .quant-optimization .surface-scale i b, [data-liquid-film] .quant-optimization .lab-results .receipt-group td:first-child, [data-liquid-film] .quant-optimization .receipt-range, [data-liquid-film] .quant-optimization .receipt-range input, [data-liquid-film] .kronos-panel .wb-model-sort, [data-liquid-film] .kronos-panel .wb-results thead th, [data-liquid-film] .options-table thead th, [data-liquid-film] .studio .studio-legs button, [data-liquid-film] .research-picker, [data-liquid-film] .research-chip:not([aria-pressed=\"true\"]), [data-liquid-film] .studio-header, [data-liquid-film] .studio-summary {\n  background: var(--workspace-panel);\n}\n\n[data-liquid-film] .kronos-panel :-webkit-any(select, input, button):not([aria-pressed=\"true\"]) {\n  background: var(--workspace-panel);\n}\n\n[data-liquid-film] .kronos-panel :-moz-any(select, input, button):not([aria-pressed=\"true\"]) {\n  background: var(--workspace-panel);\n}\n\n[data-liquid-film] .kronos-panel :is(select, input, button):not([aria-pressed=\"true\"]) {\n  background: var(--workspace-panel);\n}\n\n[data-liquid-film] .options-workbench.studio :-webkit-any(select, input:not(:-webkit-any([type=\"checkbox\"], [type=\"range\"]))) {\n  background: var(--workspace-panel);\n}\n\n[data-liquid-film] .options-workbench.studio :-moz-any(select, input:not(:-moz-any([type=\"checkbox\"], [type=\"range\"]))) {\n  background: var(--workspace-panel);\n}\n\n[data-liquid-film] .options-workbench.studio :is(select, input:not(:is([type=\"checkbox\"], [type=\"range\"]))) {\n  background: var(--workspace-panel);\n}\n\n[data-liquid-film] .studio :-webkit-any(.studio-chain, .studio-matrix) th:not([data-active=\"true\"]) {\n  background: var(--workspace-panel);\n}\n\n[data-liquid-film] .studio :-moz-any(.studio-chain, .studio-matrix) th:not([data-active=\"true\"]) {\n  background: var(--workspace-panel);\n}\n\n[data-liquid-film] .studio :is(.studio-chain, .studio-matrix) th:not([data-active=\"true\"]) {\n  background: var(--workspace-panel);\n}\n\n[data-liquid-film] .studio-plot {\n  background-color: var(--workspace-base);\n}\n\n[data-liquid-film] .options-workbench.studio {\n  --glass: #181818f5;\n  --rim: var(--workspace-rule);\n}\n\n[data-liquid-film][data-reduce-transparency] {\n  --film-illustration: #2b2b2b !important;\n  --main-material: #1f1f1f !important;\n  --main-filter: none !important;\n  --inspector-material: #1f1f1f !important;\n  --inspector-filter: none !important;\n  --paper-tools: #2b2b2b !important;\n  --paper-filter: none !important;\n}\n\n@supports  not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {\n  [data-liquid-film] {\n    --main-material: #1f1f1f !important;\n    --inspector-material: #1f1f1f !important;\n    --film-illustration: #2b2b2b !important;\n    --paper-tools: #2b2b2b !important;\n  }\n}\n\n@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {\n  [data-liquid-film] {\n    --film-illustration: #2b2b2b !important;\n    --main-material: #1f1f1f !important;\n    --main-filter: none !important;\n    --inspector-material: #1f1f1f !important;\n    --inspector-filter: none !important;\n    --paper-tools: #2b2b2b !important;\n    --paper-filter: none !important;\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  [data-liquid-film] :-webkit-any([data-film-instrument], [data-wall-grip], [data-testid=\"workspace-large-region\"], [data-testid=\"workspace-chat-resize-handle\"]) {\n    transition: none !important;\n  }\n\n  [data-liquid-film] :-moz-any([data-film-instrument], [data-wall-grip], [data-testid=\"workspace-large-region\"], [data-testid=\"workspace-chat-resize-handle\"]) {\n    transition: none !important;\n  }\n\n  [data-liquid-film] :is([data-film-instrument], [data-wall-grip], [data-testid=\"workspace-large-region\"], [data-testid=\"workspace-chat-resize-handle\"]) {\n    transition: none !important;\n  }\n}\n\n/* src/codeforest/editor.css */\n.dg-inspector-drawer-body {\n  container-type: inline-size;\n}\n\n.cf-expand {\n  position: absolute;\n  z-index: 6;\n  color: #bde5d7;\n  cursor: pointer;\n  font: 13px / 16px var(--dg-sans);\n  background: none;\n  border: none;\n  height: 18px;\n  padding: 0 5px;\n  top: 1px;\n  right: 11px;\n}\n\n.cf-editor, .cf-wiki {\n  color: #e2eceb;\n  container-type: inline-size;\n  min-width: 0;\n  max-width: 100%;\n}\n\n.cf-edit-tools, .cf-drafts {\n  display: flex;\n  flex-wrap: wrap;\n  align-items:  center;\n  gap: 2px 5px;\n  padding: 3px 0;\n}\n\n.cf-edit-tools button, .cf-edit-tools a, .cf-drafts button {\n  cursor: pointer;\n  color: inherit;\n  font: 11px / 17px var(--dg-sans);\n  text-decoration: none;\n  background: none;\n  border: none;\n  padding: 0 2px;\n}\n\n.cf-edit-tools button[aria-pressed=\"true\"], .cf-edit-tools button:hover, .cf-edit-tools a:hover {\n  color: #8af0bb;\n}\n\n.cf-edit-tools button:disabled {\n  opacity: .56;\n  cursor: default;\n}\n\n.cf-drafts {\n  overflow: auto;\n  color: #efca87;\n  flex: none;\n  max-height: 44px;\n}\n\n.cf-edit-path, .cf-edit-tools .cf-edit-path {\n  white-space: normal;\n  overflow-wrap: anywhere;\n  color: #a4ddc6;\n  text-align: left;\n  font: 11px / 16px ui-monospace, monospace;\n}\n\n.cf-monaco {\n  text-shadow: none;\n  overflow: hidden;\n  position: relative;\n  backdrop-filter: blur(16px) saturate(108%);\n  -webkit-backdrop-filter: blur(16px) saturate(108%);\n  background: #0b0e12b8;\n  border-radius: 7px;\n  width: 100%;\n  min-width: 0;\n  height: clamp(225px, 47vh, 600px);\n  box-shadow: inset 0 0 0 1px #a6e6c114;\n}\n\n.cf-monaco .monaco-editor, .cf-monaco .monaco-editor-background, .cf-monaco .monaco-editor .margin {\n  background: none !important;\n}\n\n.cf-monaco .monaco-editor input, .cf-monaco .monaco-editor textarea {\n  letter-spacing: normal;\n}\n\n.cf-monaco .cf-definition {\n  background: #7ceeb926;\n}\n\n.cf-edit-split {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr);\n  gap: 9px;\n}\n\n.cf-preview-md {\n  overflow: auto;\n  min-width: 0;\n  max-height: 60vh;\n  font-size: 14px;\n}\n\n@container (width >= 690px) {\n  .cf-edit-split.with-preview {\n    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);\n  }\n}\n\n@container (width >= 460px) {\n  .cf-monaco {\n    height: clamp(260px, 56vh, 700px);\n  }\n}\n\n.cf-reader {\n  overflow: auto;\n  scrollbar-width: thin;\n  scrollbar-color: #65958544 transparent;\n  overflow-wrap: anywhere;\n  max-height: clamp(230px, 65vh, 1200px);\n}\n\n.cf-prose {\n  line-height: 1.62;\n  font-size: inherit;\n  color: #e1efec;\n  max-width: 74ch;\n  margin: 0 auto;\n  padding: 0 6px 8px 1px;\n}\n\n.cf-prose h1, .cf-prose h2, .cf-prose h3, .cf-prose h4 {\n  color: #a6f2d2;\n  letter-spacing: -.015em;\n  margin: 1.1em 0 .4em;\n  font-weight: 600;\n  line-height: 1.25;\n}\n\n.cf-prose h1 {\n  font-size: 1.48em;\n}\n\n.cf-prose h2 {\n  font-size: 1.22em;\n}\n\n.cf-prose h3 {\n  font-size: 1.06em;\n}\n\n.cf-prose :-webkit-any(p, ul, ol, pre, table, blockquote) {\n  margin: .65em 0;\n}\n\n.cf-prose :-moz-any(p, ul, ol, pre, table, blockquote) {\n  margin: .65em 0;\n}\n\n.cf-prose :is(p, ul, ol, pre, table, blockquote) {\n  margin: .65em 0;\n}\n\n.cf-prose ul, .cf-prose ol {\n  padding-left: 1.45em;\n}\n\n.cf-prose code, .cf-prose pre, .cf-test-evidence pre {\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n  background: #030f154d;\n  font: .92em / 1.48 ui-monospace, monospace;\n}\n\n.cf-prose pre {\n  padding: 8px;\n}\n\n.cf-prose blockquote {\n  border-left: 2px solid #7ddec0;\n  padding-left: 1em;\n}\n\n.cf-prose img {\n  max-width: 100%;\n}\n\n.cf-prose table {\n  display: block;\n  overflow: auto;\n  border-collapse: collapse;\n}\n\n.cf-prose :-webkit-any(td, th) {\n  border-bottom: 1px solid #d2e8e426;\n  padding: 4px 9px;\n}\n\n.cf-prose :-moz-any(td, th) {\n  border-bottom: 1px solid #d2e8e426;\n  padding: 4px 9px;\n}\n\n.cf-prose :is(td, th) {\n  border-bottom: 1px solid #d2e8e426;\n  padding: 4px 9px;\n}\n\n.cf-prose a {\n  color: #a9e8db;\n  text-underline-offset: 3px;\n}\n\n.cf-prose a:hover {\n  color: #fff;\n}\n\n.cf-chapter + .cf-chapter {\n  border-top: 1px solid #bef2da33;\n  margin-top: 1.7em;\n  padding-top: 1em;\n}\n\n.cf-wiki .cf-line select, .cf-wiki .cf-line input {\n  flex: 1;\n  min-width: 0;\n  max-width: 100%;\n}\n\n.cf-inspector-editor {\n  display: flex;\n  color: #e2eceb;\n  flex-direction: column;\n  width: 100%;\n  min-width: 0;\n}\n\n.cf-inspector-editor .cf-editor-head {\n  display: flex;\n  border-bottom: 1px solid #a6e6c114;\n  align-items:  center;\n  gap: 6px;\n  min-width: 0;\n  min-height: 27px;\n  margin-bottom: 4px;\n}\n\n.cf-editor-title {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  color: var(--dg-muted);\n  font: 11px / 27px var(--dg-mono);\n  flex: auto;\n  min-width: 0;\n}\n\n.cf-editor-state {\n  color: #8d9993;\n  font: 9.5px / 27px var(--dg-mono);\n  letter-spacing: .02em;\n  flex: none;\n}\n\n.cf-editor-edit {\n  color: var(--dg-mint);\n  cursor: pointer;\n  font: 10px / 21px var(--dg-mono);\n  background: #10221c57;\n  border: 1px solid #a6e6c13d;\n  border-radius: 5px;\n  flex: none;\n  padding: 0 6px;\n}\n\n.cf-editor-edit:hover {\n  background: #a6e6c11a;\n  border-color: #a6e6c166;\n}\n\n.cf-editor-edit:focus-visible {\n  outline: 1px solid var(--dg-teal);\n  outline-offset: 1px;\n}\n\n.cf-editor-menu {\n  position: relative;\n  flex: none;\n}\n\n.cf-editor-menu > summary {\n  display: flex;\n  list-style: none;\n  color: var(--dg-muted);\n  cursor: pointer;\n  font: 15px / 24px var(--dg-mono);\n  border-radius: 5px;\n  justify-content: center;\n  align-items:  center;\n  width: 24px;\n  height: 24px;\n}\n\n.cf-editor-menu > summary::-webkit-details-marker {\n  display: none;\n}\n\n.cf-editor-menu > summary:hover, .cf-editor-menu[open] > summary {\n  color: var(--dg-text);\n  background: #a6e6c112;\n}\n\n.cf-editor-menu > .cf-edit-tools {\n  position: absolute;\n  z-index: 10;\n  display: grid;\n  grid-template-columns: max-content max-content max-content;\n  background: #0b0e12f7;\n  border: 1px solid #a6e6c11f;\n  border-radius: 7px;\n  gap: 2px 7px;\n  width: max-content;\n  max-width: min(78vw, 260px);\n  padding: 6px 8px;\n  top: 27px;\n  right: 0;\n  box-shadow: 0 8px 24px #00000047;\n}\n\n.cf-editor-menu > .cf-edit-tools button, .cf-editor-menu > .cf-edit-tools a {\n  text-align: left;\n  border-radius: 4px;\n  padding: 2px 3px;\n}\n\n.cf-editor-menu > .cf-edit-tools button:hover:not(:disabled), .cf-editor-menu > .cf-edit-tools a:hover {\n  background: #a6e6c112;\n}\n\n.cf-editor-back {\n  color: var(--dg-muted);\n  cursor: pointer;\n  font: 14px / 24px var(--dg-mono);\n  background: none;\n  border: 0;\n  border-radius: 5px;\n  flex: none;\n  width: 24px;\n  height: 24px;\n  padding: 0;\n}\n\n.cf-editor-back:hover:not(:disabled) {\n  color: var(--dg-text);\n  background: #a6e6c112;\n}\n\n.cf-editor-back:disabled {\n  opacity: .5;\n  cursor: default;\n}\n\n.cf-object > .cf-line > [data-wall-grip] {\n  margin-left: auto;\n}\n\n.cf-inspector-editor .cf-monaco {\n  background: #0b0e12b8;\n  height: clamp(150px, 24vh, 260px);\n  box-shadow: inset 0 0 0 1px #a6e6c114;\n}\n\n.cf-inspector-editor.is-wide .cf-monaco {\n  height: clamp(280px, 56vh, 700px);\n}\n\n.cf-inspector-editor .cf-preview-md {\n  max-height: 60vh;\n  padding: 0 12px;\n}\n\n.dg-inspector-drawer-body:has(.cf-inspector-editor) {\n  display: flex;\n  flex-direction: column;\n}\n\n.dg-inspector-drawer-body:has(.cf-inspector-editor) > #cf-panel {\n  display: flex;\n  flex-direction: column;\n  flex: auto;\n  min-height: 0;\n}\n\n.dg-inspector-drawer-body:has(.cf-inspector-editor) > #cf-panel > .cf-object {\n  display: flex;\n  flex-direction: column;\n  flex: auto;\n  min-height: 0;\n}\n\n.dg-inspector-drawer-body .cf-inspector-editor {\n  flex: auto;\n  min-height: 0;\n}\n\n.dg-inspector-drawer-body .cf-inspector-editor .cf-edit-split {\n  grid-template-rows: minmax(0, 1fr);\n  flex: auto;\n  min-height: 0;\n}\n\n.dg-inspector-drawer-body .cf-inspector-editor .cf-monaco {\n  background: linear-gradient(#0b0e1247, #0b0e1247), var(--inspector-material, #0b0e12b8);\n  backdrop-filter: var(--inspector-filter, blur(8px) saturate(108%));\n  -webkit-backdrop-filter: var(--inspector-filter, blur(8px) saturate(108%));\n  flex: auto;\n  height: auto;\n  min-height: 150px;\n}\n";
+window.__DSH_REACT_SURFACE_STYLES__["codeforest.split"] = "/* integrations/dsh/src/client/surface.css */\n.codeforest-surface {\n  overflow: hidden;\n  width: 100%;\n  height: 100%;\n  min-height: 0;\n}\n\n:host {\n  --dsh-surface-background: transparent !important;\n}\n\n#dsh-react-surface-root {\n  width: 100%;\n  min-width: 0;\n  height: 100%;\n  min-height: 0;\n  background: none !important;\n}\n\n.codeforest-surface .dg-root {\n  background: none !important;\n}\n\n.codeforest-surface .dg-rail {\n  background: none !important;\n  border-left-color: #0000 !important;\n}\n\n.codeforest-surface .dg-cats {\n  backdrop-filter: blur(8px) saturate(112%);\n  background: #0b0e1224 !important;\n}\n\n.codeforest-surface .dg-stage, .codeforest-surface .dg-empty {\n  background: none !important;\n}\n\n/* src/codeforest/CodeForestApp.css */\n:root, :host {\n  --dg-bg: #0b0e12;\n  --dg-bg-2: #11161d;\n  --dg-panel: #11161dc7;\n  --dg-line: #a7b0ba29;\n  --dg-line-strong: #a7b0ba4d;\n  --dg-text: #f5f7fa;\n  --dg-muted: #a7b0ba;\n  --dg-faint: #6f7a85;\n  --dg-green: #60d995;\n  --dg-emerald: #2ba877;\n  --dg-mint: #98f3bd;\n  --dg-teal: #79b9c0;\n  --dg-danger: #f08b8b;\n  --dg-sans: \"Public Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif;\n  --dg-mono: \"Cascadia Code\", Consolas, \"SFMono-Regular\", Menlo, monospace;\n  --buncss-light: ;\n  --buncss-dark: initial;\n  color-scheme: dark;\n}\n\nhtml, body, #root {\n  height: 100%;\n  margin: 0;\n}\n\nbody {\n  background: var(--dg-bg);\n  overflow: hidden;\n}\n\n* {\n  box-sizing: border-box;\n}\n\nbutton, input {\n  font-family: inherit;\n}\n\nbutton:focus-visible {\n  outline: 1px solid var(--dg-mint);\n  outline-offset: 1px;\n}\n\ninput:focus-visible {\n  outline: 1px solid var(--dg-mint);\n  outline-offset: 1px;\n}\n\n*::-webkit-scrollbar {\n  width: 7px;\n  height: 7px;\n}\n\n*::-webkit-scrollbar-thumb {\n  background: #a7b0ba38;\n  border-radius: 4px;\n}\n\n*::-webkit-scrollbar-thumb:hover {\n  background: #a7b0ba57;\n}\n\n*::-webkit-scrollbar-track {\n  background: none;\n}\n\n.dg-root {\n  display: flex;\n  overflow: hidden;\n  background: linear-gradient(#a7b0ba07 1px, transparent 1px) 0 0 / 28px 28px, linear-gradient(90deg, #a7b0ba07 1px, transparent 1px) 0 0 / 28px 28px, radial-gradient(1200px 600px at 64% -12%, #2ba87729, transparent 62%), radial-gradient(900px 520px at 102% 104%, #60d9950f, transparent 62%), var(--dg-bg);\n  color: var(--dg-text);\n  font: 12.5px / 1.5 var(--dg-sans);\n  flex-direction: row-reverse;\n  width: 100%;\n  height: 100%;\n}\n\n.dg-rail {\n  display: flex;\n  background: none;\n  border-left: 1px solid #a7b0ba1a;\n  flex-direction: column;\n  flex: 0 0 44px;\n  align-items:  center;\n  gap: 16px;\n  width: 44px;\n  min-height: 0;\n  padding: 11px 0 10px;\n}\n\n.dg-rail-repo {\n  display: flex;\n  color: var(--dg-green);\n  opacity: .84;\n  cursor: pointer;\n  background: none;\n  border: 1px solid #0000;\n  border-radius: 8px;\n  flex: none;\n  justify-content: center;\n  align-items:  center;\n  width: 32px;\n  height: 32px;\n  padding: 0;\n  transition: background-color .14s, color .14s, border-color .14s;\n}\n\n.dg-rail-repo:hover, .dg-rail-repo.is-active {\n  opacity: 1;\n  color: var(--dg-mint);\n  background: #60d99514;\n  border-color: #60d9953d;\n}\n\n.dg-rail-nav {\n  display: flex;\n  flex-direction: column;\n  gap: 3px;\n}\n\n.dg-rail-button {\n  display: flex;\n  color: var(--dg-faint);\n  cursor: pointer;\n  background: none;\n  border: 1px solid #0000;\n  border-radius: 8px;\n  justify-content: center;\n  align-items:  center;\n  width: 32px;\n  height: 32px;\n  padding: 0;\n  transition: background-color .14s, color .14s, border-color .14s;\n}\n\n.dg-rail-button:hover {\n  color: var(--dg-mint);\n  border-color: var(--dg-line);\n  background: #a7b0ba0d;\n}\n\n.dg-rail-button.is-active {\n  color: var(--dg-mint);\n  background: #60d9951a;\n  border-color: #60d9953d;\n}\n\n.dg-main {\n  display: flex;\n  flex: 1;\n  min-width: 0;\n  min-height: 0;\n}\n\n.dg-workspace {\n  position: relative;\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) var(--dg-workspace-side-width, 272px);\n  overflow: hidden;\n  flex: 1;\n  min-width: 0;\n  min-height: 0;\n}\n\n.dg-workspace.is-inspector-surface, .dg-workspace.is-inspector-closed {\n  grid-template-columns: minmax(0, 1fr);\n}\n\n.dg-inspector-resize {\n  position: absolute;\n  top: 0;\n  bottom: 0;\n  right: var(--dg-workspace-side-width, 272px);\n  z-index: 40;\n  cursor: col-resize;\n  touch-action: none;\n  width: 6px;\n  margin-right: -3px;\n}\n\n.dg-inspector-resize:hover {\n  outline: none;\n  background: #60d99547;\n}\n\n.dg-inspector-resize:focus-visible {\n  outline: none;\n  background: #60d99547;\n}\n\n.dg-graph-inspector-context {\n  overflow: auto;\n  flex: none;\n  max-height: 46%;\n  padding: 2px;\n}\n\n.dg-graph-inspector-context .dg-inspector-content {\n  min-height: 0;\n}\n\n.dg-workspace.is-inspector-surface {\n  --inspector-material: var(--film-glint), var(--film-inspector-fill);\n  --inspector-filter: var(--film-inspector-filter) brightness(.9) saturate(1.08);\n  --inspector-reflection: inset 0 1px var(--film-highlight), inset 1px 0 var(--film-reflection), 0 6px 18px #00000029;\n}\n\n.dg-inspector-drawer-body {\n  overflow-y: auto;\n  overflow-x: hidden;\n  --dg-faint: #b5c2ca;\n  --dg-muted: #d4dfe4;\n  text-shadow: 0 1px 2px #000000bf;\n  flex: auto;\n  min-height: 0;\n}\n\n.dg-inspector-drawer-body .dg-graph-inspector-context, .dg-inspector-drawer-body .dg-cats-scroll, .dg-inspector-drawer-body .dg-docs-scroll, .dg-inspector-drawer-body .dg-changes-scroll, .dg-inspector-drawer-body .dg-codegraph-tree-body, .dg-inspector-drawer-body .dg-codegraph-side {\n  overflow: visible;\n  flex: none;\n  min-height: auto;\n  max-height: none;\n}\n\n.dg-workspace-content {\n  position: relative;\n  display: flex;\n  overflow: hidden;\n  flex-direction: column;\n  min-width: 0;\n  min-height: 0;\n}\n\n.dg-workspace-content > * {\n  flex: 1;\n  min-width: 0;\n  min-height: 0;\n}\n\n.dg-workspace-side {\n  display: flex;\n  overflow: hidden;\n  backdrop-filter: blur(8px) saturate(112%);\n  background: #0b0e121f;\n  border-left: 1px solid #a7b0ba1f;\n  flex-direction: column;\n  min-width: 0;\n  min-height: 0;\n}\n\n.dg-workspace.dg-graph-view {\n  --dg-workspace-side-width: 222px;\n}\n\n.dg-workspace.dg-changes {\n  --dg-workspace-side-width: 340px;\n}\n\n.dg-layer-filter {\n  display: flex;\n  gap: 4px;\n  padding: 3px 0;\n}\n\n.dg-layer-toggle {\n  display: inline-flex;\n  color: var(--dg-muted);\n  font: inherit;\n  cursor: pointer;\n  background: none;\n  border: 0;\n  border-radius: 7px;\n  flex: 1 1 0;\n  align-items:  center;\n  gap: 5px;\n  min-width: 0;\n  padding: 2px;\n  font-size: 10.5px;\n}\n\n.dg-layer-toggle input {\n  accent-color: var(--dg-mint);\n  flex: none;\n  width: 12px;\n  height: 12px;\n  margin: 0;\n}\n\n.dg-layer-toggle:has(input:not(:checked)) {\n  color: var(--dg-faint);\n  background: none;\n  border-color: #0000;\n}\n\n.dg-layer-toggle:hover {\n  border-color: var(--dg-line-strong);\n  color: var(--dg-text);\n}\n\n.dg-layer-filter button {\n  color: var(--dg-faint);\n  font: inherit;\n  cursor: pointer;\n  background: none;\n  border: 1px solid #0000;\n  border-radius: 6px;\n  flex: 1;\n  padding: 4px 6px;\n  transition: color .12s, background-color .12s, border-color .12s;\n  font-size: 10px;\n}\n\n.dg-layer-filter button:hover {\n  color: var(--dg-text);\n  background: #a7b0ba0f;\n}\n\n.dg-layer-filter button.is-active {\n  color: var(--dg-mint);\n  background: #60d99517;\n  border-color: #60d99538;\n}\n\n.dg-list-search {\n  display: flex;\n  color: var(--dg-faint);\n  flex: none;\n  align-items:  center;\n  gap: 7px;\n  padding: 4px 2px;\n}\n\n.dg-list-search input {\n  outline: 0;\n  color: var(--dg-text);\n  background: none;\n  border: 0;\n  flex: 1;\n  min-width: 0;\n  padding: 0;\n  font-size: 11.5px;\n}\n\n.dg-list-search input::placeholder {\n  color: var(--dg-faint);\n}\n\n.dg-cats-scroll {\n  overflow: auto;\n  flex: 1;\n  min-height: 0;\n  padding: 3px 0;\n}\n\n.dg-cat-row {\n  display: flex;\n  cursor: pointer;\n  color: var(--dg-muted);\n  border-radius: 5px;\n  align-items:  center;\n  gap: 8px;\n  margin: 0 1px;\n  padding: 3px 2px;\n  transition: background-color .12s, color .12s;\n}\n\n.dg-cat-row:hover {\n  color: var(--dg-text);\n  background: #a7b0ba0f;\n}\n\n.dg-cat-row.is-selected {\n  color: var(--dg-mint);\n  background: #60d99517;\n}\n\n.dg-cat-row input {\n  accent-color: var(--dg-green);\n  cursor: pointer;\n  flex: none;\n  width: 11px;\n  height: 11px;\n  margin: 0;\n}\n\n.dg-cat-name {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  flex: 1;\n  min-width: 0;\n  font-size: 11.5px;\n}\n\n.dg-cat-count {\n  color: var(--dg-faint);\n  font-variant-numeric: tabular-nums;\n  flex: none;\n  font-size: 10px;\n}\n\n.dg-cats-foot {\n  display: flex;\n  color: var(--dg-faint);\n  flex: none;\n  justify-content: space-between;\n  align-items:  center;\n  gap: 8px;\n  padding: 3px 2px;\n  font-size: 10px;\n}\n\n.dg-stage {\n  position: relative;\n  overflow: hidden;\n  min-width: 0;\n  min-height: 0;\n}\n\n.dg-graph-host {\n  position: absolute;\n  z-index: 1;\n  width: 100%;\n  height: 100%;\n  inset: 0;\n}\n\n.dg-graph-host canvas {\n  display: block;\n  position: relative;\n  z-index: 1;\n}\n\n.dg-stage-count {\n  position: absolute;\n  z-index: 4;\n  border: 1px solid var(--dg-line);\n  background: var(--dg-panel);\n  backdrop-filter: blur(10px);\n  color: var(--dg-muted);\n  font-variant-numeric: tabular-nums;\n  pointer-events: none;\n  border-radius: 999px;\n  padding: 3px 9px;\n  font-size: 10px;\n  top: 13px;\n  left: 14px;\n}\n\n.dg-fit-button {\n  position: absolute;\n  z-index: 5;\n  bottom: 14px;\n  left: 14px;\n}\n\n.dg-icon-button {\n  display: inline-flex;\n  border: 1px solid var(--dg-line);\n  background: var(--dg-panel);\n  color: var(--dg-muted);\n  cursor: pointer;\n  backdrop-filter: blur(10px);\n  border-radius: 8px;\n  justify-content: center;\n  align-items:  center;\n  width: 28px;\n  height: 28px;\n  padding: 0;\n  font-size: 15px;\n  line-height: 1;\n}\n\n.dg-icon-button:hover {\n  color: var(--dg-mint);\n  border-color: var(--dg-line-strong);\n  background: #11161deb;\n}\n\n.dg-legend {\n  position: absolute;\n  z-index: 4;\n  display: flex;\n  border: 1px solid var(--dg-line);\n  background: var(--dg-panel);\n  backdrop-filter: blur(10px);\n  color: var(--dg-muted);\n  pointer-events: none;\n  border-radius: 999px;\n  flex-wrap: wrap;\n  gap: 10px;\n  padding: 6px 11px;\n  font-size: 10px;\n  bottom: 14px;\n  left: 52px;\n}\n\n.dg-legend-item {\n  display: inline-flex;\n  align-items:  center;\n  gap: 5px;\n}\n\n.dg-legend-item i {\n  background: var(--dg-green);\n  border-radius: 50%;\n  width: 5px;\n  height: 5px;\n}\n\n.dg-legend-item.is-entity i {\n  background: var(--dg-mint);\n}\n\n.dg-legend-item.is-file i {\n  background: var(--dg-green);\n}\n\n.dg-legend-item.is-test i {\n  background: var(--dg-mint);\n}\n\n.dg-legend-item.is-doc i {\n  background: var(--dg-teal);\n}\n\n.dg-legend-item.is-skill i {\n  background: var(--dg-emerald);\n}\n\n.dg-legend-item.is-structural i {\n  background: #3c6857;\n}\n\n.dg-empty {\n  position: absolute;\n  z-index: 2;\n  display: flex;\n  color: var(--dg-muted);\n  pointer-events: none;\n  flex-direction: column;\n  justify-content: center;\n  align-items:  center;\n  gap: 10px;\n  font-size: 11.5px;\n  inset: 0;\n}\n\n.dg-empty-glyph {\n  color: var(--dg-green);\n  opacity: .5;\n  font-size: 26px;\n  line-height: 1;\n}\n\n.dg-note {\n  color: var(--dg-faint);\n  margin: 8px 2px;\n  font-size: 10.5px;\n}\n\n.dg-error {\n  color: var(--dg-danger);\n  white-space: pre-wrap;\n  margin: 8px 2px;\n  font-size: 10.5px;\n}\n\n.dg-error-banner {\n  position: absolute;\n  z-index: 10;\n  background: var(--dg-panel);\n  color: var(--dg-danger);\n  border: 1px solid #f08b8b4d;\n  border-radius: 8px;\n  max-width: 70%;\n  padding: 5px 9px;\n  font-size: 10.5px;\n  top: 40px;\n  left: 14px;\n}\n\n.dg-inspector {\n  position: absolute;\n  z-index: 9;\n  width: 36px;\n  transition: width .18s cubic-bezier(.22,.8,.22,1);\n  top: 10px;\n  bottom: 10px;\n  right: 10px;\n}\n\n.dg-inspector.is-open {\n  width: min(370px, 42vw);\n}\n\n.dg-inspector-toggle {\n  position: absolute;\n  display: flex;\n  backdrop-filter: blur(6px) saturate(118%);\n  -webkit-backdrop-filter: blur(6px) saturate(118%);\n  color: var(--dg-muted);\n  cursor: pointer;\n  background: #0c141a6b;\n  border: 1px solid #a7b0ba2e;\n  border-radius: 8px;\n  justify-content: center;\n  align-items:  center;\n  width: 32px;\n  height: 32px;\n  padding: 0;\n  top: 0;\n  right: 0;\n}\n\n.dg-inspector-toggle:hover {\n  color: var(--dg-mint);\n  border-color: var(--dg-line-strong);\n}\n\n.dg-inspector.is-open .dg-inspector-toggle {\n  color: var(--dg-mint);\n}\n\n.dg-inspector-body {\n  position: absolute;\n  overflow: auto;\n  color: var(--dg-text);\n  backdrop-filter: blur(9px) saturate(126%);\n  -webkit-backdrop-filter: blur(9px) saturate(126%);\n  background: radial-gradient(at 0 0, #9be7ee1f, #0000 52%) padding-box padding-box, linear-gradient(123deg, #fff1, #0000 29%, #8fdaea0a 66%, #0000 85%) padding-box padding-box, linear-gradient(155deg, #1c333d7a, #0f1d278f) padding-box padding-box, linear-gradient(155deg, #d3fcff40, #8acbd412 28%, #7cb3c909 70%, #a5e8eb24) border-box;\n  border: 1px solid #0000;\n  border-radius: 14px;\n  padding: 10px 11px 12px;\n  inset: 39px 0 0;\n  box-shadow: inset 0 1px #ffffff30, inset 14px 0 30px #ffffff05, inset 0 -1px #88d8de26, inset 1px 0 #defbff26, 0 12px 34px #00000047, 0 0 14px #65cee109;\n}\n\n.dg-inspector-head {\n  display: flex;\n  justify-content: space-between;\n  align-items:  center;\n  gap: 8px;\n}\n\n.dg-inspector-kind {\n  color: var(--dg-green);\n  letter-spacing: .14em;\n  text-transform: uppercase;\n  font-size: 9.5px;\n}\n\n.dg-inspector-close {\n  color: var(--dg-faint);\n  cursor: pointer;\n  background: none;\n  border: 0;\n  padding: 0 2px;\n  font-size: 18px;\n  line-height: 1;\n}\n\n.dg-inspector-close:hover {\n  color: var(--dg-mint);\n}\n\n.dg-inspector-title {\n  color: var(--dg-text);\n  word-break: break-word;\n  margin: 5px 0 7px;\n  font-size: 16px;\n  font-weight: 600;\n  line-height: 1.3;\n}\n\n.dg-inspector-empty {\n  color: var(--dg-faint);\n  margin-top: 12px;\n  font-size: 11px;\n}\n\n.dg-inspector-counts {\n  display: flex;\n  color: var(--dg-muted);\n  flex-wrap: wrap;\n  gap: 8px;\n  padding: 2px 0;\n  font-size: 10.5px;\n}\n\n.dg-inspector-counts b {\n  color: var(--dg-mint);\n  font-weight: 600;\n}\n\n.dg-inspector-section {\n  margin-top: 6px;\n}\n\n.dg-inspector-section h3, .dg-inspector-docgroup h4 {\n  color: var(--dg-green);\n  letter-spacing: .12em;\n  text-transform: uppercase;\n  margin: 0 0 5px;\n  font-size: 9.5px;\n  font-weight: 600;\n}\n\n.dg-inspector-summary {\n  display: flex;\n  color: var(--dg-green);\n  letter-spacing: .12em;\n  text-transform: uppercase;\n  cursor: pointer;\n  justify-content: space-between;\n  align-items: baseline;\n  gap: 8px;\n  font-size: 9.5px;\n  font-weight: 600;\n}\n\n.dg-inspector-summary span {\n  color: var(--dg-faint);\n  letter-spacing: 0;\n  font-size: 9px;\n  font-weight: 400;\n}\n\n.dg-inspector-summary::-webkit-details-marker {\n  color: var(--dg-green);\n}\n\n.dg-inspector-summary:hover {\n  color: var(--dg-mint);\n}\n\n.dg-inspector-docgroup {\n  margin-top: 8px;\n}\n\n.dg-inspector-docgroup h4 {\n  color: var(--dg-faint);\n  font-size: 9px;\n}\n\n.dg-inspector-list, .dg-inspector-relations {\n  list-style: none;\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  margin: 0;\n  padding: 0;\n}\n\n.dg-entity-file {\n  display: block;\n  color: inherit;\n  font: inherit;\n  text-align: left;\n  cursor: pointer;\n  background: none;\n  border: 1px solid #0000;\n  border-radius: 6px;\n  width: 100%;\n  padding: 6px 7px;\n}\n\n.dg-entity-file:hover {\n  border-color: var(--dg-line);\n  background: #a7b0ba0d;\n}\n\n.dg-entity-file-name {\n  display: block;\n  color: var(--dg-mint);\n  overflow-wrap: anywhere;\n  font-size: 11px;\n}\n\n.dg-entity-file-dir {\n  display: block;\n  color: var(--dg-faint);\n  overflow-wrap: anywhere;\n  font-size: 9.5px;\n}\n\n.dg-mention {\n  display: block;\n  color: var(--dg-teal);\n  margin-top: 2px;\n  font-size: 9.5px;\n}\n\n.dg-relationship-text {\n  display: block;\n  color: var(--dg-muted);\n  margin: 4px 0 0;\n  font-size: 10.5px;\n  line-height: 1.5;\n}\n\n.dg-inspector-standalone {\n  margin-top: 8px;\n}\n\n.dg-inspector-relations li {\n  padding: 3px 0;\n}\n\n.dg-inspector-entities {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 4px;\n  margin: 7px 0;\n}\n\n.dg-chip {\n  display: inline-flex;\n  border: 1px solid var(--dg-line);\n  color: var(--dg-mint);\n  font: inherit;\n  cursor: pointer;\n  background: #a7b0ba0d;\n  border-radius: 6px;\n  align-items:  center;\n  gap: 4px;\n  padding: 2px 6px;\n  font-size: 10px;\n}\n\nbutton.dg-chip:hover {\n  border-color: var(--dg-line-strong);\n  background: #60d99517;\n}\n\n.dg-chip-count {\n  color: var(--dg-faint);\n  font-size: 9px;\n}\n\n.dg-inspector-path {\n  display: block;\n  color: var(--dg-teal);\n  font-family: var(--dg-mono);\n  overflow-wrap: anywhere;\n  font-size: 10px;\n  line-height: 1.45;\n}\n\n.dg-inspector-actions {\n  margin-top: 7px;\n}\n\n.dg-button {\n  color: var(--dg-mint);\n  font: inherit;\n  letter-spacing: .02em;\n  cursor: pointer;\n  background: #60d99512;\n  border: 1px solid #60d9954d;\n  border-radius: 7px;\n  padding: 5px 10px;\n  font-size: 10px;\n}\n\n.dg-button:hover {\n  background: #60d99521;\n}\n\n.dg-button:disabled {\n  opacity: .5;\n  cursor: default;\n}\n\n.dg-inspector-error {\n  color: var(--dg-danger);\n  font-size: 10.5px;\n}\n\n.dg-source {\n  border: 1px solid var(--dg-line);\n  overflow: hidden;\n  background: #05080b59;\n  border-radius: 8px;\n  margin-top: 10px;\n}\n\n.dg-inspector-body .dg-source {\n  background: #05080b3d;\n}\n\n.dg-inspector-content {\n  display: flex;\n  flex-direction: column;\n}\n\n.dg-inspector-content .dg-source {\n  background: #05080b3d;\n}\n\n.dg-inspector-md {\n  max-width: none;\n  font-size: 12px;\n  line-height: 1.55;\n}\n\n.dg-inspector-md h1 {\n  margin-bottom: 9px;\n  font-size: 17px;\n}\n\n.dg-inspector-md h2 {\n  margin-top: 16px;\n  font-size: 14px;\n}\n\n.dg-inspector-md h3 {\n  margin-top: 12px;\n  font-size: 12.5px;\n}\n\n.dg-inspector-md p {\n  margin: 6px 0;\n}\n\n.dg-inspector-md ul, .dg-inspector-md ol {\n  padding-left: 18px;\n}\n\n.dg-inspector-diff {\n  overflow: auto;\n  border: 1px solid var(--dg-line);\n  background: #05080b3d;\n  border-radius: 8px;\n  max-height: 240px;\n}\n\n.dg-inspector-diff .dg-diff-line {\n  padding: 0 8px;\n}\n\n.dg-mode-heading {\n  color: var(--dg-green);\n  letter-spacing: .12em;\n  text-transform: uppercase;\n  padding: 11px 12px 0;\n  font-size: 9.5px;\n  font-weight: 600;\n}\n\n.dg-mode-tabs {\n  display: flex;\n  gap: 4px;\n  padding: 1px 0 4px;\n}\n\n.dg-mode-tab {\n  display: inline-flex;\n  color: var(--dg-faint);\n  font: inherit;\n  cursor: pointer;\n  background: none;\n  border: 0;\n  border-radius: 6px;\n  flex: auto;\n  justify-content: center;\n  align-items:  center;\n  gap: 3px;\n  min-width: 0;\n  padding: 3px 2px;\n  font-size: 9.5px;\n}\n\n.dg-mode-tab svg {\n  flex: none;\n  width: 12px;\n  height: 12px;\n}\n\n.dg-mode-tab:hover {\n  color: var(--dg-text);\n}\n\n.dg-mode-tab.is-active {\n  color: var(--dg-mint);\n  background: #60d99517;\n}\n\n.dg-mode-tab:disabled {\n  opacity: .35;\n  cursor: default;\n}\n\n.dg-file-link {\n  color: var(--dg-teal);\n  font: inherit;\n  font-family: var(--dg-mono);\n  text-align: left;\n  overflow-wrap: anywhere;\n  cursor: pointer;\n  background: none;\n  border: 0;\n  max-width: 100%;\n  padding: 0;\n  font-size: 10px;\n  line-height: 1.5;\n}\n\n.dg-file-link:hover {\n  color: var(--dg-mint);\n  text-decoration: underline;\n}\n\n.dg-inline-button {\n  color: var(--dg-muted);\n  font: inherit;\n  cursor: pointer;\n  background: none;\n  border: 0;\n  border-radius: 5px;\n  padding: 3px 2px;\n  font-size: 9.5px;\n}\n\n.dg-inline-button:hover {\n  color: var(--dg-text);\n  border-color: var(--dg-line-strong);\n}\n\n.dg-cats-actions {\n  display: flex;\n  gap: 6px;\n  padding: 2px 0;\n}\n\n.dg-turn-summary {\n  border-bottom: 1px solid var(--dg-line);\n  background: #a7b0ba06;\n  flex: none;\n  padding: 7px 10px;\n}\n\n.dg-turn-summary-head {\n  display: flex;\n  color: var(--dg-muted);\n  flex-wrap: wrap;\n  align-items: baseline;\n  gap: 6px;\n  font-size: 9.5px;\n}\n\n.dg-turn-kicker {\n  color: var(--dg-mint);\n  font-weight: 600;\n}\n\n.dg-turn-mode, .dg-turn-error {\n  overflow-wrap: anywhere;\n}\n\n.dg-turn-error {\n  color: var(--dg-danger);\n}\n\n.dg-turn-stats {\n  display: flex;\n  color: var(--dg-muted);\n  font: 9px / 1.5 var(--dg-mono);\n  flex-wrap: wrap;\n  gap: 10px;\n  margin-top: 5px;\n}\n\n.dg-turn-stats span {\n  display: inline-flex;\n  align-items:  center;\n  gap: 4px;\n}\n\n.dg-turn-changes {\n  overflow: auto;\n  list-style: none;\n  max-height: 145px;\n  margin: 5px 0;\n  padding: 0;\n}\n\n.dg-turn-change {\n  display: flex;\n  border-bottom: 1px solid #a7b0ba0e;\n  align-items:  center;\n  gap: 6px;\n  min-width: 0;\n  padding: 3px 2px;\n}\n\n.dg-turn-change input {\n  accent-color: var(--dg-mint);\n  flex: none;\n  width: 11px;\n  height: 11px;\n  margin: 0;\n}\n\n.dg-turn-path {\n  color: var(--dg-muted);\n  font: 9px / 1.4 var(--dg-mono);\n  overflow-wrap: anywhere;\n  flex: 1;\n  min-width: 0;\n}\n\n.dg-turn-type {\n  color: var(--dg-faint);\n  text-transform: uppercase;\n  flex: none;\n  font-size: 8.5px;\n}\n\n.dg-turn-type.is-added {\n  color: var(--dg-mint);\n}\n\n.dg-turn-type.is-modified {\n  color: #e5c78a;\n}\n\n.dg-turn-type.is-deleted {\n  color: var(--dg-danger);\n}\n\n.dg-turn-actions {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 5px;\n  padding-top: 3px;\n}\n\n.dg-turn-actions .dg-turn-restore {\n  color: var(--dg-mint);\n  border-color: #60d9953d;\n}\n\n.dg-turn-actions .dg-turn-clear {\n  margin-left: auto;\n}\n\n.dg-source-meta {\n  border-bottom: 1px solid var(--dg-line);\n  color: var(--dg-faint);\n  overflow-wrap: anywhere;\n  padding: 5px 8px;\n  font-size: 9.5px;\n}\n\n.dg-source-lines {\n  overflow: auto;\n  max-height: 340px;\n  padding: 4px 0;\n}\n\n.dg-source-line {\n  display: flex;\n  white-space: pre;\n  font-size: 10px;\n  line-height: 1.55;\n}\n\n.dg-line-no {\n  text-align: right;\n  color: var(--dg-faint);\n  user-select: none;\n  font-family: var(--dg-mono);\n  flex: 0 0 34px;\n  padding-right: 8px;\n}\n\n.dg-line-text {\n  white-space: pre;\n  color: #c9d7cf;\n  font-family: var(--dg-mono);\n}\n\n.dg-docs-scroll {\n  overflow: auto;\n  flex: 1;\n  min-height: 0;\n  padding: 2px 5px 14px;\n}\n\n.dg-list-heading {\n  display: flex;\n  color: var(--dg-green);\n  letter-spacing: .12em;\n  text-transform: uppercase;\n  justify-content: space-between;\n  align-items: baseline;\n  margin: 5px 0 3px;\n  font-size: 9.5px;\n  font-weight: 600;\n}\n\n.dg-list-heading span {\n  color: var(--dg-faint);\n  letter-spacing: 0;\n  font-size: 9px;\n  font-weight: 400;\n}\n\n.dg-doc-list {\n  list-style: none;\n  margin: 0;\n  padding: 0;\n}\n\n.dg-doc-row {\n  display: flex;\n  color: var(--dg-muted);\n  font: inherit;\n  text-align: left;\n  cursor: pointer;\n  background: none;\n  border: 0;\n  border-left: 2px solid #0000;\n  border-radius: 5px;\n  align-items:  center;\n  gap: 6px;\n  width: 100%;\n  padding: 5px 8px;\n  font-size: 11px;\n}\n\n.dg-doc-row:hover {\n  color: var(--dg-text);\n  background: #a7b0ba0d;\n}\n\n.dg-doc-row.is-selected {\n  color: var(--dg-mint);\n  border-left-color: var(--dg-green);\n  background: #60d99517;\n}\n\n.dg-doc-glyph {\n  color: var(--dg-emerald);\n  flex: none;\n  font-size: 10px;\n}\n\n.dg-doc-name {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  flex: 1;\n  min-width: 0;\n}\n\n.dg-doc-count {\n  color: var(--dg-faint);\n  flex: none;\n  font-size: 9px;\n}\n\n.dg-docs-reader {\n  position: relative;\n  display: flex;\n  flex-direction: column;\n  min-width: 0;\n  min-height: 0;\n}\n\n.dg-doc-head {\n  display: flex;\n  border-bottom: 1px solid var(--dg-line);\n  flex-direction: column;\n  flex: none;\n  gap: 8px;\n  padding: 13px 24px 11px;\n}\n\n.dg-doc-head code {\n  color: var(--dg-mint);\n  font-family: var(--dg-mono);\n  overflow-wrap: anywhere;\n  font-size: 11px;\n}\n\n.dg-chip-list {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 4px;\n}\n\n.dg-doc-scroll {\n  overflow: auto;\n  flex: 1;\n  min-height: 0;\n  padding: 18px 26px 70px;\n}\n\n.dg-md {\n  color: #dbe4e0;\n  font: 13.5px / 1.65 var(--dg-sans);\n  max-width: 1050px;\n}\n\n.dg-md h1, .dg-md h2, .dg-md h3, .dg-md h4 {\n  color: var(--dg-mint);\n  scroll-margin-top: 18px;\n  font-weight: 600;\n  line-height: 1.3;\n}\n\n.dg-md h1 {\n  border-bottom: 1px solid var(--dg-line);\n  margin: 0 0 14px;\n  padding-bottom: 8px;\n  font-size: 21px;\n}\n\n.dg-md h2 {\n  border-bottom: 1px solid #a7b0ba1a;\n  margin: 24px 0 8px;\n  padding-bottom: 4px;\n  font-size: 16px;\n}\n\n.dg-md h3 {\n  margin: 18px 0 6px;\n  font-size: 13.5px;\n}\n\n.dg-md h4 {\n  margin: 14px 0 4px;\n  font-size: 12.5px;\n}\n\n.dg-md p {\n  margin: 7px 0;\n}\n\n.dg-md ul, .dg-md ol {\n  margin: 6px 0;\n  padding-left: 20px;\n}\n\n.dg-md li {\n  margin: 2px 0;\n}\n\n.dg-md a {\n  color: var(--dg-mint);\n  text-decoration: underline;\n  text-decoration-color: #98f3bd59;\n  text-underline-offset: 2px;\n}\n\n.dg-md code {\n  color: var(--dg-mint);\n  font: 11.5px / 1.5 var(--dg-mono);\n  background: #a7b0ba0f;\n  border: 1px solid #a7b0ba24;\n  border-radius: 4px;\n  padding: 1px 4px;\n}\n\n.dg-md pre {\n  overflow: auto;\n  border: 1px solid var(--dg-line);\n  background: #05080b66;\n  border-radius: 8px;\n  margin: 10px 0;\n  padding: 10px 12px;\n}\n\n.dg-md pre code {\n  color: #c9d7cf;\n  background: none;\n  border: 0;\n  padding: 0;\n  font-size: 11px;\n}\n\n.dg-md blockquote {\n  border-left: 2px solid var(--dg-emerald);\n  color: var(--dg-muted);\n  margin: 10px 0;\n  padding: 2px 12px;\n}\n\n.dg-md table {\n  border-collapse: collapse;\n  display: block;\n  overflow: auto;\n  width: auto;\n  max-width: 100%;\n  margin: 12px 0;\n  font-size: 11.5px;\n}\n\n.dg-md th, .dg-md td {\n  border: 1px solid var(--dg-line);\n  text-align: left;\n  vertical-align: top;\n  padding: 5px 9px;\n}\n\n.dg-md th {\n  color: var(--dg-mint);\n  background: #a7b0ba0d;\n  font-weight: 600;\n}\n\n.dg-md hr {\n  border: 0;\n  border-top: 1px solid var(--dg-line);\n  margin: 18px 0;\n}\n\n.dg-md img {\n  max-width: 100%;\n}\n\n.dg-changes-head {\n  display: flex;\n  border-bottom: 1px solid var(--dg-line);\n  flex: none;\n  justify-content: space-between;\n  align-items:  center;\n  gap: 8px;\n  padding: 10px 12px;\n}\n\n.dg-changes-branch {\n  display: flex;\n  color: var(--dg-mint);\n  align-items:  center;\n  gap: 7px;\n  min-width: 0;\n  font-size: 10.5px;\n}\n\n.dg-changes-branch span {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.dg-changes-scroll {\n  overflow: auto;\n  flex: 1;\n  min-height: 0;\n  padding: 8px 5px 24px;\n}\n\n.dg-status-list {\n  list-style: none;\n  margin: 0;\n  padding: 0;\n}\n\n.dg-status-row {\n  display: flex;\n  color: var(--dg-muted);\n  font: inherit;\n  text-align: left;\n  cursor: pointer;\n  background: none;\n  border: 0;\n  border-radius: 5px;\n  align-items: baseline;\n  gap: 5px;\n  width: 100%;\n  padding: 3px 2px;\n  font-size: 10.5px;\n}\n\n.dg-status-row:hover {\n  color: var(--dg-text);\n  background: #a7b0ba0d;\n}\n\n.dg-status-row.is-selected {\n  border-left-color: var(--dg-green);\n  color: var(--dg-mint);\n  background: #60d99517;\n}\n\n.dg-status-code {\n  color: var(--dg-green);\n  flex: 0 0 20px;\n  font-size: 9.5px;\n}\n\n.dg-status-code.is-deleted {\n  color: var(--dg-danger);\n}\n\n.dg-status-code.is-untracked {\n  color: var(--dg-mint);\n}\n\n.dg-status-path {\n  overflow-wrap: anywhere;\n  flex: 1;\n  min-width: 0;\n}\n\n.dg-commit-list {\n  list-style: none;\n  margin: 0;\n  padding: 0 8px;\n}\n\n.dg-commit-list li {\n  display: flex;\n  color: var(--dg-muted);\n  border-bottom: 1px solid #a7b0ba12;\n  gap: 8px;\n  padding: 3px 0;\n  font-size: 10px;\n}\n\n.dg-commit-hash {\n  color: var(--dg-green);\n  font-family: var(--dg-mono);\n  flex: 0 0 50px;\n  font-size: 9.5px;\n}\n\n.dg-commit-subject {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  flex: 1;\n  min-width: 0;\n}\n\n.dg-changes-diff {\n  position: relative;\n  display: flex;\n  flex-direction: column;\n  min-width: 0;\n  min-height: 0;\n}\n\n.dg-changes-diff-head {\n  display: flex;\n  border-bottom: 1px solid var(--dg-line);\n  color: var(--dg-mint);\n  flex: none;\n  justify-content: space-between;\n  align-items:  center;\n  gap: 10px;\n  padding: 10px 14px;\n  font-size: 10.5px;\n}\n\n.dg-changes-diff-head code {\n  overflow-wrap: anywhere;\n  font-family: var(--dg-mono);\n}\n\n.dg-diff-scroll {\n  overflow: auto;\n  flex: 1;\n  min-height: 0;\n  padding-bottom: 50px;\n}\n\n.dg-diff {\n  font: 10.5px / 1.55 var(--dg-mono);\n  margin: 0;\n}\n\n.dg-diff-line {\n  display: block;\n  white-space: pre;\n  min-width: max-content;\n  padding: 0 14px;\n}\n\n.dg-diff-line.is-add {\n  color: #a5f1b9;\n  background: #60d99514;\n}\n\n.dg-diff-line.is-del {\n  color: #ffa3a3;\n  background: #f08b8b14;\n}\n\n.dg-diff-line.is-hunk {\n  color: var(--dg-teal);\n  background: #79b9c012;\n}\n\n.dg-diff-line.is-meta {\n  color: var(--dg-faint);\n}\n\n.dg-spec-scroll {\n  overflow: auto;\n  flex: 1;\n  max-width: 980px;\n  min-height: 0;\n  padding: 22px 30px 70px;\n}\n\n.dg-spec-head {\n  border-bottom: 1px solid var(--dg-line);\n  padding-bottom: 14px;\n}\n\n.dg-spec-kicker {\n  color: var(--dg-green);\n  letter-spacing: .16em;\n  text-transform: uppercase;\n  font-size: 9.5px;\n}\n\n.dg-spec-head h1 {\n  color: var(--dg-text);\n  margin: 4px 0 0;\n  font-size: 22px;\n  font-weight: 600;\n}\n\n.dg-gaps {\n  list-style: none;\n  display: flex;\n  flex-direction: column;\n  gap: 5px;\n  margin: 12px 0 0;\n  padding: 0;\n}\n\n.dg-gaps li {\n  color: var(--dg-muted);\n  background: #79b9c00f;\n  border: 1px solid #79b9c038;\n  border-radius: 8px;\n  padding: 7px 10px;\n  font-size: 11px;\n}\n\n.dg-spec-section {\n  margin-top: 22px;\n}\n\n.dg-spec-section h2 {\n  color: var(--dg-green);\n  letter-spacing: .1em;\n  text-transform: uppercase;\n  margin: 0 0 8px;\n  font-size: 11px;\n  font-weight: 600;\n}\n\n.dg-spec-section p {\n  color: #dbe4e0;\n  margin: 4px 0;\n  font-size: 13px;\n  line-height: 1.6;\n}\n\n.dg-spec-source {\n  color: var(--dg-teal);\n  font: 10.5px / 1.5 var(--dg-mono);\n  overflow-wrap: anywhere;\n}\n\n.dg-missing {\n  color: var(--dg-faint);\n  font-style: italic;\n}\n\n.dg-spec-list {\n  list-style: none;\n  display: flex;\n  flex-direction: column;\n  gap: 7px;\n  margin: 0;\n  padding: 0;\n}\n\n.dg-spec-list li {\n  border: 1px solid var(--dg-line);\n  background: #11161d6b;\n  border-radius: 8px;\n  padding: 8px 11px;\n}\n\n.dg-spec-list li p {\n  margin: 4px 0 0;\n  font-size: 12.5px;\n}\n\n.dg-spec-criteria {\n  gap: 3px;\n}\n\n.dg-spec-criteria li {\n  color: var(--dg-muted);\n  background: none;\n  border: 0;\n  padding: 4px 10px;\n  font-size: 12px;\n}\n\n.dg-spec-criteria li:before {\n  content: \"✓  \";\n  color: var(--dg-green);\n}\n\n.dg-spec-runner {\n  color: var(--dg-muted) !important;\n  margin: 0 0 6px !important;\n  font-size: 11.5px !important;\n}\n\n.dg-spec-runner code {\n  font-family: var(--dg-mono);\n  color: var(--dg-mint);\n  font-size: 10.5px;\n}\n\n.dg-spec-kind {\n  display: inline-block;\n  color: var(--dg-faint);\n  text-transform: uppercase;\n  letter-spacing: .08em;\n  margin-left: 8px;\n  font-size: 9.5px;\n}\n\n.dg-tests-actions {\n  display: flex;\n  flex-wrap: wrap;\n  justify-content: flex-start;\n  align-items:  center;\n  gap: 8px;\n  padding: 3px 0;\n}\n\n.dg-tests-actions .dg-button {\n  margin-left: auto;\n}\n\n.dg-test-list li {\n  display: flex;\n  align-items:  center;\n  gap: 4px;\n}\n\n.dg-test-list .dg-test-row {\n  flex: 1;\n  min-width: 0;\n}\n\n.dg-tests-actions .dg-list-heading {\n  margin: 0;\n}\n\n.dg-test-list, .dg-file-list {\n  list-style: none;\n  margin: 0;\n  padding: 0;\n}\n\n.dg-tests-panel .dg-test-list {\n  overflow: auto;\n  max-height: 230px;\n  padding: 3px 0;\n}\n\n.dg-tests-panel .dg-tests-actions {\n  gap: 4px;\n  padding: 3px 0;\n}\n\n.dg-tests-panel .dg-test-summary {\n  border-top: 1px solid var(--dg-line);\n  gap: 7px;\n  padding: 8px 4px;\n}\n\n.dg-tests-panel .dg-test-run {\n  padding: 8px 4px 10px;\n}\n\n.dg-tests-panel .dg-test-output-scroll {\n  flex: none;\n  max-height: 280px;\n  padding: 0 0 12px;\n}\n\n.dg-tests-panel .dg-test-output {\n  padding: 4px;\n}\n\n.dg-test-name-button, .dg-test-result-file-button {\n  font: inherit;\n  text-align: left;\n  cursor: pointer;\n  text-decoration: underline;\n  text-decoration-color: #98f3bd40;\n  text-underline-offset: 2px;\n  background: none;\n  border: 0;\n  padding: 0;\n}\n\n.dg-test-name-button:hover, .dg-test-result-file-button:hover {\n  color: var(--dg-mint);\n  text-decoration-color: currentColor;\n}\n\n.dg-diff-context {\n  display: flex;\n  flex-direction: column;\n  min-width: 0;\n  min-height: 0;\n}\n\n.dg-diff-context .dg-changes-head {\n  border-bottom: 0;\n  padding: 4px 0;\n}\n\n.dg-diff-context .dg-changes-scroll {\n  overflow: auto;\n  flex: none;\n  max-height: 210px;\n  padding: 5px 0 8px;\n}\n\n.dg-diff-context .dg-changes-diff-head {\n  padding: 8px 4px;\n}\n\n.dg-diff-context .dg-diff-scroll {\n  background: #05080b3d;\n  border-radius: 8px;\n  flex: none;\n  max-height: 260px;\n  padding-bottom: 10px;\n}\n\n.dg-diff-context .dg-diff-line {\n  padding: 0 8px;\n}\n\n.dg-diff-context .dg-commit-list {\n  padding: 0 4px;\n}\n\n.dg-test-row {\n  display: flex;\n  cursor: pointer;\n  color: var(--dg-muted);\n  border-radius: 5px;\n  align-items: baseline;\n  gap: 7px;\n  padding: 5px 8px;\n}\n\n.dg-test-row:hover {\n  background: #a7b0ba0d;\n}\n\n.dg-test-row input {\n  accent-color: var(--dg-green);\n  flex: none;\n  width: 11px;\n  height: 11px;\n  margin: 0;\n}\n\n.dg-test-name {\n  color: var(--dg-mint);\n  overflow-wrap: anywhere;\n  font-size: 10.5px;\n}\n\n.dg-test-dir {\n  display: block;\n  color: var(--dg-faint);\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  flex: 1;\n  min-width: 0;\n  font-size: 9px;\n}\n\n.dg-test-summary {\n  display: flex;\n  border-bottom: 1px solid var(--dg-line);\n  color: var(--dg-muted);\n  flex-wrap: wrap;\n  flex: none;\n  align-items:  center;\n  gap: 12px;\n  padding: 11px 16px;\n  font-size: 11px;\n}\n\n.dg-test-badge {\n  letter-spacing: .06em;\n  border-radius: 6px;\n  padding: 2px 8px;\n  font-size: 10px;\n  font-weight: 600;\n}\n\n.dg-test-summary.is-pass .dg-test-badge {\n  color: var(--dg-mint);\n  background: #60d9951f;\n  border: 1px solid #60d99547;\n}\n\n.dg-test-summary.is-fail .dg-test-badge {\n  color: var(--dg-danger);\n  background: #f08b8b1a;\n  border: 1px solid #f08b8b47;\n}\n\n.dg-test-command {\n  color: var(--dg-faint);\n  font-family: var(--dg-mono);\n  overflow-wrap: anywhere;\n  font-size: 10px;\n}\n\n.dg-test-output-scroll {\n  overflow: auto;\n  flex: 1;\n  min-height: 0;\n  padding: 10px 0 50px;\n}\n\n.dg-test-output {\n  color: #c9d7cf;\n  font: 10.5px / 1.55 var(--dg-mono);\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n  margin: 0;\n  padding: 4px 16px;\n}\n\n.dg-test-error {\n  margin: 16px;\n}\n\n.dg-file-source-scroll {\n  overflow: auto;\n  flex: 1;\n  min-height: 0;\n  padding: 0 0 50px;\n}\n\n.dg-file-meta {\n  border-bottom: 1px solid var(--dg-line);\n  background: none;\n  border-top: 0;\n  border-left: 0;\n  border-right: 0;\n  border-radius: 0;\n  padding: 9px 16px;\n}\n\n.dg-file-source {\n  display: block;\n  padding: 8px 0;\n}\n\n.dg-file-source-line {\n  display: flex;\n  white-space: pre;\n  font: 10.5px / 1.55 var(--dg-mono);\n}\n\n.dg-load-all {\n  margin: 12px 16px;\n}\n\n.dg-settings {\n  overflow: auto;\n  flex: 1;\n  min-height: 0;\n  padding: 26px 34px 70px;\n}\n\n.dg-settings-head {\n  margin-bottom: 16px;\n}\n\n.dg-settings-head h1 {\n  margin: 3px 0 0;\n  font-size: 21px;\n  font-weight: 600;\n}\n\n.dg-settings-grid {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));\n  gap: 14px;\n  max-width: 1180px;\n}\n\n.dg-settings-card {\n  border: 1px solid var(--dg-line);\n  background: var(--inspector-material, var(--dg-panel));\n  backdrop-filter: var(--inspector-filter, blur(12px));\n  border-radius: 11px;\n  padding: 14px 16px;\n}\n\n.dg-settings-card h2 {\n  color: var(--dg-green);\n  letter-spacing: .1em;\n  text-transform: uppercase;\n  margin: 0 0 8px;\n  font-size: 10.5px;\n  font-weight: 600;\n}\n\n.dg-kv {\n  margin: 0;\n}\n\n.dg-kv-row {\n  display: flex;\n  border-bottom: 1px solid #a7b0ba12;\n  gap: 12px;\n  padding: 5px 0;\n}\n\n.dg-kv-row:last-child {\n  border-bottom: 0;\n}\n\n.dg-kv-row dt {\n  color: var(--dg-muted);\n  flex: 0 0 130px;\n  font-size: 11px;\n}\n\n.dg-kv-row dd {\n  color: var(--dg-text);\n  overflow-wrap: anywhere;\n  flex: 1;\n  min-width: 0;\n  margin: 0;\n  font-size: 11px;\n}\n\n.dg-pref-range {\n  display: flex;\n  color: var(--dg-muted);\n  flex-direction: column;\n  gap: 2px;\n  margin: 7px 0;\n  font-size: 11px;\n}\n\n.dg-pref-range > span, .dg-pref-color {\n  display: flex;\n  justify-content: space-between;\n  align-items:  center;\n  gap: 10px;\n}\n\n.dg-pref-range output {\n  color: var(--dg-text);\n  font: 10px / 1.4 var(--dg-mono);\n}\n\n.dg-pref-range input[type=\"range\"] {\n  accent-color: var(--dg-mint);\n  width: 100%;\n  margin: 0;\n}\n\n.dg-pref-color {\n  color: var(--dg-muted);\n  padding: 5px 0;\n  font-size: 11px;\n}\n\n.dg-pref-color input[type=\"color\"] {\n  cursor: pointer;\n  background: none;\n  border: 0;\n  border-radius: 4px;\n  width: 34px;\n  height: 24px;\n  padding: 0;\n}\n\n.dg-pref-checks {\n  display: flex;\n  color: var(--dg-muted);\n  flex-wrap: wrap;\n  gap: 14px;\n  margin-top: 8px;\n  font-size: 11px;\n}\n\n.dg-pref-checks label {\n  display: inline-flex;\n  cursor: pointer;\n  align-items:  center;\n  gap: 5px;\n}\n\n.dg-pref-checks input {\n  accent-color: var(--dg-mint);\n}\n\n.dg-pref-colors {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  gap: 2px 18px;\n}\n\n.dg-settings-actions {\n  max-width: 1180px;\n  margin-top: 14px;\n}\n\n.dg-pref-color input[type=\"color\"], .dg-pref-range input[type=\"range\"] {\n  accent-color: var(--dg-mint);\n}\n\n.dg-root[data-dg-motion=\"off\"] *, .dg-root[data-dg-motion=\"off\"] *:before, .dg-root[data-dg-motion=\"off\"] *:after {\n  animation-duration: .001ms !important;\n  scroll-behavior: auto !important;\n  transition-duration: .001ms !important;\n}\n\n.dg-spec-help {\n  color: var(--dg-faint);\n  margin: 0 0 12px;\n  font-size: 11px;\n  line-height: 1.55;\n}\n\n.dg-spec-paths li {\n  background: #a7b0ba06;\n  padding: 6px 10px;\n}\n\n.dg-structural-edge {\n  display: flex;\n  flex-wrap: wrap;\n  align-items:  center;\n  gap: 6px;\n}\n\n.dg-structural-edge span {\n  color: var(--dg-green);\n}\n\n.dg-spec-doclines {\n  color: var(--dg-faint) !important;\n  margin: 6px 0 0 !important;\n  font-size: 10.5px !important;\n}\n\n.dg-test-run {\n  border-bottom: 1px solid #a7b0ba24;\n  padding: 10px 14px 12px;\n}\n\n.dg-test-run-head {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: baseline;\n  gap: 8px;\n  margin-bottom: 8px;\n}\n\n.dg-test-runner {\n  color: var(--dg-mint);\n  letter-spacing: .09em;\n  text-transform: uppercase;\n  font-size: 9.5px;\n  font-weight: 600;\n}\n\n.dg-test-run-status {\n  margin-left: auto;\n  font-size: 9.5px;\n  font-weight: 600;\n}\n\n.dg-test-run-status.is-pass {\n  color: var(--dg-mint);\n}\n\n.dg-test-run-status.is-fail {\n  color: var(--dg-danger);\n}\n\n.dg-test-results {\n  list-style: none;\n  display: flex;\n  flex-direction: column;\n  gap: 3px;\n  margin: 0;\n  padding: 0;\n}\n\n.dg-test-result {\n  display: flex;\n  border-left: 2px solid #0000;\n  border-radius: 5px;\n  align-items:  flex-start;\n  gap: 9px;\n  padding: 5px 7px;\n}\n\n.dg-test-result.is-passed {\n  background: #60d99509;\n  border-left-color: #60d9958c;\n}\n\n.dg-test-result.is-failed {\n  border-left-color: var(--dg-danger);\n  background: #f08b8b0f;\n}\n\n.dg-test-result.is-skipped {\n  border-left-color: var(--dg-faint);\n}\n\n.dg-test-result-status {\n  color: var(--dg-faint);\n  font: 600 9px / 1.5 var(--dg-mono);\n  letter-spacing: .04em;\n  flex: 0 0 31px;\n  padding-top: 1px;\n}\n\n.dg-test-result.is-passed .dg-test-result-status {\n  color: var(--dg-mint);\n}\n\n.dg-test-result.is-failed .dg-test-result-status {\n  color: var(--dg-danger);\n}\n\n.dg-test-result-main {\n  display: flex;\n  flex-direction: column;\n  flex: 1;\n  gap: 2px;\n  min-width: 0;\n}\n\n.dg-test-result-name {\n  color: var(--dg-text);\n  overflow-wrap: anywhere;\n  font-size: 11.5px;\n  line-height: 1.45;\n}\n\n.dg-test-result-file {\n  color: var(--dg-faint);\n  font: 9.5px / 1.4 var(--dg-mono);\n  overflow-wrap: anywhere;\n}\n\n.dg-test-result-time {\n  color: var(--dg-faint);\n  font: 9.5px / 1.5 var(--dg-mono);\n  flex: none;\n}\n\n.dg-test-result-message {\n  color: var(--dg-danger);\n  font: 10px / 1.55 var(--dg-mono);\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n  background: #05080b42;\n  border-radius: 5px;\n  margin: 5px 0 0;\n  padding: 6px 8px;\n}\n\n.dg-test-raw {\n  margin-top: 8px;\n}\n\n.dg-test-raw summary {\n  color: var(--dg-faint);\n  cursor: pointer;\n  font-size: 10px;\n}\n\n.dg-test-raw .dg-test-output {\n  background: #05080b38;\n  border: 1px solid #a7b0ba1f;\n  border-radius: 6px;\n  margin-top: 6px;\n  padding: 8px 10px;\n}\n\n.dg-workspace.dg-codegraph {\n  --dg-workspace-side-width: 272px;\n}\n\n.dg-codegraph-workspace {\n  overflow: hidden;\n}\n\n.dg-codegraph-stage {\n  position: relative;\n  overflow: hidden;\n  background: #0b0e12;\n  flex: 1;\n  min-height: 0;\n}\n\n.dg-codegraph-scene {\n  position: absolute;\n  z-index: 1;\n  inset: 0;\n}\n\n.dg-codegraph-stage canvas {\n  display: block;\n}\n\n.dg-codegraph-state {\n  position: absolute;\n  display: flex;\n  color: var(--dg-muted);\n  text-align: center;\n  flex-direction: column;\n  justify-content: center;\n  align-items:  center;\n  gap: 8px;\n  padding: 24px;\n  inset: 0;\n}\n\n.dg-codegraph-hud {\n  position: absolute;\n  z-index: 3;\n  display: flex;\n  pointer-events: none;\n  color: var(--dg-muted);\n  text-shadow: 0 1px 4px #000000b8;\n  flex-direction: column;\n  gap: 2px;\n  font-size: 10px;\n  top: 12px;\n  left: 14px;\n}\n\n.dg-codegraph-hud strong {\n  color: var(--dg-text);\n  font-size: 11px;\n  font-weight: 600;\n}\n\n.dg-codegraph-hud-error {\n  pointer-events: auto;\n  top: 40px;\n}\n\n.dg-codegraph-toolbar {\n  position: absolute;\n  z-index: 5;\n  display: flex;\n  gap: 6px;\n  bottom: 12px;\n  left: 12px;\n}\n\n.dg-codegraph-side {\n  overflow-y: auto;\n}\n\n.dg-codegraph-side-head {\n  display: grid;\n  grid-template-columns: auto minmax(0, 1fr);\n  align-items: baseline;\n  gap: 2px 8px;\n  padding: 1px 2px 3px;\n}\n\n.dg-codegraph-side-head strong {\n  color: var(--dg-text);\n  overflow-wrap: anywhere;\n  font-size: 13px;\n  font-weight: 600;\n}\n\n.dg-codegraph-side-head span:not(.dg-spec-kicker) {\n  color: var(--dg-faint);\n  grid-column: 1 / -1;\n  font-size: 10px;\n  line-height: 1.45;\n}\n\n.dg-codegraph-side-head .dg-codegraph-budget-note {\n  color: var(--dg-danger);\n  opacity: .75;\n}\n\n.dg-codegraph-assessment {\n  padding: 2px;\n}\n\n.dg-codegraph-coverage-line {\n  display: flex;\n  color: var(--dg-muted);\n  justify-content: space-between;\n  align-items: baseline;\n  gap: 10px;\n  font-size: 10.5px;\n}\n\n.dg-codegraph-coverage-line strong {\n  color: var(--dg-mint);\n  font: 600 16px / 1.1 var(--dg-mono);\n}\n\n.dg-codegraph-coverage-bar {\n  overflow: hidden;\n  background: #a7b0ba1f;\n  border-radius: 99px;\n  height: 4px;\n  margin: 6px 0 5px;\n}\n\n.dg-codegraph-coverage-bar span {\n  display: block;\n  border-radius: inherit;\n  background: var(--dg-mint);\n  height: 100%;\n}\n\n.dg-codegraph-coverage-note {\n  display: block;\n  color: var(--dg-faint);\n  font-size: 9.5px;\n  line-height: 1.45;\n}\n\n.dg-codegraph-assessment-list {\n  margin: 8px 0 0;\n}\n\n.dg-codegraph-assessment-row {\n  display: flex;\n  border-bottom: 1px solid #a7b0ba12;\n  flex-direction: column;\n  gap: 2px;\n  padding: 5px 0;\n}\n\n.dg-codegraph-assessment-row:last-child {\n  border-bottom: 0;\n  padding-bottom: 0;\n}\n\n.dg-codegraph-assessment-row dt {\n  color: var(--dg-faint);\n  letter-spacing: .06em;\n  text-transform: uppercase;\n  font-size: 9px;\n}\n\n.dg-codegraph-assessment-row dd {\n  color: var(--dg-muted);\n  overflow-wrap: anywhere;\n  margin: 0;\n  font-size: 10.5px;\n  line-height: 1.45;\n}\n\n.dg-codegraph-assessment-row dd strong {\n  color: var(--dg-text);\n  font-weight: 600;\n}\n\n.dg-codegraph-assess-counts {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 5px;\n  margin: 7px 0 0;\n}\n\n.dg-codegraph-assess-count {\n  color: var(--dg-faint);\n  border: 1px solid #a7b0ba21;\n  border-radius: 99px;\n  padding: 2px 6px;\n  font-size: 9.5px;\n  line-height: 1.4;\n}\n\n.dg-codegraph-assess-count.is-pass {\n  color: #8fd8b3;\n  border-color: #8fd8b338;\n}\n\n.dg-codegraph-assess-count.is-fail {\n  color: #f08b8b;\n  border-color: #f08b8b38;\n}\n\n.dg-codegraph-assess-count.is-warn {\n  color: #e5c27a;\n  border-color: #e5c27a38;\n}\n\n.dg-codegraph-assessment .dg-codegraph-toggle {\n  display: block;\n  margin: 0;\n}\n\n.dg-codegraph-pass-rate {\n  display: flex;\n  color: var(--dg-muted);\n  justify-content: space-between;\n  align-items: baseline;\n  gap: 10px;\n  margin-top: 7px;\n  font-size: 10.5px;\n}\n\n.dg-codegraph-pass-rate strong {\n  color: var(--dg-text);\n  font: 600 12px / 1.3 var(--dg-mono);\n}\n\n.dg-codegraph-render {\n  padding: 4px 2px;\n}\n\n.dg-codegraph-render-head {\n  display: flex;\n  flex-wrap: wrap;\n  justify-content: space-between;\n  align-items: baseline;\n  gap: 1px 6px;\n}\n\n.dg-codegraph-render-count {\n  color: var(--dg-faint);\n  font: 9.5px / 1.4 var(--dg-mono);\n}\n\n.dg-codegraph-range {\n  display: flex;\n  color: var(--dg-muted);\n  flex-direction: column;\n  gap: 1px;\n  margin-top: 4px;\n  font-size: 10px;\n}\n\n.dg-codegraph-range > span {\n  display: flex;\n  justify-content: space-between;\n  align-items: baseline;\n  gap: 8px;\n}\n\n.dg-codegraph-range output {\n  color: var(--dg-text);\n  font: 9.5px / 1.4 var(--dg-mono);\n}\n\n.dg-codegraph-range input {\n  accent-color: var(--dg-mint);\n  width: 100%;\n  height: 14px;\n  margin: 0;\n}\n\n.dg-codegraph-render-line {\n  display: flex;\n  justify-content: space-between;\n  align-items:  center;\n  gap: 8px;\n  margin-top: 4px;\n}\n\n.dg-codegraph-reset {\n  color: var(--dg-faint);\n  font: inherit;\n  cursor: pointer;\n  background: none;\n  border: 0;\n  border-radius: 6px;\n  padding: 2px;\n  font-size: 9.5px;\n}\n\n.dg-codegraph-reset:hover {\n  color: var(--dg-text);\n  border-color: var(--dg-line-strong);\n}\n\n.dg-codegraph-filters {\n  padding: 3px 0;\n}\n\n.dg-codegraph-filters .dg-list-heading {\n  padding-left: 2px;\n  padding-right: 2px;\n}\n\n.dg-codegraph-filter-list {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  padding: 0 7px 8px;\n}\n\n.dg-codegraph-filter {\n  display: flex;\n  color: var(--dg-faint);\n  font: inherit;\n  text-align: left;\n  cursor: pointer;\n  background: none;\n  border: 1px solid #0000;\n  border-radius: 6px;\n  justify-content: space-between;\n  align-items: baseline;\n  gap: 10px;\n  padding: 5px 8px;\n  font-size: 10.5px;\n}\n\n.dg-codegraph-filter:hover {\n  color: var(--dg-text);\n  background: #a7b0ba0d;\n}\n\n.dg-codegraph-filter.is-active {\n  color: var(--dg-mint);\n  background: #60d99511;\n  border-color: #60d99524;\n}\n\n.dg-codegraph-filter-count {\n  color: var(--dg-faint);\n  font: 9.5px / 1.4 var(--dg-mono);\n  font-variant-numeric: tabular-nums;\n}\n\n.dg-codegraph-toggle {\n  font: inherit;\n  cursor: pointer;\n  color: var(--dg-mint);\n  background: none;\n  border: 0;\n  border-radius: 7px;\n  margin: 4px 12px;\n  padding: 3px 1px;\n  font-size: 10.5px;\n}\n\n.dg-codegraph-toggle:hover {\n  color: var(--dg-text);\n  border-color: var(--dg-line-strong);\n}\n\n.dg-codegraph-filter-head {\n  display: flex;\n  justify-content: space-between;\n  align-items:  center;\n  gap: 8px;\n  padding: 0 2px;\n}\n\n.dg-codegraph-filter-head .dg-list-heading {\n  padding: 0;\n}\n\n.dg-codegraph-filter-head > div {\n  display: flex;\n  gap: 8px;\n}\n\n.dg-codegraph-filter-head button {\n  color: var(--dg-teal);\n  font: inherit;\n  cursor: pointer;\n  background: none;\n  border: 0;\n  font-size: 10px;\n}\n\n.dg-codegraph-filter-head button:hover {\n  color: var(--dg-mint);\n}\n\n.dg-codegraph-filters h4.dg-list-heading {\n  padding-top: 5px;\n  padding-bottom: 5px;\n  font-size: 9.5px;\n}\n\n.dg-codegraph-check-list {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 2px 5px;\n  padding: 0 0 4px;\n}\n\n.dg-codegraph-check {\n  display: inline-flex;\n  color: var(--dg-faint);\n  font: inherit;\n  cursor: pointer;\n  background: none;\n  border: 0;\n  border-radius: 6px;\n  align-items:  center;\n  gap: 5px;\n  padding: 2px;\n  font-size: 10px;\n  line-height: 1.4;\n}\n\n.dg-codegraph-check:hover {\n  color: var(--dg-text);\n  background: #a7b0ba0d;\n}\n\n.dg-codegraph-check.is-active {\n  color: var(--dg-muted);\n  background: none;\n}\n\n.dg-codegraph-check-box {\n  display: inline-flex;\n  color: var(--dg-mint);\n  border: 1px solid #a7b0ba40;\n  border-radius: 3px;\n  flex: none;\n  justify-content: center;\n  align-items:  center;\n  width: 12px;\n  height: 12px;\n  font-size: 9px;\n  line-height: 1;\n}\n\n.dg-codegraph-check.is-active .dg-codegraph-check-box {\n  background: #72b8a626;\n  border-color: #72b8a68c;\n}\n\n.dg-codegraph-check-swatch {\n  display: inline-block;\n  border: 1px solid;\n  border-radius: 50%;\n  flex: none;\n  width: 5px;\n  height: 5px;\n}\n\n.dg-codegraph-check-label {\n  white-space: normal;\n  overflow-wrap: anywhere;\n}\n\n.dg-codegraph-check-count {\n  color: var(--dg-faint);\n  font: 9px / 1.4 var(--dg-mono);\n}\n\n.dg-codegraph-tree {\n  padding-bottom: 10px;\n}\n\n.dg-codegraph-tree > .dg-list-heading {\n  padding-top: 8px;\n}\n\n.dg-codegraph-tree > input {\n  display: block;\n  color: var(--dg-text);\n  font: 10.5px / 1.4 var(--dg-sans);\n  outline: none;\n  background: #a7b0ba0a;\n  border: 0;\n  border-radius: 6px;\n  width: 100%;\n  margin: 2px 0;\n  padding: 4px;\n}\n\n.dg-codegraph-tree > input:focus {\n  border-color: var(--dg-teal);\n}\n\n.dg-codegraph-tree-body {\n  overflow: auto;\n  max-height: 230px;\n  padding-bottom: 4px;\n}\n\n.dg-codegraph-tree-row, .dg-codegraph-tree-node {\n  display: flex;\n  color: var(--dg-muted);\n  font: inherit;\n  text-align: left;\n  cursor: pointer;\n  background: none;\n  border: 0;\n  align-items:  center;\n  gap: 5px;\n  width: 100%;\n  padding: 3px 8px;\n  font-size: 10.5px;\n}\n\n.dg-codegraph-tree-row:hover, .dg-codegraph-tree-node:hover {\n  color: var(--dg-text);\n  background: #a7b0ba0d;\n}\n\n.dg-codegraph-tree-row.is-selected {\n  color: var(--dg-mint);\n  background: #72b8a61a;\n}\n\n.dg-codegraph-tree-caret {\n  color: var(--dg-faint);\n  flex: none;\n  width: 10px;\n  font-size: 9px;\n}\n\n.dg-codegraph-tree-name {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.dg-codegraph-tree-count {\n  color: var(--dg-faint);\n  font: 9px / 1.4 var(--dg-mono);\n  margin-left: auto;\n}\n\n.dg-codegraph-tree-node i, .dg-codegraph-connection-group button i, .dg-codegraph-node-swatch {\n  display: inline-block;\n  border-radius: 50%;\n  flex: none;\n  width: 6px;\n  height: 6px;\n}\n\n.dg-codegraph-tree-node span {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.dg-codegraph-tree-node em {\n  color: var(--dg-faint);\n  font: 9px / 1.4 var(--dg-mono);\n  margin-left: auto;\n  font-style: normal;\n}\n\n.dg-codegraph-selection {\n  position: absolute;\n  z-index: 6;\n  overflow: auto;\n  background: var(--inspector-material);\n  backdrop-filter: var(--inspector-filter);\n  box-shadow: var(--inspector-reflection);\n  border-radius: 12px;\n  width: min(240px, 46%);\n  max-height: 45%;\n  padding: 8px 10px;\n  bottom: 14px;\n  right: 14px;\n}\n\n.dg-codegraph-selection header {\n  display: flex;\n  justify-content: space-between;\n  align-items:  center;\n  gap: 8px;\n}\n\n.dg-codegraph-selection h2 {\n  color: var(--dg-text);\n  overflow-wrap: anywhere;\n  display: flex;\n  align-items:  center;\n  gap: 6px;\n  margin: 6px 0 0;\n  font-size: 15px;\n  font-weight: 600;\n}\n\n.dg-codegraph-node-kind {\n  color: var(--dg-mint);\n  margin: 3px 0 0;\n  font-size: 10px;\n}\n\n.dg-codegraph-node-counts {\n  display: flex;\n  color: var(--dg-muted);\n  gap: 12px;\n  margin: 8px 0 0;\n  font-size: 10.5px;\n}\n\n.dg-codegraph-node-counts b {\n  color: var(--dg-text);\n  font: 600 13px / 1.2 var(--dg-mono);\n}\n\n.dg-codegraph-selection .dg-inspector-close {\n  color: var(--dg-faint);\n  cursor: pointer;\n  background: none;\n  border: 0;\n  padding: 2px 6px;\n  font-size: 17px;\n}\n\n.dg-codegraph-selection .dg-inspector-path {\n  display: block;\n  color: var(--dg-faint);\n  font: 10px / 1.4 var(--dg-mono);\n  overflow-wrap: anywhere;\n  margin: 5px 0 0;\n}\n\n.dg-codegraph-assess-detail {\n  display: flex;\n  border-top: 1px solid #a7b0ba21;\n  flex-direction: column;\n  gap: 4px;\n  margin-top: 9px;\n  padding-top: 8px;\n}\n\n.dg-codegraph-assess-detail strong {\n  font-size: 11px;\n}\n\n.dg-codegraph-assess-detail.is-passed strong {\n  color: #8fd8b3;\n}\n\n.dg-codegraph-assess-detail.is-failed strong {\n  color: #f08b8b;\n}\n\n.dg-codegraph-assess-detail.is-incomplete strong {\n  color: #e5c27a;\n}\n\n.dg-codegraph-assess-detail p {\n  color: var(--dg-muted);\n  margin: 0;\n  font-size: 10.5px;\n  line-height: 1.45;\n}\n\n.dg-codegraph-source-preview {\n  overflow: auto;\n  background: #03080c4d;\n  border: 1px solid #a7b0ba1c;\n  border-radius: 6px;\n  max-height: 190px;\n  margin-top: 4px;\n}\n\n.dg-codegraph-source-preview pre {\n  color: var(--dg-muted);\n  font: 9px / 1.5 var(--dg-mono);\n  white-space: pre;\n  margin: 0;\n  padding: 7px 8px;\n}\n\n.dg-codegraph-source-preview .dg-note {\n  padding: 8px;\n}\n\n.dg-codegraph-connections {\n  border-top: 1px solid #a7b0ba21;\n  margin-top: 9px;\n  padding-top: 7px;\n}\n\n.dg-codegraph-connections h3 {\n  color: var(--dg-faint);\n  letter-spacing: .06em;\n  text-transform: uppercase;\n  margin: 0 0 5px;\n  font-size: 9.5px;\n  font-weight: 500;\n}\n\n.dg-codegraph-connection-group {\n  margin-bottom: 6px;\n}\n\n.dg-codegraph-connection-group h4 {\n  color: var(--dg-faint);\n  font: 500 9px / 1.5 var(--dg-mono);\n  text-transform: uppercase;\n  margin: 0 0 2px;\n}\n\n.dg-codegraph-connection-group button {\n  display: flex;\n  color: var(--dg-muted);\n  font: inherit;\n  text-align: left;\n  cursor: pointer;\n  background: none;\n  border: 0;\n  border-radius: 4px;\n  align-items:  center;\n  gap: 5px;\n  width: 100%;\n  padding: 2px 4px;\n  font-size: 10px;\n}\n\n.dg-codegraph-connection-group button:hover {\n  color: var(--dg-text);\n  background: #a7b0ba0f;\n}\n\n.dg-codegraph-connection-group button span {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.dg-codegraph-connection-group button em {\n  color: var(--dg-faint);\n  margin-left: auto;\n  font-size: 9px;\n  font-style: normal;\n}\n\n.dg-codegraph-connection-group p {\n  color: var(--dg-faint);\n  margin: 2px 4px;\n  font-size: 9px;\n}\n\n.dg-panel-error {\n  color: var(--dg-danger);\n  font-size: 11px;\n}\n\n.codegraph-galaxy-tooltip {\n  color: var(--dg-text);\n  font: 11px / 1.4 var(--dg-sans);\n  white-space: nowrap;\n  background: #0b1016e0;\n  border: 1px solid #a7b0ba2e;\n  border-radius: 9px;\n  max-width: 350px;\n  padding: 7px 9px;\n  box-shadow: 0 7px 20px #0000003d;\n}\n\n.codegraph-galaxy-tooltip-row {\n  display: flex;\n  align-items:  center;\n  gap: 6px;\n}\n\n.codegraph-galaxy-tooltip-dot {\n  border-radius: 50%;\n  flex: none;\n  width: 6px;\n  height: 6px;\n}\n\n.codegraph-galaxy-tooltip-name {\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n\n.codegraph-galaxy-tooltip-kind {\n  color: var(--dg-faint);\n  font-size: 10px;\n}\n\n.codegraph-galaxy-tooltip-path {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  color: var(--dg-faint);\n  font: 10px / 1.4 var(--dg-mono);\n  margin: 4px 0 0;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .dg-inspector, .dg-rail-repo, .dg-layer-filter button, .dg-rail-button {\n    transition: none;\n  }\n}\n\n.dg-rail-button:disabled {\n  opacity: .32;\n  cursor: default;\n  filter: grayscale(1);\n  background: none;\n  border-color: #0000;\n}\n\n.dg-rail-button:disabled:hover {\n  color: var(--dg-faint);\n  background: none;\n  border-color: #0000;\n}\n\n.dg-overlay-legend {\n  position: absolute;\n  z-index: 6;\n  display: flex;\n  background: var(--inspector-material);\n  backdrop-filter: var(--inspector-filter);\n  color: var(--dg-muted);\n  pointer-events: none;\n  border-radius: 9px;\n  flex-wrap: wrap;\n  align-items:  center;\n  gap: 9px;\n  max-width: min(480px, 100% - 28px);\n  padding: 4px 7px;\n  font-size: 10px;\n  top: 13px;\n  left: 13px;\n}\n\n.dg-overlay-legend > span {\n  display: inline-flex;\n  white-space: nowrap;\n  align-items:  center;\n  gap: 4px;\n}\n\n.dg-overlay-legend .dg-overlay-note {\n  color: var(--dg-faint);\n  font-size: 9.5px;\n}\n\n.dg-dot {\n  display: inline-block;\n  background: var(--dg-faint);\n  border-radius: 50%;\n  width: 6px;\n  height: 6px;\n}\n\n.dg-dot.is-pass {\n  background: #8fd8b3;\n}\n\n.dg-dot.is-fail {\n  background: #f08b8b;\n}\n\n.dg-dot.is-running {\n  background: #83b6e6;\n}\n\n.dg-dot.is-stale {\n  background: #e5c27a;\n}\n\n.dg-dot.is-modified {\n  background: #e5c78a;\n}\n\n.dg-dot.is-added {\n  background: #72b8a6;\n}\n\n.dg-dot.is-deleted {\n  background: #d7897c;\n}\n\n.dg-verification .dg-inspector-note {\n  margin-top: 4px;\n}\n\n.dg-verification-status {\n  margin: 4px 0 0;\n  font-size: 11px;\n  font-weight: 600;\n}\n\n.dg-verification-status.is-passed {\n  color: #8fd8b3;\n}\n\n.dg-verification-status.is-failed {\n  color: #f08b8b;\n}\n\n.dg-verification-status.is-running {\n  color: #83b6e6;\n}\n\n.dg-verification-status.is-stale {\n  color: #e5c27a;\n}\n\n.dg-verification-tests {\n  list-style: none;\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n  margin: 7px 0 0;\n  padding: 0;\n}\n\n.dg-verification-tests li {\n  display: flex;\n  border-top: 1px solid #a7b0ba1a;\n  align-items:  flex-start;\n  gap: 7px;\n  padding: 5px 0;\n}\n\n.dg-verification-tests li > div {\n  display: flex;\n  flex-direction: column;\n  flex: 1;\n  gap: 3px;\n  min-width: 0;\n}\n\n.dg-verification-badge {\n  color: var(--dg-faint);\n  font: 600 8.5px / 1.5 var(--dg-mono);\n  flex: 0 0 29px;\n  padding-top: 1px;\n}\n\n.dg-verification-tests li.is-passed .dg-verification-badge {\n  color: #8fd8b3;\n}\n\n.dg-verification-tests li.is-failed .dg-verification-badge {\n  color: #f08b8b;\n}\n\n.dg-verification-name {\n  color: var(--dg-text);\n  overflow-wrap: anywhere;\n  font-size: 11px;\n  line-height: 1.45;\n}\n\n.dg-verification-source {\n  color: var(--dg-teal);\n  font: 10px / 1.4 var(--dg-mono);\n  text-align: left;\n  overflow-wrap: anywhere;\n  cursor: pointer;\n  background: none;\n  border: 0;\n  padding: 0;\n}\n\n.dg-verification-source:hover {\n  color: var(--dg-mint);\n  text-decoration: underline;\n}\n\n.dg-verification-message {\n  color: #f0b0b0;\n  font: 9.5px / 1.5 var(--dg-mono);\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n  overflow: auto;\n  background: #05080b47;\n  border-radius: 5px;\n  max-height: 130px;\n  margin: 3px 0 0;\n  padding: 5px 6px;\n}\n\n.cf-review {\n  color: var(--dg-muted);\n  overflow-wrap: anywhere;\n  padding: 3px 0;\n  font-size: 11px;\n}\n\n.cf-review p {\n  margin: 6px 0;\n}\n\n.cf-review small {\n  color: var(--dg-teal);\n}\n\n.cf-line, .cf-file {\n  display: flex;\n  flex-wrap: wrap;\n  align-items:  center;\n  gap: 6px;\n  padding: 3px 0;\n}\n\n.cf-line .dg-inline-button, .cf-file button {\n  text-align: left;\n  overflow-wrap: anywhere;\n  padding: 3px 2px;\n  font-size: 11px;\n}\n\n.cf-line .dg-inline-button:first-child {\n  color: var(--dg-mint);\n}\n\n.cf-file {\n  font: 10px / 1.5 var(--dg-mono);\n  flex-wrap: nowrap;\n}\n\n.cf-file span {\n  flex: 1;\n}\n\n.cf-file input {\n  accent-color: var(--dg-green);\n}\n\n.cf-amber {\n  color: #efbd68;\n}\n\n.cf-red {\n  color: #f99;\n}\n\n.cf-scope {\n  color: var(--dg-teal);\n  justify-content: space-between;\n  padding: 3px 0;\n  font-size: 10px;\n}\n\n.cf-review details {\n  padding: 4px 0;\n}\n\n.cf-review summary {\n  cursor: pointer;\n  color: var(--dg-text);\n}\n\n.cf-item {\n  border-left: 1px solid var(--dg-line-strong);\n  padding: 3px 6px;\n}\n\n.cf-line input, .cf-hex, .cf-line select, .cf-review textarea {\n  color: var(--dg-text);\n  border: 1px solid var(--dg-line);\n  font: 11px / 1.4 var(--dg-sans);\n  background: #111a20;\n  border-radius: 6px;\n  min-width: 0;\n  max-width: 100%;\n  padding: 5px;\n}\n\n.cf-hex {\n  font-family: var(--dg-mono);\n  width: 72px;\n  margin-left: auto;\n}\n\n.cf-line input, .cf-line select {\n  flex: 1;\n}\n\n.cf-review textarea {\n  resize: vertical;\n  width: 100%;\n  min-height: 42px;\n}\n\n.cf-diff {\n  overflow: auto;\n  max-height: 240px;\n}\n\n.dg-settings-head {\n  max-width: 1180px;\n}\n\n.dg-pref-colors {\n  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));\n}\n\n.dg-settings-card {\n  min-width: 0;\n}\n\n@media (max-width: 600px) {\n  .dg-settings {\n    padding: 14px 12px 60px;\n  }\n\n  .dg-overlay-legend {\n    gap: 5px;\n  }\n}\n\n.cf-scope-files {\n  overflow: auto;\n  max-height: 180px;\n}\n\n.dg-settings .film-settings {\n  border: 0;\n  padding: 0;\n}\n\n.dg-settings .film-settings legend {\n  display: none;\n}\n\n.dg-settings .film-selector {\n  margin: 4px 0 12px;\n}\n\n.dg-settings .film-range {\n  grid-template-columns: 90px minmax(30px, 1fr) 44px;\n  gap: 10px;\n  min-height: 32px;\n}\n\n.dg-settings .film-range input {\n  accent-color: var(--dg-mint);\n}\n\n.dg-settings .film-options:empty {\n  display: none;\n}\n\n.dg-settings .film-range span:last-child {\n  font: 10px var(--dg-mono);\n}\n\n.dg-settings .dg-pref-colors {\n  grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr));\n}\n\n@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {\n  .dg-workspace.is-inspector-surface {\n    --inspector-material: #1f1f1f;\n    --inspector-filter: none;\n  }\n}\n\n.dg-inspector-drawer-body .dg-inline-button {\n  color: var(--dg-text);\n  font-size: 11px;\n}\n\n.dg-inspector-drawer-body :is(.dg-button, .dg-icon-button, .cf-line select, .cf-review textarea) {\n  border: 0;\n  padding: 3px 5px;\n}\n\n.dg-inspector-drawer-body .dg-note {\n  margin: 3px 2px;\n}\n\n.dg-inspector-drawer-body :-webkit-any(.dg-test-list, .dg-source, .dg-diff) {\n  background: #060a0e4d;\n}\n\n.dg-inspector-drawer-body :-moz-any(.dg-test-list, .dg-source, .dg-diff) {\n  background: #060a0e4d;\n}\n\n.dg-inspector-drawer-body :is(.dg-test-list, .dg-source, .dg-diff) {\n  background: #060a0e4d;\n}\n\n.dg-root .dg-rail {\n  position: absolute;\n  z-index: 35;\n  border: none;\n  width: auto;\n  height: auto;\n  padding: 0;\n  top: 6px;\n  right: 5px;\n}\n\n.dg-root {\n  position: relative;\n}\n\n.dg-root .dg-main {\n  width: 100%;\n  height: 100%;\n}\n\n.dg-root .dg-codegraph-hud {\n  pointer-events: none;\n  max-width: 45%;\n  font-size: 10px;\n}\n\n.dg-root .dg-codegraph-hud strong {\n  font-size: 10px;\n}\n\n.dg-inspector-drawer-body {\n  overflow-wrap: anywhere;\n  font-size: 11px;\n}\n\n.cf-flags {\n  display: flex;\n  flex-wrap: wrap;\n  align-items:  center;\n  gap: 3px 8px;\n  margin: 4px 0;\n}\n\n.cf-check, .cf-file {\n  display: flex;\n  color: var(--dg-muted);\n  font: 11px / 1.4 var(--dg-sans);\n  cursor: pointer;\n  align-items:  center;\n  gap: 4px;\n  padding: 1px 0;\n}\n\n.cf-check input, .cf-file input {\n  accent-color: var(--dg-green);\n  flex: none;\n  width: 12px;\n  height: 12px;\n  margin: 0;\n}\n\n.cf-file .dg-inline-button {\n  overflow-wrap: anywhere;\n  text-align: left;\n  flex: 1;\n  min-width: 0;\n}\n\n.cf-file small, .cf-counts, .cf-path small {\n  font: 10px / 1.5 var(--dg-sans);\n  color: var(--dg-faint);\n}\n\n.cf-counts {\n  margin: 2px 0;\n}\n\n.cf-path {\n  display: block;\n  text-align: left;\n  overflow-wrap: anywhere;\n  max-width: 100%;\n}\n\n.cf-path small {\n  display: block;\n}\n\n.cf-search {\n  display: block;\n  color: inherit;\n  font: 11px var(--dg-sans);\n  background: #00000038;\n  border: 0;\n  border-radius: 5px;\n  width: 100%;\n  margin: 6px 0;\n  padding: 5px;\n}\n\n.dg-inspector-drawer-body summary {\n  cursor: pointer;\n  color: var(--dg-mint);\n  padding: 3px 0;\n}\n\n.dg-inspector-drawer-body .dg-settings {\n  overflow: visible;\n  padding: 0 2px 6px;\n}\n\n.dg-inspector-drawer-body .dg-settings-card {\n  backdrop-filter: none;\n  background: none;\n  border: 0;\n  padding: 5px 0;\n}\n\n.dg-inspector-drawer-body .film-selector select {\n  min-width: 0;\n  max-width: 120px;\n}\n\n.dg-inspector-drawer-body .film-range {\n  grid-template-columns: 77px minmax(30px, 1fr) 38px;\n  gap: 5px;\n  min-height: 24px;\n}\n\n.dg-inspector-drawer-body .dg-settings .dg-pref-colors {\n  display: block;\n}\n\n.dg-inspector-drawer-body .dg-inline-button:hover, .cf-tabs button:hover {\n  color: var(--dg-mint);\n}\n\n[data-film-graph=\"on\"] .dg-stage:after {\n  content: \"\";\n  position: absolute;\n  z-index: 2;\n  pointer-events: none;\n  background: linear-gradient(125deg, var(--film-graph-glint), transparent 22%, transparent 79%, var(--film-graph-glint)), var(--film-graph-fill);\n  backdrop-filter: blur(var(--film-graph-softness));\n  inset: 0;\n}\n\n.dg-inspector-drawer-body {\n  display: flex;\n  overflow: hidden;\n  flex-direction: column;\n}\n\n.dg-inspector-drawer-body > [role=\"tabpanel\"] {\n  overflow: auto;\n  scrollbar-width: thin;\n  scrollbar-color: #60d99547 transparent;\n  min-height: 0;\n}\n\n.dg-inspector-drawer-body .film-range {\n  grid-template-columns: 82px 1fr 36px;\n}\n\n.dg-inspector-drawer-body .dg-settings .film-range {\n  grid-template-columns: 83px minmax(24px, 1fr) 37px;\n  gap: 4px;\n}\n\n.dg-inspector-drawer-body .film-options {\n  margin-top: 5px;\n}\n\n.dg-inspector-drawer-body .dg-settings {\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n}\n\n.dg-inspector-drawer-body .cf-line input, .dg-inspector-drawer-body .cf-line select, .dg-inspector-drawer-body .cf-search, .dg-inspector-drawer-body .cf-hex {\n  background: #0c141e3d;\n}\n\n.dg-inspector-drawer-body option {\n  background: #142229;\n}\n\n.cf-comparison {\n  overflow-wrap: anywhere;\n  min-width: 0;\n  margin: 0 0 9px;\n}\n\n.cf-metrics {\n  display: grid;\n  grid-template-columns: repeat(3, minmax(0, 1fr));\n  gap: 2px;\n}\n\n.cf-metrics button {\n  font: 500 11px / 1.5 var(--dg-sans);\n  color: var(--dg-muted);\n  cursor: pointer;\n  background: #070d1340;\n  border: none;\n  border-radius: 6px;\n  padding: 4px 2px;\n}\n\n.cf-metrics button:disabled {\n  opacity: .68;\n  cursor: default;\n}\n\n.cf-metrics strong {\n  display: block;\n  font: 600 12px / 1.4 var(--dg-sans);\n  font-variant-numeric: tabular-nums;\n}\n\n.cf-review-row:hover {\n  background: #6edcb424;\n}\n\n.cf-metrics button:-webkit-any(:hover, [aria-pressed=\"true\"]):enabled {\n  background: #6edcb424;\n}\n\n.cf-metrics button:-moz-any(:hover, [aria-pressed=\"true\"]):enabled {\n  background: #6edcb424;\n}\n\n.cf-metrics button:is(:hover, [aria-pressed=\"true\"]):enabled {\n  background: #6edcb424;\n}\n\n.cf-switch {\n  justify-content: space-between;\n}\n\n.cf-switch button[aria-pressed=\"true\"], .cf-review-group > .cf-line button:first-child {\n  color: var(--dg-mint);\n  font-weight: 600;\n}\n\n.cf-comparison select {\n  text-overflow: ellipsis;\n  font: 11px / 1.5 var(--dg-mono);\n  flex: 1;\n  min-width: 0;\n}\n\n.cf-comparison small {\n  font: 10px / 1.45 var(--dg-sans);\n  color: var(--dg-faint);\n}\n\n.cf-file-review > strong, .cf-review-row small {\n  display: block;\n}\n\n.cf-review-row small:last-child {\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n\n.cf-file .cf-review-row {\n  display: block;\n  white-space: normal;\n  border-radius: 4px;\n  min-width: 0;\n  padding: 4px 5px;\n  line-height: 1.5;\n}\n\n.cf-difference {\n  overflow: hidden;\n  text-shadow: none;\n  overflow-wrap: normal;\n  background: #060c11a8;\n  height: clamp(220px, 50vh, 640px);\n}\n\n.cf-comparison .dg-diff {\n  overflow: auto;\n  max-height: 48vh;\n}\n\n.dg-inspector-drawer-body .cf-tabs {\n  display: grid;\n  grid-template-columns: repeat(4, minmax(0, 1fr));\n  flex: none;\n  gap: 2px;\n  padding: 1px 2px 5px 0;\n}\n\n.cf-tabs button {\n  display: flex;\n  color: var(--dg-muted);\n  cursor: pointer;\n  font: 500 clamp(10px, 4cqw, 13px) / 20px var(--dg-sans);\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  background: none;\n  border: 0;\n  justify-content: center;\n  align-items:  center;\n  gap: 5px;\n  min-width: 0;\n  padding: 4px 0;\n}\n\n.cf-tabs button[aria-selected=\"true\"] {\n  color: var(--dg-mint);\n  box-shadow: inset 0 -2px;\n}\n\n.cf-tabs svg {\n  display: none;\n}\n\n@container (width >= 325px) {\n  .cf-tabs svg {\n    display: block;\n  }\n}\n\n.dg-inspector-drawer-body > [role=\"tabpanel\"] {\n  font: 12px / 1.45 var(--dg-sans);\n  color: var(--dg-muted);\n  min-width: 0;\n  padding-right: 4px;\n}\n\n.dg-inspector-drawer-body :where(button, summary, input, select, a):focus-visible {\n  outline: 2px solid var(--dg-mint);\n  outline-offset: -2px;\n}\n\n.cf-attention:focus-visible {\n  outline: 2px solid var(--dg-mint);\n  outline-offset: -2px;\n}\n\n.dg-inspector-drawer-body summary {\n  color: var(--dg-text);\n  padding: 5px 0;\n  font-weight: 550;\n}\n\n.dg-inspector-drawer-body details[open] > summary {\n  color: var(--dg-mint);\n}\n\n.dg-inspector-drawer-body :is(.cf-edit-tools button, .cf-edit-tools a, .dg-inline-button, .cf-search, .cf-counts, .cf-check) {\n  font-size: 12px;\n  line-height: 1.4;\n}\n\n.dg-inspector-drawer-body :is(.dg-inline-button, .cf-edit-tools button, .cf-edit-tools a) {\n  white-space: normal;\n  overflow-wrap: anywhere;\n  max-width: 100%;\n  min-height: 23px;\n}\n\n.dg-inspector-drawer-body .cf-line select, .cf-folder select {\n  min-width: 0;\n  max-width: 100%;\n}\n\n.cf-wiki-modes button[aria-pressed=\"true\"] {\n  box-shadow: inset 0 -1px var(--dg-mint);\n}\n\n.cf-editor .cf-edit-tools {\n  gap: 0 4px;\n}\n\n.cf-folder select {\n  color: inherit;\n  background: #0810144d;\n  border: 0;\n  width: 100%;\n}\n\n.cf-metrics.cf-pair {\n  grid-template-columns: 1fr 1fr;\n}\n\n.cf-metrics button {\n  overflow-wrap: anywhere;\n  min-width: 0;\n}\n\n@container (width <= 290px) {\n  .cf-metrics {\n    grid-template-columns: repeat(2, minmax(0, 1fr));\n  }\n}\n\n.dg-inspector-drawer-body .cf-access > summary {\n  color: var(--dg-mint);\n  font-size: 13px;\n}\n\n.cf-access p {\n  margin: 5px 0;\n}\n\n.cf-access .dg-inline-button {\n  color: var(--dg-mint);\n  padding: 2px 4px;\n}\n\n.cf-access .cf-incoming button:last-child:not(:first-child) {\n  color: var(--dg-muted);\n}\n\n.dg-inspector-drawer-body .cf-switch button:disabled {\n  color: var(--dg-faint);\n  opacity: .65;\n  cursor: default;\n}\n\n.cf-access small {\n  display: block;\n  color: var(--dg-faint);\n  font-size: 11px;\n  line-height: 1.45;\n}\n\n.cf-access .cf-line {\n  gap: 2px 7px;\n}\n\n.cf-access .cf-incoming, .cf-access [aria-label=\"Codex permission\"] {\n  padding-block-start: 6px;\n  padding-block-end: 6px;\n}\n\n.cf-review-handoff {\n  background: linear-gradient(135deg, #60d99516, #ffffff05 42%, #74becd08);\n  border: 1px solid #60d99530;\n  border-radius: 11px;\n  margin: 8px 0;\n  padding: 8px 10px;\n  box-shadow: inset 0 1px #ffffff17, 0 5px 16px #0000001a;\n}\n\n.cf-review-handoff > strong {\n  display: block;\n  color: var(--dg-mint);\n  letter-spacing: .04em;\n  font-size: 11px;\n}\n\n.cf-review-handoff > p {\n  color: var(--dg-text);\n  margin: 5px 0;\n  font-size: 11px;\n  line-height: 1.55;\n}\n\n.cf-review-pickup {\n  display: block;\n  color: var(--dg-teal);\n  font: 10px / 1.55 var(--dg-mono);\n  white-space: normal;\n  overflow-wrap: anywhere;\n  background: #01070352;\n  border: 1px solid #a5d6a724;\n  border-radius: 7px;\n  margin-top: 5px;\n  padding: 6px 7px;\n}\n\n.cf-message {\n  white-space: pre-wrap;\n  color: var(--dg-text);\n  overflow: auto;\n  scrollbar-width: thin;\n  max-height: 12em;\n}\n\n.cf-attention {\n  position: absolute;\n  cursor: pointer;\n  font: 700 13px / 19px var(--dg-sans);\n  color: #101817;\n  background: #f3ca7a;\n  border: 0;\n  border-radius: 50%;\n  width: 19px;\n  height: 19px;\n  padding: 0;\n  bottom: -4px;\n  left: -7px;\n  box-shadow: 0 1px 5px #04111390;\n}\n\n.cf-attention:before {\n  position: absolute;\n  content: \"\";\n  inset: -3px;\n}\n\n.dg-inspector-drawer-body .dg-settings > details {\n  min-width: 0;\n}\n\n.dg-inspector-drawer-body .dg-settings-card {\n  padding: 2px 0;\n}\n\n.dg-inspector-drawer-body .dg-tests-panel {\n  display: block;\n  min-width: 0;\n}\n\n.dg-inspector-drawer-body .dg-test-row {\n  flex-wrap: wrap;\n}\n\n.dg-inspector-drawer-body .dg-test-dir {\n  max-width: 100%;\n}\n\n.dg-inspector-drawer-body .dg-test-output {\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n}\n\n.cf-fields, .cf-filter-row {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  align-items:  start;\n  gap: 4px 10px;\n}\n\n.cf-fields label {\n  color: var(--dg-faint);\n  min-width: 0;\n  font-size: 11px;\n}\n\n.cf-fields select, .cf-object select, .cf-range-label select, .cf-traversal select {\n  display: block;\n  color: var(--dg-text);\n  font: 12px / 1.3 var(--dg-sans);\n  background: #09131638;\n  border: none;\n  width: 100%;\n  min-width: 0;\n  max-width: 100%;\n  padding: 4px 2px;\n}\n\n.cf-filter-row details[open] {\n  grid-column: 1 / -1;\n}\n\n.cf-key, .cf-symbols, .cf-range-label {\n  display: flex;\n  flex-wrap: wrap;\n  align-items:  center;\n  gap: 4px 10px;\n  margin: 5px 0;\n}\n\n.cf-range-label select {\n  flex: 1;\n  width: auto;\n}\n\n.cf-key {\n  font-size: 11px;\n}\n\n.cf-symbols {\n  justify-content: space-between;\n}\n\n.cf-symbols input {\n  accent-color: var(--dg-mint);\n  width: 100%;\n  min-width: 0;\n  margin: 0;\n}\n\n.cf-bounds {\n  position: relative;\n  border-radius: 2px;\n  height: 3px;\n  margin: 9px 8px 17px;\n}\n\n.cf-bounds input[type=\"range\"] {\n  appearance: none;\n  pointer-events: none;\n  position: absolute;\n  background: none;\n  border: 0;\n  width: calc(100% + 14px);\n  height: 21px;\n  margin: 0;\n  padding: 0;\n  inset: -9px -7px;\n}\n\n.cf-bounds input::-webkit-slider-thumb {\n  appearance: none;\n  pointer-events: auto;\n  cursor: ew-resize;\n  background: var(--dg-mint);\n  border-radius: 50%;\n  width: 14px;\n  height: 14px;\n}\n\n.cf-bounds input:first-child::-webkit-slider-thumb {\n  background: #89b9d6;\n}\n\n.cf-bounds input::-moz-range-thumb {\n  pointer-events: auto;\n  cursor: ew-resize;\n  background: var(--dg-mint);\n  width: 14px;\n  height: 14px;\n}\n\n.cf-object .dg-inspector-title, .cf-object .dg-inspector-kind {\n  color: var(--object-color);\n}\n\n.cf-object > .cf-line button:first-child {\n  color: var(--dg-mint);\n}\n\n.cf-graph-controls, .cf-traversal {\n  max-width: 620px;\n}\n\n.cf-found {\n  overflow: auto;\n  scrollbar-width: thin;\n  max-height: 145px;\n}\n\n.cf-code-read {\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n  overflow: auto;\n  font: 12px / 18px var(--dg-mono);\n  color: var(--dg-text);\n  max-height: 58vh;\n}\n\n.cf-graph-controls .cf-flags {\n  gap: 3px 10px;\n}\n\n.cf-graph-controls summary {\n  padding: 3px 0;\n}\n\n.cf-object .dg-inspector-content {\n  overflow: visible;\n  max-width: 100%;\n  padding: 0;\n}\n\n.cf-cli-view {\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n  min-width: 0;\n  height: 100%;\n  min-height: 0;\n  padding: 7px 9px 10px;\n}\n\n.cf-cli-summary {\n  color: var(--dg-faint);\n  font: 9.5px / 1.3 var(--dg-sans);\n  border-bottom: 1px solid #ffffff0f;\n  align-self:  flex-end;\n  padding: 0 1px 4px;\n}\n\n.dg-inspector-drawer-body > #cf-panel[aria-labelledby=\"cf-tab-CLI\"] {\n  overflow: hidden;\n  display: flex;\n  flex-direction: column;\n  flex: auto;\n  min-height: 0;\n  margin: 0 -5px -8px -10px;\n  padding: 0;\n}\n\n.cf-cli-status {\n  display: flex;\n  border-bottom: 1px solid var(--dg-line);\n  flex-wrap: wrap;\n  align-items:  center;\n  gap: 8px;\n  padding: 4px 2px 7px;\n}\n\n.cf-cli-status > small {\n  flex: 0 auto;\n}\n\n.cf-cli-status > small:last-child {\n  text-align: right;\n  margin-left: auto;\n}\n\n.cf-cli-status small {\n  color: var(--dg-muted);\n  font-size: 10px;\n}\n\n.cf-cli-pulse {\n  background: #a7b0ba73;\n  border-radius: 50%;\n  flex: none;\n  width: 7px;\n  height: 7px;\n  box-shadow: 0 0 0 3px #a7b0ba0f;\n}\n\n.cf-cli-pulse.is-active {\n  animation: 1.7s ease-in-out infinite cf-cli-breathe;\n  background: #22b8c7;\n  box-shadow: 0 0 0 3px #22b8c721, 0 0 11px #22b8c761;\n}\n\n.cf-cli-section {\n  backdrop-filter: blur(7px) saturate(118%);\n  background: linear-gradient(125deg, #ffffff0e, #0000 30%, #8fdaea06 75%, #0000), linear-gradient(155deg, #182b3570, #0d192261);\n  border: 1px solid #a7b0ba2e;\n  border-radius: 12px;\n  min-width: 0;\n  padding: 7px 8px;\n  box-shadow: inset 0 1px #ffffff1f, 0 5px 16px #00000024;\n}\n\n.cf-cli-section-head {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: baseline;\n  gap: 7px;\n  margin-bottom: 6px;\n}\n\n.cf-cli-section-head strong {\n  letter-spacing: .07em;\n  text-transform: uppercase;\n  color: var(--dg-text);\n  font-size: 11px;\n}\n\n.cf-cli-section-head small {\n  color: var(--dg-faint);\n  flex: 1;\n  min-width: 110px;\n  font-size: 10px;\n}\n\n.cf-cli-trajectory {\n  overflow: auto;\n  scrollbar-width: thin;\n  display: flex;\n  flex-direction: column;\n  flex: 1;\n  gap: 3px;\n  min-height: 0;\n}\n\n.cf-cli-command {\n  color: var(--dg-muted);\n  border-left: 2px solid #a7b0ba42;\n  padding: 2px 0 2px 7px;\n  font-size: 11px;\n}\n\n.cf-cli-command summary {\n  display: grid;\n  grid-template-columns: auto minmax(0, 1fr);\n  cursor: pointer;\n  list-style: none;\n  align-items: baseline;\n  gap: 2px 6px;\n}\n\n.cf-cli-command summary::-webkit-details-marker {\n  display: none;\n}\n\n.cf-cli-command summary:hover {\n  color: var(--dg-text);\n}\n\n.cf-cli-command-name {\n  font: 10px / 1.4 var(--dg-mono);\n  color: var(--dg-teal);\n  text-transform: uppercase;\n}\n\n.cf-cli-command-text {\n  grid-column: 1 / -1;\n  overflow: hidden;\n  display: -webkit-box;\n  -webkit-line-clamp: 2;\n  overflow-wrap: anywhere;\n  font: 11px / 1.45 var(--dg-mono);\n  color: var(--dg-text);\n  -webkit-box-orient: vertical;\n}\n\n.cf-cli-command summary small {\n  grid-column: 2;\n  grid-row: 1;\n  white-space: nowrap;\n  color: var(--dg-faint);\n  justify-self: end;\n  font-size: 9.5px;\n}\n\n.cf-cli-command.is-running {\n  border-left-color: #22b8c7;\n}\n\n.cf-cli-command.is-running summary {\n  color: var(--dg-text);\n}\n\n.cf-cli-command.is-failed {\n  border-left-color: var(--dg-danger);\n}\n\n.cf-cli-command pre {\n  overflow: auto;\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n  font: 10.5px / 1.55 var(--dg-mono);\n  color: var(--dg-text);\n  background: #040c106b;\n  border: 1px solid #ffffff0f;\n  border-radius: 6px;\n  max-height: 240px;\n  margin: 5px 0 3px;\n  padding: 5px 7px;\n}\n\n.cf-cli-empty {\n  color: var(--dg-faint);\n  margin: 6px 2px;\n  font-size: 10.5px;\n}\n\n.cf-rail-event {\n  border-top: 1px solid #a7b0ba21;\n  padding: 6px 0 3px;\n}\n\n.cf-rail-event:first-of-type {\n  border-top: 0;\n}\n\n.cf-rail-event[data-selected=\"true\"] > .cf-rail-event-head {\n  color: var(--dg-mint);\n}\n\n.cf-rail-event-head {\n  display: flex;\n  color: var(--dg-text);\n  cursor: pointer;\n  text-align: left;\n  font: 11px / 1.4 var(--dg-sans);\n  background: none;\n  border: 0;\n  justify-content: space-between;\n  align-items: baseline;\n  gap: 8px;\n  width: 100%;\n  padding: 2px 0;\n}\n\n.cf-rail-event-head small {\n  color: var(--dg-faint);\n  white-space: nowrap;\n  font-size: 9.5px;\n}\n\n.cf-rail-event.is-start .cf-rail-event-head span {\n  color: #22b8c7;\n}\n\n.cf-rail-event.is-error .cf-rail-event-head span {\n  color: var(--dg-danger);\n}\n\n.cf-cli-counts {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 3px 8px;\n  padding: 3px 0 2px;\n}\n\n.cf-cli-counts span {\n  color: var(--dg-faint);\n  font-size: 9.5px;\n}\n\n.cf-cli-counts b {\n  color: var(--dg-muted);\n  font-weight: 600;\n}\n\n.cf-rail-files {\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n  margin-top: 3px;\n}\n\n.cf-cli-file {\n  border-left: 1px solid #60d99540;\n  min-width: 0;\n  padding-left: 6px;\n}\n\n.cf-cli-file-head {\n  display: flex;\n  color: var(--dg-text);\n  cursor: pointer;\n  text-align: left;\n  font: 10.5px / 1.4 var(--dg-mono);\n  background: none;\n  border: 0;\n  justify-content: space-between;\n  align-items: baseline;\n  gap: 7px;\n  width: 100%;\n  padding: 2px 0;\n}\n\n.cf-cli-file-head:hover span {\n  color: var(--dg-mint);\n}\n\n.cf-cli-file-head small {\n  color: var(--dg-faint);\n  white-space: nowrap;\n  font-size: 9px;\n}\n\n.cf-cli-evidence {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 3px;\n}\n\n.cf-cli-chip {\n  color: var(--dg-mint);\n  font: 9.5px / 1.6 var(--dg-sans);\n  cursor: pointer;\n  background: #60d9950f;\n  border: 1px solid #60d99530;\n  border-radius: 999px;\n  padding: 1px 6px;\n}\n\n.cf-cli-chip span {\n  color: var(--dg-muted);\n}\n\n.cf-cli-chip.cf-cli-import {\n  color: var(--dg-teal);\n  background: #79b9c012;\n  border-color: #79b9c047;\n}\n\n.cf-cli-note {\n  font: 9.5px / 1.7 var(--dg-mono);\n  color: var(--dg-faint);\n  padding: 0 3px;\n}\n\n@keyframes cf-cli-breathe {\n  0%, 100% {\n    opacity: .55;\n    transform: scale(.88);\n  }\n\n  50% {\n    opacity: 1;\n    transform: scale(1);\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .cf-cli-pulse.is-active {\n    animation: none;\n  }\n}\n\n.cf-cli-view {\n  --cf-code: #a6e6c1;\n  --cf-tool: #9eaaa4;\n  --cf-progress: #f2f5f2;\n  --cf-error: #d98282;\n  --cf-running: #6db5dd;\n  position: relative;\n  color: var(--cf-code);\n}\n\n.cf-cli-context {\n  color: var(--dg-muted);\n  border-bottom: 1px solid #a6e6c11a;\n  flex: none;\n  min-width: 0;\n  margin: 0 2px 4px;\n  padding: 0 0 6px;\n}\n\n.cf-cli-context > summary {\n  display: flex;\n  list-style: none;\n  cursor: pointer;\n  color: var(--dg-muted);\n  font: 10px / 1.7 var(--dg-sans);\n  align-items: baseline;\n  gap: 7px;\n  min-width: 0;\n}\n\n.cf-cli-context > summary::-webkit-details-marker {\n  display: none;\n}\n\n.cf-cli-context > summary:before {\n  content: \"▸\";\n  color: var(--cf-tool);\n  font: 10px / 1.7 var(--dg-mono);\n  flex: none;\n}\n\n.cf-cli-context[open] > summary:before {\n  content: \"▾\";\n}\n\n.cf-cli-context > summary:hover b {\n  color: var(--dg-text);\n}\n\n.cf-cli-context > summary span {\n  color: var(--cf-tool);\n  font: 9px / 1.7 var(--dg-mono);\n  letter-spacing: .06em;\n  text-transform: uppercase;\n  flex: none;\n}\n\n.cf-cli-context > summary b {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  color: var(--dg-muted);\n  flex: 1;\n  min-width: 0;\n  font-weight: 500;\n}\n\n.cf-cli-context > summary small {\n  color: #8d9993;\n  font: 8.5px / 1.7 var(--dg-mono);\n  flex: none;\n}\n\n.cf-cli-context > .cf-cli-message {\n  margin-top: 6px;\n}\n\n.cf-cli-context > .cf-cli-message h4 {\n  font-weight: 500;\n}\n\n.cf-cli-goal {\n  color: var(--dg-text);\n  font: 11px / 1.55 var(--dg-sans);\n  overflow-wrap: anywhere;\n  margin: 5px 0 6px;\n}\n\n.cf-cli-goal small {\n  color: var(--cf-tool);\n  font: 9px / 1.4 var(--dg-mono);\n  text-transform: uppercase;\n  margin-left: 7px;\n}\n\n.cf-cli-view ::selection {\n  color: #f0faed;\n  background: #a5d6a73d;\n}\n\n.cf-cli-trajectory {\n  display: flex;\n  scrollbar-color: #8db9d84d transparent;\n  flex-direction: column;\n  gap: 7px;\n  padding: 4px 2px 8px;\n}\n\n.cf-cli-source {\n  color: #8d9993;\n  font: 600 8.5px / 1.4 var(--dg-mono);\n  letter-spacing: .07em;\n  text-transform: uppercase;\n  overflow-wrap: anywhere;\n  margin: 1px 0 -4px 10px;\n}\n\n.cf-cli-message {\n  border-left: 1px solid #f2f5f257;\n  padding: 2px 1px 0 10px;\n}\n\n.cf-cli-message header {\n  display: flex;\n  color: var(--cf-progress);\n  font: 8.5px / 1.4 var(--dg-mono);\n  letter-spacing: .07em;\n  text-transform: uppercase;\n  flex-wrap: wrap;\n  align-items: baseline;\n  gap: 6px;\n  margin-bottom: 2px;\n  font-weight: 600;\n}\n\n.cf-cli-message header small {\n  color: #8d9993;\n  letter-spacing: .02em;\n  margin-left: auto;\n  font-size: 8.5px;\n}\n\n.cf-cli-message h4 {\n  color: var(--cf-progress);\n  font: 600 11px / 1.5 var(--dg-sans);\n  overflow-wrap: anywhere;\n  margin: 0 0 1px;\n}\n\n.cf-cli-message p {\n  color: var(--cf-progress);\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n  font: 11px / 1.62 var(--dg-sans);\n  margin: 0;\n}\n\n.cf-cli-message.is-context p {\n  color: #c8d0cc;\n}\n\n.cf-cli-command {\n  --cf-tool-ink: var(--cf-tool);\n  color: var(--cf-tool);\n  border-left: 1px solid #a6e6c11a;\n  padding: 0 0 0 9px;\n}\n\n.cf-cli-command.tool-read {\n  --cf-tool-ink: var(--cf-path);\n}\n\n.cf-cli-command.tool-search {\n  --cf-tool-ink: var(--cf-string);\n}\n\n.cf-cli-command.tool-edit {\n  --cf-tool-ink: var(--cf-number);\n}\n\n.cf-cli-command.tool-terminal {\n  --cf-tool-ink: var(--cf-keyword);\n}\n\n.cf-cli-command.tool-test {\n  --cf-tool-ink: var(--cf-operator);\n}\n\n.cf-cli-command.tool-inspect {\n  --cf-tool-ink: var(--cf-delimiter);\n}\n\n.cf-cli-command > summary {\n  display: flex;\n  list-style: none;\n  cursor: pointer;\n  color: var(--cf-tool);\n  font: 11px / 24px var(--dg-sans);\n  align-items:  center;\n  gap: 0;\n  min-width: 0;\n  min-height: 24px;\n}\n\n.cf-cli-command > summary::-webkit-details-marker {\n  display: none;\n}\n\n.cf-cli-command > summary:before {\n  content: \"▸\";\n  position: static;\n  color: var(--cf-tool-ink);\n  font: 10px / 24px var(--dg-mono);\n  text-shadow: none;\n  flex: none;\n  width: 14px;\n}\n\n.cf-cli-command[open] > summary:before {\n  content: \"▾\";\n}\n\n.cf-cli-command-name {\n  color: var(--cf-tool-ink);\n  font: 400 11px / 24px var(--dg-sans);\n  letter-spacing: 0;\n  text-transform: none;\n  text-shadow: none;\n  flex: none;\n}\n\n.cf-cli-command-sep {\n  background: var(--cf-tool);\n  opacity: .7;\n  border-radius: 1px;\n  flex: none;\n  width: 2px;\n  height: 2px;\n  margin: 0 8px;\n}\n\n.cf-cli-command-summary {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  color: var(--cf-tool);\n  font: 11px / 24px var(--dg-sans);\n  flex: auto;\n  min-width: 0;\n}\n\n.cf-cli-command > summary > small {\n  grid-row: auto;\n  grid-column: auto;\n  white-space: nowrap;\n  color: #8d9993;\n  font: 9.5px / 24px var(--dg-mono);\n  flex: none;\n  justify-self: auto;\n  margin-left: 8px;\n}\n\n.cf-cli-command-summary {\n  transition: color .1s;\n}\n\n@media (hover: hover) {\n  .cf-cli-command > summary:hover .cf-cli-command-summary {\n    color: var(--dg-text);\n  }\n}\n\n.cf-cli-command-text {\n  color: var(--cf-code);\n  text-shadow: none;\n}\n\n.cf-cli-token.is-command {\n  color: var(--cf-keyword);\n  text-shadow: none;\n  font-weight: 500;\n}\n\n.cf-cli-token.is-flag {\n  color: var(--cf-operator);\n}\n\n.cf-cli-token.is-path {\n  color: var(--cf-path);\n}\n\n.cf-cli-token.is-string {\n  color: var(--cf-string);\n}\n\n.cf-cli-token.is-number {\n  color: var(--cf-number);\n}\n\n.cf-cli-token.is-operator {\n  color: var(--cf-operator);\n}\n\n.cf-cli-command pre {\n  color: var(--cf-code);\n  box-shadow: none;\n  text-shadow: none;\n  scrollbar-color: #a5d6a747 transparent;\n  background: #01070380;\n  border-color: #a5d6a724;\n}\n\n.cf-cli-command-input {\n  margin-top: 5px;\n}\n\n.cf-cli-command-detail {\n  color: var(--cf-progress);\n  font: 10.5px / 1.5 var(--dg-sans);\n  margin: 4px 0 0;\n}\n\n.cf-cli-command.is-running {\n  border-left-color: var(--cf-running);\n  box-shadow: none;\n}\n\n.cf-cli-command.is-failed summary:before, .cf-cli-command.is-failed .cf-cli-command-summary {\n  color: var(--cf-error);\n}\n\n.cf-cli-command.is-failed pre {\n  color: #e2a3a3;\n  border-color: #d9828238;\n}\n\n.cf-cli-empty {\n  color: #729581;\n}\n\n.cf-graph-dock {\n  border-top: 1px solid var(--dg-line);\n  margin-top: 10px;\n  padding-top: 6px;\n}\n\n.cf-graph-dock > summary {\n  display: flex;\n  cursor: pointer;\n  color: var(--dg-muted);\n  letter-spacing: .05em;\n  text-transform: uppercase;\n  list-style: none;\n  justify-content: space-between;\n  align-items:  center;\n  padding: 3px 0;\n  font-size: 10.5px;\n}\n\n.cf-graph-dock > summary::-webkit-details-marker {\n  display: none;\n}\n\n.cf-graph-dock > summary:after {\n  content: \"+\";\n  color: var(--dg-teal);\n  font: 14px / 1 var(--dg-mono);\n}\n\n.cf-graph-dock[open] > summary:after {\n  content: \"−\";\n}\n\n.cf-graph-dock > summary:hover {\n  color: var(--dg-text);\n}\n\n.cf-file-context {\n  display: grid;\n  background: linear-gradient(130deg, #60d9950e, #0000 42%, #7bb9c909);\n  border: 1px solid #60d9952b;\n  border-radius: 10px;\n  gap: 7px;\n  min-width: 0;\n  margin: 4px 0 8px;\n  padding: 7px 8px;\n}\n\n.cf-context-group {\n  min-width: 0;\n}\n\n.cf-context-group h3 {\n  color: var(--dg-mint);\n  letter-spacing: .08em;\n  text-transform: uppercase;\n  margin: 0 0 3px;\n  font-size: 9.5px;\n  font-weight: 600;\n}\n\n.cf-context-row {\n  display: flex;\n  color: var(--dg-muted);\n  flex-wrap: wrap;\n  align-items: baseline;\n  gap: 6px;\n  font-size: 10.5px;\n}\n\n.cf-context-chip {\n  color: var(--dg-mint);\n  cursor: pointer;\n  font: 10.5px / 1.5 var(--dg-sans);\n  background: #60d99514;\n  border: 1px solid #60d99538;\n  border-radius: 999px;\n  padding: 1px 6px;\n}\n\n.cf-context-arrow {\n  display: block;\n  border: 0;\n  border-left: 2px solid var(--dg-teal);\n  text-align: left;\n  color: var(--dg-text);\n  font: 10.5px / 1.45 var(--dg-sans);\n  cursor: pointer;\n  background: none;\n  width: 100%;\n  padding: 2px 5px;\n}\n\n.cf-context-arrow:hover {\n  color: var(--dg-mint);\n  background: #79b9c017;\n}\n\n.cf-context-arrow b {\n  color: var(--dg-teal);\n  font-weight: 600;\n}\n\n.cf-context-arrow small {\n  display: block;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  color: var(--dg-faint);\n  font: 9px / 1.4 var(--dg-mono);\n}\n\n.cf-context-exports {\n  display: flex;\n  color: var(--dg-faint);\n  flex-wrap: wrap;\n  align-items: baseline;\n  gap: 4px;\n  margin-top: 2px;\n  font-size: 10px;\n}\n\n.cf-context-exports code {\n  color: var(--dg-text);\n  font: 9.5px / 1.5 var(--dg-mono);\n  background: #ffffff0f;\n  border-radius: 4px;\n  padding: 0 4px;\n}\n\n.cf-context-test {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: baseline;\n  gap: 5px;\n}\n\n.cf-context-test small {\n  color: var(--dg-faint);\n  font-size: 9.5px;\n}\n\n.cf-context-counts {\n  display: flex;\n  color: var(--dg-muted);\n  flex-direction: column;\n  gap: 1px;\n  margin-bottom: 5px;\n  font-size: 10px;\n}\n\n.cf-context-counts strong {\n  color: var(--dg-text);\n  font-size: 11px;\n  font-weight: 600;\n}\n\n.dg-hud-line {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: baseline;\n  gap: 3px 10px;\n}\n\n.dg-hud-line > span {\n  color: var(--dg-muted);\n}\n\n.dg-hud-codegraph {\n  pointer-events: auto;\n  color: var(--dg-mint);\n  border-color: #60d99538;\n  min-height: 21px;\n  padding: 1px 7px;\n  font-size: 9.5px;\n}\n\n.dg-hud-index {\n  display: inline-flex;\n  align-items:  center;\n  gap: 4px;\n}\n\n.dg-hud-index svg {\n  flex: none;\n  width: 12px;\n  height: 12px;\n}\n\n.dg-hud-codegraph-panel {\n  pointer-events: auto;\n  display: flex;\n  backdrop-filter: blur(8px) saturate(118%);\n  color: var(--dg-muted);\n  background: #0b0e12d6;\n  border: 1px solid #60d99533;\n  border-radius: 8px;\n  flex-direction: column;\n  gap: 2px;\n  max-width: min(360px, 70vw);\n  margin-top: 2px;\n  padding: 5px 7px;\n  font-size: 9.5px;\n}\n\n.dg-hud-codegraph-panel strong {\n  color: var(--dg-text);\n  font-size: 10px;\n}\n\n.cf-goal-handoff {\n  background: #08120e4d;\n  border: 1px solid #60d9952e;\n  border-radius: 9px;\n  margin: 6px 0 8px;\n  padding: 6px 8px;\n}\n\n.cf-goal-handoff strong {\n  font-size: 10.5px;\n}\n\n.cf-goal-handoff small {\n  color: var(--dg-faint);\n  font-size: 9.5px;\n}\n\n.cf-goal-handoff details {\n  margin-top: 4px;\n}\n\n.cf-goal-handoff summary {\n  cursor: pointer;\n  color: var(--dg-mint);\n  font-size: 10px;\n}\n\n.cf-handoff-prompt {\n  overflow: auto;\n  white-space: pre-wrap;\n  color: #c9f8dc;\n  font: 9.5px / 1.5 var(--dg-mono);\n  scrollbar-width: thin;\n  background: #02080573;\n  border-radius: 6px;\n  max-height: 220px;\n  margin: 5px 0 0;\n  padding: 6px 7px;\n}\n\n.cf-review-scope {\n  display: flex;\n  background: #2a190940;\n  border: 1px solid #ffc17047;\n  border-radius: 9px;\n  flex-direction: column;\n  gap: 2px;\n  margin: 5px 0 8px;\n  padding: 6px 8px;\n}\n\n.cf-review-scope strong {\n  color: #ffd59a;\n  font-size: 10.5px;\n}\n\n.cf-review-scope small {\n  color: var(--dg-faint);\n  font-size: 9.5px;\n}\n\n.cf-review-scope .cf-line {\n  gap: 4px;\n}\n\n.cf-scope-file {\n  overflow-wrap: anywhere;\n  text-align: left;\n}\n\n.cf-flag[aria-pressed=\"true\"] {\n  color: #ffd08a;\n  border-color: #ffc17066;\n}\n\n.cf-file-tabs {\n  display: flex;\n  border-bottom: 1px solid var(--dg-line);\n  gap: 16px;\n  margin: 2px 0 8px;\n  padding: 0 2px;\n}\n\n.cf-file-tabs button {\n  color: var(--dg-muted);\n  font: 10.5px / 1.4 var(--dg-sans);\n  letter-spacing: .03em;\n  cursor: pointer;\n  background: none;\n  border: 0;\n  border-bottom: 2px solid #0000;\n  padding: 4px 1px 5px;\n  font-weight: 600;\n}\n\n.cf-file-tabs button:hover {\n  color: var(--dg-text);\n}\n\n.cf-file-tabs button[aria-selected=\"true\"] {\n  color: var(--dg-mint);\n  border-bottom-color: var(--dg-mint);\n}\n\n.cf-file-tabs button:focus-visible {\n  outline: 1px solid var(--dg-teal);\n  outline-offset: 2px;\n}\n\n.cf-file-address {\n  color: var(--dg-muted);\n  font: 10px / 1.4 var(--dg-mono);\n  overflow-wrap: anywhere;\n  margin: 2px 0 7px;\n}\n\n.cf-node-counts {\n  color: var(--dg-muted);\n  margin: 0 0 6px;\n  font-size: 10px;\n}\n\n.cf-node-counts b {\n  color: var(--dg-text);\n  font-weight: 600;\n}\n\n.cf-node-counts span {\n  color: var(--dg-faint);\n}\n\n.cf-node-heading {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: baseline;\n  gap: 6px;\n  margin: 2px 0;\n}\n\n.cf-node-heading strong {\n  color: var(--dg-text);\n  font: 13px / 1.35 var(--dg-mono);\n  overflow-wrap: anywhere;\n}\n\n.cf-node-heading small {\n  color: var(--dg-faint);\n  font-size: 9.5px;\n}\n\n.cf-type-map {\n  display: flex;\n  align-items:  center;\n  gap: 9px;\n  margin: 6px 0 7px;\n}\n\n.cf-type-donut {\n  position: relative;\n  display: grid;\n  border-radius: 50%;\n  flex: none;\n  place-items:  center;\n  width: 46px;\n  height: 46px;\n  box-shadow: 0 0 0 1px #ffffff14;\n}\n\n.cf-type-donut:after {\n  content: \"\";\n  position: absolute;\n  background: #050c09db;\n  border-radius: 50%;\n  inset: 10px;\n  box-shadow: 0 0 0 1px #ffffff0f;\n}\n\n.cf-type-donut span {\n  position: relative;\n  z-index: 1;\n  color: var(--dg-muted);\n  font: 8.5px / 1 var(--dg-mono);\n}\n\n.cf-type-legend {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 2px 8px;\n  min-width: 0;\n}\n\n.cf-type-key {\n  display: inline-flex;\n  cursor: pointer;\n  color: var(--dg-muted);\n  align-items:  center;\n  gap: 3px;\n  font-size: 9.5px;\n  line-height: 1.6;\n}\n\n.cf-type-key.is-off {\n  opacity: .38;\n}\n\n.cf-type-key input {\n  accent-color: #60d79a;\n  width: 10px;\n  height: 10px;\n  margin: 0;\n}\n\n.cf-type-key i {\n  display: block;\n  border-radius: 50%;\n  flex: none;\n  width: 6px;\n  height: 6px;\n}\n\n.cf-type-key small {\n  color: var(--dg-faint);\n  font-size: 8.5px;\n}\n\n.cf-node-git, .cf-node-edges {\n  color: var(--dg-muted);\n  overflow-wrap: anywhere;\n  margin: 3px 0;\n  font-size: 10px;\n}\n\n.cf-node-git b, .cf-node-edges b {\n  color: var(--dg-text);\n  font-weight: 600;\n}\n\n.cf-node-detail {\n  color: var(--dg-muted);\n  margin: 4px 0;\n  font-size: 10px;\n}\n\n.cf-node-detail summary {\n  cursor: pointer;\n  color: var(--dg-mint);\n  font-size: 10px;\n}\n\n.cf-node-detail ul {\n  margin: 4px 0;\n  padding-left: 15px;\n}\n\n.cf-node-detail li {\n  overflow-wrap: anywhere;\n  margin: 2px 0;\n}\n\n.cf-node-detail li small {\n  color: var(--dg-faint);\n  font-size: 9px;\n}\n\n.cf-node-detail code {\n  color: var(--dg-text);\n  font: 9.5px / 1.4 var(--dg-mono);\n  overflow-wrap: anywhere;\n}\n\n.cf-pie-selector {\n  width: 100%;\n  max-width: 280px;\n  margin: 1px auto 5px;\n}\n\n.cf-pie-selector svg {\n  display: block;\n  overflow: visible;\n  width: 100%;\n  height: auto;\n}\n\n.cf-pie-selector g {\n  cursor: pointer;\n  outline: none;\n}\n\n.cf-pie-selector g path {\n  transition: fill .14s, stroke .14s;\n}\n\n.cf-pie-selector g:hover path {\n  stroke: #e8fff0e0;\n  stroke-width: 2.4;\n}\n\n.cf-pie-selector g:focus-visible path {\n  stroke: #e8fff0e0;\n  stroke-width: 2.4;\n}\n\n.cf-pie-selector g:focus-visible path {\n  filter: drop-shadow(0 0 4px #64ffa059);\n}\n\n.cf-pie-selector g text {\n  fill: var(--dg-muted);\n  font: 9px / 1 var(--dg-sans);\n  pointer-events: none;\n  user-select: none;\n}\n\n.cf-pie-selector g[aria-pressed=\"true\"] text {\n  fill: var(--dg-text);\n}\n\n.cf-pie-selector g[aria-pressed=\"false\"] text {\n  fill: var(--dg-faint);\n  opacity: .6;\n}\n\n.cf-pie-selector .cf-pie-center {\n  fill: var(--dg-faint);\n  font: 8px / 1 var(--dg-mono);\n  letter-spacing: .04em;\n}\n\n.cf-cli-view {\n  overflow: hidden;\n  color: var(--dg-text);\n  border-radius: 12px;\n  gap: 8px;\n  padding: 12px;\n}\n\n.cf-cli-context {\n  box-shadow: none;\n  color: var(--dg-muted);\n  background: none;\n  border: 1px solid #a6e6c11a;\n  border-radius: 10px;\n  flex: none;\n  min-width: 0;\n  margin: 0;\n  padding: 7px 9px;\n}\n\n.cf-cli-context[open] {\n  border-color: #a6e6c129;\n}\n\n.cf-cli-context > summary {\n  min-height: 18px;\n  padding: 0 1px;\n  line-height: 1.55;\n}\n\n.cf-cli-context > summary small {\n  font: 8.5px / 1.55 var(--dg-mono);\n}\n\n.cf-cli-context > .cf-cli-message, .cf-cli-context > .cf-cli-goal {\n  margin-top: 6px;\n}\n\n.cf-cli-context > .cf-cli-message {\n  box-shadow: none;\n  background: none;\n  border-radius: 8px;\n  padding: 8px 9px;\n}\n\n.cf-cli-trajectory {\n  overflow-y: auto;\n  overflow-x: hidden;\n  scrollbar-color: #a6e6c142 transparent;\n  gap: 8px;\n  min-width: 0;\n  max-width: 100%;\n  padding: 0 1px 2px;\n}\n\n.cf-cli-message {\n  box-shadow: none;\n  background: none;\n  border: 1px solid #a6e6c11a;\n  border-radius: 11px;\n  min-width: 0;\n  max-width: 100%;\n  padding: 10px 11px 11px;\n}\n\n.cf-cli-message.is-reasoning {\n  border-color: #a6e6c117;\n}\n\n.cf-cli-message.is-assistant {\n  border-color: #a6e6c124;\n}\n\n.cf-cli-message.is-failed {\n  border-color: #d982824d;\n}\n\n.cf-cli-message header {\n  display: flex;\n  color: var(--dg-faint);\n  font: 9px / 1.5 var(--dg-mono);\n  letter-spacing: .035em;\n  text-transform: none;\n  flex-wrap: wrap;\n  align-items: baseline;\n  gap: 6px;\n  margin: 0 0 3px;\n}\n\n.cf-cli-message header small {\n  color: #95a5a1;\n  letter-spacing: 0;\n  margin-left: 0;\n  font-size: 9px;\n}\n\n.cf-cli-message h4 {\n  color: var(--cf-progress);\n  font: 500 11.5px / 1.5 var(--dg-sans);\n  letter-spacing: 0;\n  overflow-wrap: anywhere;\n  margin: 0 0 2px;\n}\n\n.cf-cli-message.is-reasoning h4 {\n  font-weight: 400;\n}\n\n.cf-cli-message h4:last-child {\n  margin-bottom: 0;\n}\n\n.cf-cli-message-body {\n  color: var(--cf-progress);\n  overflow-wrap: anywhere;\n  min-width: 0;\n  max-width: 100%;\n}\n\n.cf-cli-message-body p {\n  color: var(--cf-progress);\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n  font: 400 11.5px / 1.62 var(--dg-sans);\n  margin: 0 0 .42em;\n}\n\n.cf-cli-message-body p:last-child {\n  margin-bottom: 0;\n}\n\n.cf-cli-message-body :-webkit-any(ul, ol) {\n  margin: .32em 0 .42em 1.2em;\n  padding: 0;\n}\n\n.cf-cli-message-body :-moz-any(ul, ol) {\n  margin: .32em 0 .42em 1.2em;\n  padding: 0;\n}\n\n.cf-cli-message-body :is(ul, ol) {\n  margin: .32em 0 .42em 1.2em;\n  padding: 0;\n}\n\n.cf-cli-message-body li {\n  font: 400 11.5px / 1.58 var(--dg-sans);\n  margin: .15em 0;\n}\n\n.cf-cli-message-body li::marker {\n  color: var(--cf-tool);\n}\n\n.cf-cli-message-body :-webkit-any(strong, b) {\n  color: #f4f7f5;\n  font-weight: 650;\n}\n\n.cf-cli-message-body :-moz-any(strong, b) {\n  color: #f4f7f5;\n  font-weight: 650;\n}\n\n.cf-cli-message-body :is(strong, b) {\n  color: #f4f7f5;\n  font-weight: 650;\n}\n\n.cf-cli-message-body :-webkit-any(em, i) {\n  color: #dbe4e1;\n}\n\n.cf-cli-message-body :-moz-any(em, i) {\n  color: #dbe4e1;\n}\n\n.cf-cli-message-body :is(em, i) {\n  color: #dbe4e1;\n}\n\n.cf-cli-message-body a {\n  color: #b9e7da;\n  text-decoration: underline;\n  text-decoration-color: #b9e7da52;\n  text-underline-offset: 2px;\n}\n\n.cf-cli-message-body :-webkit-any(h1, h2, h3, h4, h5, h6) {\n  color: var(--cf-progress);\n  font: 650 11.5px / 1.45 var(--dg-sans);\n  margin: .45em 0 .22em;\n}\n\n.cf-cli-message-body :-moz-any(h1, h2, h3, h4, h5, h6) {\n  color: var(--cf-progress);\n  font: 650 11.5px / 1.45 var(--dg-sans);\n  margin: .45em 0 .22em;\n}\n\n.cf-cli-message-body :is(h1, h2, h3, h4, h5, h6) {\n  color: var(--cf-progress);\n  font: 650 11.5px / 1.45 var(--dg-sans);\n  margin: .45em 0 .22em;\n}\n\n.cf-cli-message-body blockquote {\n  color: #d5dfdc;\n  border-left: 1px solid #a6e6c13d;\n  margin: .42em 0;\n  padding: 1px 0 1px 8px;\n}\n\n.cf-cli-message-body :-webkit-any(code) {\n  font-family: var(--dg-mono);\n}\n\n.cf-cli-message-body :-moz-any(code) {\n  font-family: var(--dg-mono);\n}\n\n.cf-cli-message-body :is(code) {\n  font-family: var(--dg-mono);\n}\n\n.cf-cli-message-body pre {\n  overflow: auto;\n  color: var(--dg-text);\n  scrollbar-color: #a6e6c147 transparent;\n  background: none;\n  border: 0;\n  border-radius: 7px;\n  max-width: 100%;\n  max-height: 300px;\n  margin: 6px 0;\n  padding: 8px 10px;\n  box-shadow: inset 0 0 0 1px #a6e6c114;\n}\n\n.cf-cli-message-body pre:last-child {\n  margin-bottom: 0;\n}\n\n.cf-cli-code {\n  display: block;\n  white-space: pre;\n  tab-size: 2;\n  color: var(--dg-text);\n  font: 12px / 1.6 var(--dg-mono);\n  text-shadow: none;\n}\n\n.cf-code-token.is-plain {\n  color: var(--dg-text);\n}\n\n.cf-code-token.is-comment {\n  color: var(--cf-comment);\n  font-style: italic;\n}\n\n.cf-code-token.is-string {\n  color: var(--cf-string);\n}\n\n.cf-code-token.is-keyword {\n  color: var(--cf-keyword);\n}\n\n.cf-code-token.is-number {\n  color: var(--cf-number);\n}\n\n.cf-code-token.is-type {\n  color: var(--cf-path);\n}\n\n.cf-code-token.is-operator {\n  color: var(--cf-operator);\n}\n\n.cf-code-token.is-delimiter {\n  color: var(--cf-delimiter);\n}\n\n.cf-cli-inline-code {\n  display: inline;\n  box-shadow: none;\n  color: var(--dg-text);\n  font: .94em / 1.5 var(--dg-mono);\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n  background: none;\n  border: 0;\n  border-radius: 3px;\n  margin: 0;\n  padding: 0 3px;\n}\n\n.cf-cli-command {\n  border: 1px solid #a6e6c11a;\n  border-left: 2px solid var(--cf-tool-ink);\n  box-shadow: none;\n  color: var(--cf-tool);\n  background: none;\n  border-radius: 8px;\n  flex: none;\n  min-width: 0;\n  max-width: 100%;\n  margin: 0;\n  padding: 0 8px;\n}\n\n.cf-cli-command[open] {\n  padding-bottom: 5px;\n}\n\n.cf-cli-command.is-running {\n  border-left-color: var(--cf-running);\n}\n\n.cf-cli-command.is-failed {\n  border-left-color: var(--cf-error);\n}\n\n.cf-cli-command > summary {\n  gap: 6px;\n  min-width: 0;\n  min-height: 34px;\n  padding: 0;\n}\n\n.cf-cli-command > summary:before {\n  font: 10px / 1 var(--dg-mono);\n  width: 9px;\n}\n\n.cf-cli-command-name {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  font: 400 11px / 1.4 var(--dg-sans);\n  flex: 0 auto;\n  min-width: 0;\n  max-width: 42%;\n}\n\n.cf-cli-command-summary {\n  font: 11px / 1.4 var(--dg-sans);\n}\n\n.cf-cli-command > summary > .cf-cli-file {\n  text-align: left;\n  cursor: pointer;\n  background: none;\n  border: 0;\n  padding: 0;\n}\n\n.cf-cli-command > summary > .cf-cli-file:hover {\n  text-decoration: underline;\n}\n\n.cf-cli-command > summary > small {\n  font: 9.5px / 1.4 var(--dg-mono);\n  margin-left: 0;\n}\n\n.cf-cli-command pre {\n  overflow: auto;\n  color: var(--dg-text);\n  font: 11px / 1.55 var(--dg-mono);\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n  text-shadow: none;\n  scrollbar-color: #a6e6c13d transparent;\n  background: none;\n  border: 0;\n  border-radius: 7px;\n  max-width: 100%;\n  max-height: 220px;\n  margin: 5px 0 3px;\n  padding: 7px 8px;\n  box-shadow: inset 0 0 0 1px #a6e6c112;\n}\n\n.cf-cli-command-input {\n  white-space: pre;\n  overflow-wrap: normal;\n}\n\n.cf-cli-command .cf-cli-command-text {\n  display: block;\n  white-space: pre;\n  overflow: visible;\n  -webkit-line-clamp: unset;\n  grid-column: auto;\n  color: var(--dg-text);\n  font: inherit;\n}\n\n.cf-cli-token.is-plain {\n  color: var(--dg-text);\n}\n\n.cf-cli-command-detail {\n  color: var(--cf-progress);\n  font: 10.5px / 1.5 var(--dg-sans);\n  overflow-wrap: anywhere;\n  margin: 4px 0 0;\n}\n\n.cf-cli-empty {\n  text-align: center;\n  color: var(--dg-muted);\n  padding: 12px 4px;\n}\n\n.cf-frozen-review {\n  background: #13232766;\n  border: 1px solid #79b9c033;\n  border-radius: 9px;\n  flex-wrap: wrap;\n  gap: 4px 8px;\n  margin: 4px 0 9px;\n  padding: 6px 8px;\n  box-shadow: inset 0 1px #ffffff0f;\n}\n\n.cf-frozen-review strong {\n  color: var(--dg-teal);\n  letter-spacing: .035em;\n  margin-right: auto;\n  font-size: 10.5px;\n}\n\n.cf-frozen-review small {\n  color: var(--dg-faint);\n  font-size: 9.5px;\n}\n\n.cf-recorded-tests {\n  background: #11231d6b;\n  border: 1px solid #60d99533;\n  border-radius: 9px;\n  margin: 6px 0;\n  padding: 6px 8px;\n}\n\n.cf-recorded-tests > .cf-line {\n  flex-wrap: wrap;\n  gap: 4px 8px;\n}\n\n.cf-recorded-tests .dg-test-results {\n  margin-top: 5px;\n}\n\n/* src/codeforest/GraphNavigation.css */\n.knowledge-viewport-tools {\n  --grip-aqua: #96e5b8;\n  --grip-edge: 1px solid #a4e6c52e;\n  --grip-glass: linear-gradient(#0717143b, #0717143b), var(--film-inspector-fill);\n  --grip-filter: var(--film-inspector-filter);\n  opacity: .83;\n  transition: opacity .15s;\n}\n\n.knowledge-viewport-tools:focus-within, .knowledge-viewport-tools:hover {\n  opacity: 1;\n}\n\n.knowledge-viewport-tools {\n  position: absolute;\n  z-index: 4;\n  display: flex;\n  pointer-events: none;\n  flex-direction: column;\n  justify-content: flex-end;\n  align-items:  center;\n  gap: 6px;\n  top: clamp(80px, 15%, 112px);\n  bottom: 12px;\n  left: 6px;\n}\n\n.knowledge-viewport-tools > * {\n  pointer-events: auto;\n}\n\n.knowledge-viewport-tools .knowledge-range {\n  position: relative;\n  flex: 1;\n  min-height: 0;\n  inset: auto;\n}\n\n.knowledge-navigation-compass {\n  display: grid;\n  grid-template: repeat(3, 20px) / repeat(3, 20px);\n  box-sizing: border-box;\n  border: var(--grip-edge);\n  background: var(--grip-glass);\n  backdrop-filter: var(--grip-filter);\n  border-radius: 50%;\n  flex: none;\n  place-content:  center;\n  width: 64px;\n  height: 64px;\n  box-shadow: 0 4px 16px #0000002e;\n}\n\n@media (pointer: coarse) {\n  .knowledge-navigation-compass {\n    grid-template: repeat(3, 24px) / repeat(3, 24px);\n    width: 76px;\n    height: 76px;\n  }\n}\n\n.knowledge-navigation-compass button {\n  display: grid;\n  color: #dce8e8;\n  cursor: pointer;\n  background: none;\n  border: 0;\n  border-radius: 8px;\n  place-items:  center;\n  padding: 0;\n  font-size: 12px;\n  font-weight: 600;\n}\n\n.knowledge-navigation-compass button:hover {\n  background: #1c352d;\n}\n\n.knowledge-navigation-compass button[aria-pressed=\"true\"] {\n  color: #f0f9fa;\n  background: #285042;\n}\n\n.knowledge-navigation-compass [data-position=\"north\"] {\n  grid-area: 1 / 2;\n  font-size: 17px;\n}\n\n.knowledge-navigation-compass [data-position=\"west\"] {\n  grid-area: 2 / 1;\n}\n\n.knowledge-navigation-compass [data-position=\"center\"] {\n  grid-area: 2 / 2;\n}\n\n.knowledge-navigation-compass [data-position=\"east\"] {\n  grid-area: 2 / 3;\n}\n\n.knowledge-navigation-compass [data-position=\"south\"] {\n  grid-area: 3 / 2;\n  font-size: 17px;\n}\n\n.knowledge-compass-fit {\n  clip-path: polygon(0 0, 42% 0, 42% 42%, 58% 42%, 58% 0, 100% 0, 100% 42%, 58% 42%, 58% 58%, 100% 58%, 100% 100%, 58% 100%, 58% 58%, 42% 58%, 42% 100%, 0 100%, 0 58%, 42% 58%, 42% 42%, 0 42%);\n  border: 1.25px solid;\n  width: 11px;\n  height: 11px;\n}\n\n.knowledge-range {\n  position: absolute;\n  z-index: 4;\n  left: calc(var(--main-edge, 0px)  + 6px);\n  border: var(--grip-edge);\n  background: var(--grip-glass);\n  backdrop-filter: var(--grip-filter);\n  border-radius: 7px;\n  width: 23px;\n  padding: 7px 2px;\n  top: 16px;\n  bottom: 16px;\n}\n\n.knowledge-range-track {\n  position: relative;\n  height: 100%;\n}\n\n.knowledge-range-track:before {\n  content: \"\";\n  position: absolute;\n  background: #49616a;\n  width: 1px;\n  top: 6px;\n  bottom: 6px;\n  left: 8px;\n}\n\n.knowledge-range-ticks {\n  position: absolute;\n  inset: 6px 0;\n}\n\n.knowledge-range-ticks i {\n  position: absolute;\n  opacity: .65;\n  background: #84969b;\n  width: 6px;\n  height: 1px;\n  left: 5px;\n}\n\n.knowledge-range-ticks i[data-activity=\"think\"] {\n  opacity: 1;\n  background: #8de5b5;\n}\n\n.knowledge-range-ticks i[data-activity=\"know\"] {\n  opacity: 1;\n  background: #e6c77d;\n}\n\n.knowledge-range-ticks i[data-activity=\"both\"] {\n  opacity: 1;\n  background: linear-gradient(to right, #8de5b5 50%, #e6c77d 50%);\n}\n\n.knowledge-range-ticks i.active-tick {\n  width: 9px;\n  left: 3px;\n}\n\n.knowledge-range-band {\n  position: absolute;\n  background: var(--grip-aqua);\n  opacity: .75;\n  width: 2px;\n  left: 10px;\n}\n\n.knowledge-range-track input {\n  appearance: none;\n  writing-mode: vertical-lr;\n  direction: rtl;\n  position: absolute;\n  pointer-events: none;\n  background: none;\n  width: 100%;\n  height: 100%;\n  margin: 0;\n  inset: 0;\n}\n\n.knowledge-range[data-acquisitions] input {\n  direction: ltr;\n}\n\n.knowledge-range-track input::-webkit-slider-runnable-track {\n  background: none;\n  width: 2px;\n}\n\n.knowledge-range-track input::-webkit-slider-thumb {\n  appearance: none;\n  border: 1px solid var(--grip-aqua);\n  background: linear-gradient(var(--grip-aqua) 0 0) center / 10px 3px no-repeat, var(--grip-glass);\n  pointer-events: auto;\n  cursor: ns-resize;\n  border-radius: 5px;\n  width: 18px;\n  height: 12px;\n  margin-left: -8px;\n}\n\n.knowledge-range-track input::-moz-range-thumb {\n  border: 1px solid var(--grip-aqua);\n  background: linear-gradient(var(--grip-aqua) 0 0) center / 10px 3px no-repeat, var(--grip-glass);\n  pointer-events: auto;\n  cursor: ns-resize;\n  border-radius: 5px;\n  width: 18px;\n  height: 12px;\n}\n\n.knowledge-range-track input:focus-visible {\n  outline: none;\n  z-index: 2;\n}\n\n.knowledge-range-track input:focus-visible::-webkit-slider-thumb {\n  outline: 2px solid #c1e6e9;\n  outline-offset: 2px;\n}\n\n.knowledge-range-track {\n  touch-action: none;\n}\n\n.knowledge-range-ticks {\n  pointer-events: none;\n}\n\n.knowledge-range-band {\n  pointer-events: auto;\n  cursor: grab;\n  touch-action: none;\n  left: 8px;\n}\n\n.knowledge-range-band:before {\n  content: \"\";\n  position: absolute;\n  inset: 0 -7px;\n}\n\n.knowledge-range input:focus-visible::-webkit-slider-thumb {\n  outline-color: var(--grip-aqua);\n}\n\n.knowledge-range-track input {\n  box-sizing: border-box;\n  border: 0;\n  padding: 0;\n}\n\n.cf-impact {\n  margin: 3px 0 6px;\n  font-size: 11px;\n  line-height: 1.35;\n}\n\n.cf-impact small {\n  color: #edcd95;\n}\n\n.cf-impact .cf-path {\n  white-space: normal;\n  overflow-wrap: anywhere;\n}\n\n/* src/codeforest/liquidFilm.css */\n.film-settings {\n  display: grid;\n  color: #edf4f5;\n  border: 0;\n  border-bottom: 1px solid #ffffff1f;\n  gap: 9px;\n  min-width: 0;\n  margin: 0;\n  padding: 0 0 12px;\n  font-size: 12px;\n  line-height: 1.4;\n}\n\n.film-settings legend {\n  text-transform: uppercase;\n  letter-spacing: .06em;\n  color: #b9cacc;\n  padding: 0 0 8px;\n  font-size: 11px;\n}\n\n.film-selector, .film-options, .film-color, .film-options label {\n  display: flex;\n  justify-content: space-between;\n  align-items:  center;\n  gap: 7px;\n}\n\n.film-selector select {\n  color: inherit;\n  background: #1f1f1f;\n  border: 1px solid #aec6cf42;\n  border-radius: 7px;\n  min-width: 155px;\n  padding: 5px 7px;\n}\n\n.film-settings input, .film-settings select, .film-settings summary, .film-settings button {\n  cursor: pointer;\n  accent-color: #60d995;\n}\n\n.film-settings :-webkit-any(input, select, summary, button):focus-visible {\n  outline: 2px solid #98f3bd;\n  outline-offset: 2px;\n}\n\n.film-settings :-moz-any(input, select, summary, button):focus-visible {\n  outline: 2px solid #98f3bd;\n  outline-offset: 2px;\n}\n\n.film-settings :is(input, select, summary, button):focus-visible {\n  outline: 2px solid #98f3bd;\n  outline-offset: 2px;\n}\n\n.film-color {\n  font-variant-numeric: tabular-nums;\n  color: #cedfe5;\n}\n\n.film-color input {\n  background: none;\n  border: 0;\n  width: 38px;\n  height: 26px;\n  padding: 0;\n}\n\n.film-range {\n  display: grid;\n  grid-template-columns: 84px 1fr 40px;\n  align-items:  center;\n  gap: 5px;\n  min-height: 25px;\n}\n\n.film-range input {\n  width: 100%;\n  min-width: 0;\n}\n\n.film-range span:last-child {\n  text-align: right;\n  font-variant-numeric: tabular-nums;\n}\n\n.film-options button {\n  color: #b3e8e9;\n  border-radius: 5px;\n  padding: 2px 6px;\n}\n\n.film-options label, .film-settings summary {\n  color: #d5e2e6;\n}\n\n.film-settings details[open] summary {\n  margin-bottom: 6px;\n}\n\n[data-liquid-film] {\n  --workspace-paper: linear-gradient(#151515, #151515);\n  --film-illustration: #0f0f0f45;\n  --paper-tools: #222c;\n  --paper-edge: 1px solid #ffffff29;\n  --paper-filter: blur(4px);\n  --workspace-base: #101010;\n  --workspace-panel: #1f1f1f;\n  --workspace-raised: #2b2b2b;\n  --workspace-rule: #3a3a3a;\n  --film-glint: linear-gradient(125deg, var(--film-reflection), transparent 23%, transparent 78%, var(--film-reflection));\n  --main-material: var(--film-glint), var(--film-main-fill);\n  --main-filter: var(--film-main-filter) brightness(.78);\n  --main-edge-light: var(--film-edge);\n  --main-reflection: inset -1px 0 var(--film-edge), inset 0 var(--film-main-thickness) var(--film-highlight);\n  --inspector-material: var(--film-glint), var(--film-inspector-fill);\n  --inspector-filter: var(--film-inspector-filter) brightness(.78);\n  --inspector-reflection: inset 0 var(--film-inspector-thickness) var(--film-highlight), inset var(--film-edge-shift) 0 var(--film-edge), inset calc(-1 * var(--film-edge-shift)) -1px #00000040, 0 2px 5px #00000029, 0 14px 32px #00000047;\n}\n\n[data-liquid-film=\"smoke\"] {\n  --chat-reply: linear-gradient(160deg, #18181899, #0c0c0c78);\n  --chat-question: linear-gradient(160deg, #3b3b3bb0, #23232394);\n  --chat-composer: linear-gradient(158deg, #3a3a3aab, #1f1f1f9e);\n  --chat-rim: var(--film-reflection);\n}\n\n[data-liquid-film=\"smoke\"] [data-film-instrument] .knowledge-authority-controls :-webkit-any(section, article):not([aria-selected=\"true\"]) {\n  background-color: #0c0c0c52;\n}\n\n[data-liquid-film=\"smoke\"] [data-film-instrument] .knowledge-authority-controls :-moz-any(section, article):not([aria-selected=\"true\"]) {\n  background-color: #0c0c0c52;\n}\n\n[data-liquid-film=\"smoke\"] [data-film-instrument] .knowledge-authority-controls :is(section, article):not([aria-selected=\"true\"]) {\n  background-color: #0c0c0c52;\n}\n\n[data-liquid-film] :is(.main-chat-scroll, [data-film-instrument] > .overflow-y-auto) {\n  scrollbar-color: #60d99547 transparent;\n  scrollbar-width: thin;\n}\n\n[data-liquid-film] [data-film-instrument] {\n  text-shadow: 0 1px 2px #000000b3;\n  --buncss-light: ;\n  --buncss-dark: initial;\n  color-scheme: dark;\n}\n\n[data-liquid-film] [data-film-instrument] :-webkit-any(.graph-layer-controls, .graph-know, .graph-note) {\n  background-color: #0a0a0a47;\n  border-color: #ffffff21;\n}\n\n[data-liquid-film] [data-film-instrument] :-moz-any(.graph-layer-controls, .graph-know, .graph-note) {\n  background-color: #0a0a0a47;\n  border-color: #ffffff21;\n}\n\n[data-liquid-film] [data-film-instrument] :is(.graph-layer-controls, .graph-know, .graph-note) {\n  background-color: #0a0a0a47;\n  border-color: #ffffff21;\n}\n\n[data-liquid-film] [data-film-instrument] .knowledge-authority-controls :-webkit-any(input[type=\"range\"], input[type=\"checkbox\"]) {\n  accent-color: #60d995;\n}\n\n[data-liquid-film] [data-film-instrument] .knowledge-authority-controls :-moz-any(input[type=\"range\"], input[type=\"checkbox\"]) {\n  accent-color: #60d995;\n}\n\n[data-liquid-film] [data-film-instrument] .knowledge-authority-controls :is(input[type=\"range\"], input[type=\"checkbox\"]) {\n  accent-color: #60d995;\n}\n\n[data-liquid-film] [data-film-instrument] .knowledge-authority-controls select {\n  color: #f1f7fa;\n  background: #0c0c0c85;\n  border-color: #ffffff2b;\n  box-shadow: inset 0 1px 2px #0003, 0 1px #ffffff0a;\n}\n\n[data-liquid-film] [data-testid=\"home-creative-inspector\"] .overflow-y-auto:has(.home-slide) {\n  background-image: linear-gradient(90deg, #09090985 36px, #0000 66px 82px, #0909098c 128px) !important;\n}\n\n[data-liquid-film] [data-testid=\"workspace-chat-resize-handle\"]:focus-visible {\n  outline: 2px solid #98f3bd;\n}\n\n[data-liquid-film] [data-testid=\"main-chat-agent-builder-divider\"] {\n  border-color: var(--workspace-rule) !important;\n  background: #0f0f0fc7 !important;\n}\n\n[data-liquid-film] [data-testid=\"workspace-companion-region\"] {\n  background: var(--workspace-base) !important;\n  border-left: 0 !important;\n}\n\n[data-liquid-film] .trading-workspace {\n  background: var(--workspace-base) !important;\n}\n\n[data-liquid-film] .trading-workspace > header.trading-toolbar {\n  background: var(--workspace-panel) !important;\n  border-color: var(--workspace-rule) !important;\n}\n\n[data-liquid-film] .analyst-research {\n  --research-bg: var(--workspace-base);\n  --research-panel: var(--workspace-panel);\n  --research-line: var(--workspace-rule);\n}\n\n[data-liquid-film] .kronos-panel, [data-liquid-film] .quant-optimization .lab-axis-layout, [data-liquid-film] .quant-optimization svg:not(.surface-plot), [data-liquid-film] .quant-optimization .lab-split > .lab-surface, [data-liquid-film] .options-table-wrap, [data-liquid-film] .options-contract, [data-liquid-film] .options-dashboard-section, [data-liquid-film] .portfolio-overview > section, [data-liquid-film] .portfolio-plans, [data-liquid-film] .portfolio-exposure, [data-liquid-film] .options-workbench.studio {\n  background: var(--workspace-base);\n}\n\n[data-liquid-film] .quant-optimization .lab-surface figcaption {\n  background: none;\n}\n\n[data-liquid-film] .quant-optimization .lab-hover-readout, [data-liquid-film] .quant-optimization .surface-count, [data-liquid-film] .quant-optimization .surface-readout, [data-liquid-film] .kronos-panel .forecast-hover, [data-liquid-film] .kronos-panel .forecast-profile-status, [data-liquid-film] .quant-optimization .legend-range i > span {\n  background: #101010e6;\n}\n\n[data-liquid-film] .quant-optimization .lab-results thead th, [data-liquid-film] .quant-optimization .lab-results tr.receipt-group, [data-liquid-film] .quant-optimization .lab-results tbody tr:not([aria-selected=\"true\"]):not(:hover):not(.receipt-group) {\n  background: var(--workspace-base);\n}\n\n[data-liquid-film] .quant-optimization .lab-results .receipt-matrix thead th, [data-liquid-film] .quant-optimization .surface-scale i b, [data-liquid-film] .quant-optimization .lab-results .receipt-group td:first-child, [data-liquid-film] .quant-optimization .receipt-range, [data-liquid-film] .quant-optimization .receipt-range input, [data-liquid-film] .kronos-panel .wb-model-sort, [data-liquid-film] .kronos-panel .wb-results thead th, [data-liquid-film] .options-table thead th, [data-liquid-film] .studio .studio-legs button, [data-liquid-film] .research-picker, [data-liquid-film] .research-chip:not([aria-pressed=\"true\"]), [data-liquid-film] .studio-header, [data-liquid-film] .studio-summary {\n  background: var(--workspace-panel);\n}\n\n[data-liquid-film] .kronos-panel :-webkit-any(select, input, button):not([aria-pressed=\"true\"]) {\n  background: var(--workspace-panel);\n}\n\n[data-liquid-film] .kronos-panel :-moz-any(select, input, button):not([aria-pressed=\"true\"]) {\n  background: var(--workspace-panel);\n}\n\n[data-liquid-film] .kronos-panel :is(select, input, button):not([aria-pressed=\"true\"]) {\n  background: var(--workspace-panel);\n}\n\n[data-liquid-film] .options-workbench.studio :-webkit-any(select, input:not(:-webkit-any([type=\"checkbox\"], [type=\"range\"]))) {\n  background: var(--workspace-panel);\n}\n\n[data-liquid-film] .options-workbench.studio :-moz-any(select, input:not(:-moz-any([type=\"checkbox\"], [type=\"range\"]))) {\n  background: var(--workspace-panel);\n}\n\n[data-liquid-film] .options-workbench.studio :is(select, input:not(:is([type=\"checkbox\"], [type=\"range\"]))) {\n  background: var(--workspace-panel);\n}\n\n[data-liquid-film] .studio :-webkit-any(.studio-chain, .studio-matrix) th:not([data-active=\"true\"]) {\n  background: var(--workspace-panel);\n}\n\n[data-liquid-film] .studio :-moz-any(.studio-chain, .studio-matrix) th:not([data-active=\"true\"]) {\n  background: var(--workspace-panel);\n}\n\n[data-liquid-film] .studio :is(.studio-chain, .studio-matrix) th:not([data-active=\"true\"]) {\n  background: var(--workspace-panel);\n}\n\n[data-liquid-film] .studio-plot {\n  background-color: var(--workspace-base);\n}\n\n[data-liquid-film] .options-workbench.studio {\n  --glass: #181818f5;\n  --rim: var(--workspace-rule);\n}\n\n[data-liquid-film][data-reduce-transparency] {\n  --film-illustration: #2b2b2b !important;\n  --main-material: #1f1f1f !important;\n  --main-filter: none !important;\n  --inspector-material: #1f1f1f !important;\n  --inspector-filter: none !important;\n  --paper-tools: #2b2b2b !important;\n  --paper-filter: none !important;\n}\n\n@supports  not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {\n  [data-liquid-film] {\n    --main-material: #1f1f1f !important;\n    --inspector-material: #1f1f1f !important;\n    --film-illustration: #2b2b2b !important;\n    --paper-tools: #2b2b2b !important;\n  }\n}\n\n@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {\n  [data-liquid-film] {\n    --film-illustration: #2b2b2b !important;\n    --main-material: #1f1f1f !important;\n    --main-filter: none !important;\n    --inspector-material: #1f1f1f !important;\n    --inspector-filter: none !important;\n    --paper-tools: #2b2b2b !important;\n    --paper-filter: none !important;\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  [data-liquid-film] :-webkit-any([data-film-instrument], [data-wall-grip], [data-testid=\"workspace-large-region\"], [data-testid=\"workspace-chat-resize-handle\"]) {\n    transition: none !important;\n  }\n\n  [data-liquid-film] :-moz-any([data-film-instrument], [data-wall-grip], [data-testid=\"workspace-large-region\"], [data-testid=\"workspace-chat-resize-handle\"]) {\n    transition: none !important;\n  }\n\n  [data-liquid-film] :is([data-film-instrument], [data-wall-grip], [data-testid=\"workspace-large-region\"], [data-testid=\"workspace-chat-resize-handle\"]) {\n    transition: none !important;\n  }\n}\n\n/* src/codeforest/editor.css */\n.dg-inspector-drawer-body {\n  container-type: inline-size;\n}\n\n.cf-expand {\n  position: absolute;\n  z-index: 6;\n  color: #bde5d7;\n  cursor: pointer;\n  font: 13px / 16px var(--dg-sans);\n  background: none;\n  border: none;\n  height: 18px;\n  padding: 0 5px;\n  top: 1px;\n  right: 11px;\n}\n\n.cf-editor, .cf-wiki {\n  color: #e2eceb;\n  container-type: inline-size;\n  min-width: 0;\n  max-width: 100%;\n}\n\n.cf-edit-tools, .cf-drafts {\n  display: flex;\n  flex-wrap: wrap;\n  align-items:  center;\n  gap: 2px 5px;\n  padding: 3px 0;\n}\n\n.cf-edit-tools button, .cf-edit-tools a, .cf-drafts button {\n  cursor: pointer;\n  color: inherit;\n  font: 11px / 17px var(--dg-sans);\n  text-decoration: none;\n  background: none;\n  border: none;\n  padding: 0 2px;\n}\n\n.cf-edit-tools button[aria-pressed=\"true\"], .cf-edit-tools button:hover, .cf-edit-tools a:hover {\n  color: #8af0bb;\n}\n\n.cf-edit-tools button:disabled {\n  opacity: .56;\n  cursor: default;\n}\n\n.cf-drafts {\n  overflow: auto;\n  color: #efca87;\n  flex: none;\n  max-height: 44px;\n}\n\n.cf-edit-path, .cf-edit-tools .cf-edit-path {\n  white-space: normal;\n  overflow-wrap: anywhere;\n  color: #a4ddc6;\n  text-align: left;\n  font: 11px / 16px ui-monospace, monospace;\n}\n\n.cf-monaco {\n  text-shadow: none;\n  overflow: hidden;\n  position: relative;\n  backdrop-filter: blur(16px) saturate(108%);\n  -webkit-backdrop-filter: blur(16px) saturate(108%);\n  background: #0b0e12b8;\n  border-radius: 7px;\n  width: 100%;\n  min-width: 0;\n  height: clamp(225px, 47vh, 600px);\n  box-shadow: inset 0 0 0 1px #a6e6c114;\n}\n\n.cf-monaco .monaco-editor, .cf-monaco .monaco-editor-background, .cf-monaco .monaco-editor .margin {\n  background: none !important;\n}\n\n.cf-monaco .monaco-editor input, .cf-monaco .monaco-editor textarea {\n  letter-spacing: normal;\n}\n\n.cf-monaco .cf-definition {\n  background: #7ceeb926;\n}\n\n.cf-edit-split {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr);\n  gap: 9px;\n}\n\n.cf-preview-md {\n  overflow: auto;\n  min-width: 0;\n  max-height: 60vh;\n  font-size: 14px;\n}\n\n@container (width >= 690px) {\n  .cf-edit-split.with-preview {\n    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);\n  }\n}\n\n@container (width >= 460px) {\n  .cf-monaco {\n    height: clamp(260px, 56vh, 700px);\n  }\n}\n\n.cf-reader {\n  overflow: auto;\n  scrollbar-width: thin;\n  scrollbar-color: #65958544 transparent;\n  overflow-wrap: anywhere;\n  max-height: clamp(230px, 65vh, 1200px);\n}\n\n.cf-prose {\n  line-height: 1.62;\n  font-size: inherit;\n  color: #e1efec;\n  max-width: 74ch;\n  margin: 0 auto;\n  padding: 0 6px 8px 1px;\n}\n\n.cf-prose h1, .cf-prose h2, .cf-prose h3, .cf-prose h4 {\n  color: #a6f2d2;\n  letter-spacing: -.015em;\n  margin: 1.1em 0 .4em;\n  font-weight: 600;\n  line-height: 1.25;\n}\n\n.cf-prose h1 {\n  font-size: 1.48em;\n}\n\n.cf-prose h2 {\n  font-size: 1.22em;\n}\n\n.cf-prose h3 {\n  font-size: 1.06em;\n}\n\n.cf-prose :-webkit-any(p, ul, ol, pre, table, blockquote) {\n  margin: .65em 0;\n}\n\n.cf-prose :-moz-any(p, ul, ol, pre, table, blockquote) {\n  margin: .65em 0;\n}\n\n.cf-prose :is(p, ul, ol, pre, table, blockquote) {\n  margin: .65em 0;\n}\n\n.cf-prose ul, .cf-prose ol {\n  padding-left: 1.45em;\n}\n\n.cf-prose code, .cf-prose pre, .cf-test-evidence pre {\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n  background: #030f154d;\n  font: .92em / 1.48 ui-monospace, monospace;\n}\n\n.cf-prose pre {\n  padding: 8px;\n}\n\n.cf-prose blockquote {\n  border-left: 2px solid #7ddec0;\n  padding-left: 1em;\n}\n\n.cf-prose img {\n  max-width: 100%;\n}\n\n.cf-prose table {\n  display: block;\n  overflow: auto;\n  border-collapse: collapse;\n}\n\n.cf-prose :-webkit-any(td, th) {\n  border-bottom: 1px solid #d2e8e426;\n  padding: 4px 9px;\n}\n\n.cf-prose :-moz-any(td, th) {\n  border-bottom: 1px solid #d2e8e426;\n  padding: 4px 9px;\n}\n\n.cf-prose :is(td, th) {\n  border-bottom: 1px solid #d2e8e426;\n  padding: 4px 9px;\n}\n\n.cf-prose a {\n  color: #a9e8db;\n  text-underline-offset: 3px;\n}\n\n.cf-prose a:hover {\n  color: #fff;\n}\n\n.cf-chapter + .cf-chapter {\n  border-top: 1px solid #bef2da33;\n  margin-top: 1.7em;\n  padding-top: 1em;\n}\n\n.cf-wiki .cf-line select, .cf-wiki .cf-line input {\n  flex: 1;\n  min-width: 0;\n  max-width: 100%;\n}\n\n.cf-inspector-editor {\n  display: flex;\n  color: #e2eceb;\n  flex-direction: column;\n  width: 100%;\n  min-width: 0;\n}\n\n.cf-inspector-editor .cf-editor-head {\n  display: flex;\n  border-bottom: 1px solid #a6e6c114;\n  align-items:  center;\n  gap: 6px;\n  min-width: 0;\n  min-height: 27px;\n  margin-bottom: 4px;\n}\n\n.cf-editor-title {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  color: var(--dg-muted);\n  font: 11px / 27px var(--dg-mono);\n  flex: auto;\n  min-width: 0;\n}\n\n.cf-editor-state {\n  color: #8d9993;\n  font: 9.5px / 27px var(--dg-mono);\n  letter-spacing: .02em;\n  flex: none;\n}\n\n.cf-editor-edit {\n  color: var(--dg-mint);\n  cursor: pointer;\n  font: 10px / 21px var(--dg-mono);\n  background: #10221c57;\n  border: 1px solid #a6e6c13d;\n  border-radius: 5px;\n  flex: none;\n  padding: 0 6px;\n}\n\n.cf-editor-edit:hover {\n  background: #a6e6c11a;\n  border-color: #a6e6c166;\n}\n\n.cf-editor-edit:focus-visible {\n  outline: 1px solid var(--dg-teal);\n  outline-offset: 1px;\n}\n\n.cf-editor-menu {\n  position: relative;\n  flex: none;\n}\n\n.cf-editor-menu > summary {\n  display: flex;\n  list-style: none;\n  color: var(--dg-muted);\n  cursor: pointer;\n  font: 15px / 24px var(--dg-mono);\n  border-radius: 5px;\n  justify-content: center;\n  align-items:  center;\n  width: 24px;\n  height: 24px;\n}\n\n.cf-editor-menu > summary::-webkit-details-marker {\n  display: none;\n}\n\n.cf-editor-menu > summary:hover, .cf-editor-menu[open] > summary {\n  color: var(--dg-text);\n  background: #a6e6c112;\n}\n\n.cf-editor-menu > .cf-edit-tools {\n  position: absolute;\n  z-index: 10;\n  display: grid;\n  grid-template-columns: max-content max-content max-content;\n  background: #0b0e12f7;\n  border: 1px solid #a6e6c11f;\n  border-radius: 7px;\n  gap: 2px 7px;\n  width: max-content;\n  max-width: min(78vw, 260px);\n  padding: 6px 8px;\n  top: 27px;\n  right: 0;\n  box-shadow: 0 8px 24px #00000047;\n}\n\n.cf-editor-menu > .cf-edit-tools button, .cf-editor-menu > .cf-edit-tools a {\n  text-align: left;\n  border-radius: 4px;\n  padding: 2px 3px;\n}\n\n.cf-editor-menu > .cf-edit-tools button:hover:not(:disabled), .cf-editor-menu > .cf-edit-tools a:hover {\n  background: #a6e6c112;\n}\n\n.cf-editor-back {\n  color: var(--dg-muted);\n  cursor: pointer;\n  font: 14px / 24px var(--dg-mono);\n  background: none;\n  border: 0;\n  border-radius: 5px;\n  flex: none;\n  width: 24px;\n  height: 24px;\n  padding: 0;\n}\n\n.cf-editor-back:hover:not(:disabled) {\n  color: var(--dg-text);\n  background: #a6e6c112;\n}\n\n.cf-editor-back:disabled {\n  opacity: .5;\n  cursor: default;\n}\n\n.cf-object > .cf-line > [data-wall-grip] {\n  margin-left: auto;\n}\n\n.cf-inspector-editor .cf-monaco {\n  background: #0b0e12b8;\n  height: clamp(150px, 24vh, 260px);\n  box-shadow: inset 0 0 0 1px #a6e6c114;\n}\n\n.cf-inspector-editor.is-wide .cf-monaco {\n  height: clamp(280px, 56vh, 700px);\n}\n\n.cf-inspector-editor .cf-preview-md {\n  max-height: 60vh;\n  padding: 0 12px;\n}\n\n.dg-inspector-drawer-body:has(.cf-inspector-editor) {\n  display: flex;\n  flex-direction: column;\n}\n\n.dg-inspector-drawer-body:has(.cf-inspector-editor) > #cf-panel {\n  display: flex;\n  flex-direction: column;\n  flex: auto;\n  min-height: 0;\n}\n\n.dg-inspector-drawer-body:has(.cf-inspector-editor) > #cf-panel > .cf-object {\n  display: flex;\n  flex-direction: column;\n  flex: auto;\n  min-height: 0;\n}\n\n.dg-inspector-drawer-body .cf-inspector-editor {\n  flex: auto;\n  min-height: 0;\n}\n\n.dg-inspector-drawer-body .cf-inspector-editor .cf-edit-split {\n  grid-template-rows: minmax(0, 1fr);\n  flex: auto;\n  min-height: 0;\n}\n\n.dg-inspector-drawer-body .cf-inspector-editor .cf-monaco {\n  background: linear-gradient(#0b0e1247, #0b0e1247), var(--inspector-material, #0b0e12b8);\n  backdrop-filter: var(--inspector-filter, blur(8px) saturate(108%));\n  -webkit-backdrop-filter: var(--inspector-filter, blur(8px) saturate(108%));\n  flex: auto;\n  height: auto;\n  min-height: 150px;\n}\n";
 window.__ModuleLoader__.load({
   id: "@codeforest/react-surface",
   factory: (require) => {
@@ -424,14 +424,14 @@ window.__ModuleLoader__.load({
     });
     
     // integrations/dsh/src/client/index.tsx
-    var import_react23 = require("react");
+    var import_react21 = require("react");
     
     // integrations/dsh/src/client/surface-root.tsx
-    var import_react22 = require("react");
+    var import_react20 = require("react");
     var import_react_dom = require("react-dom");
     
-    // src/codeforest/CoderReview.tsx
-    var import_react = require("react");
+    // src/codeforest/CodeForestApp.tsx
+    var import_react19 = require("react");
     
     // src/codeforest/api.ts
     var host;
@@ -481,585 +481,6 @@ window.__ModuleLoader__.load({
       return response.json();
     }
     var enc = encodeURIComponent;
-    
-    // src/codeforest/CoderReview.tsx
-    var jsx_runtime = require("react/jsx-runtime");
-    var reasonText = {
-      dsh_bridge_unavailable: "Open DeepSeek Harness so CodeForest can reach its session bridge.",
-      open_codeforest_in_session: "Open the CodeForest panel in the DeepSeek session for this repository.",
-      multiple_open_sessions: "More than one CodeForest panel is open for this repository.",
-      no_session_for_repository: "No DeepSeek session is open for this repository.",
-      session_unavailable: "The DeepSeek session is not available."
-    };
-    function useCoder(view, enabled) {
-      const [coder, set] = import_react.useState(null);
-      const [status, setStatus] = import_react.useState("checking");
-      const [error, setError] = import_react.useState("");
-      const [tick, update] = import_react.useState(0);
-      import_react.useEffect(() => {
-        let active = true;
-        if (!enabled) {
-          set(null);
-          setStatus("unavailable");
-          return;
-        }
-        setStatus((old) => old === "ready" ? old : "checking");
-        const poll = async () => {
-          let next = null;
-          try {
-            const response = await fetch(apiUrl("/api/codeforest/connected-coder"), {
-              method: "POST",
-              headers: { "content-type": "application/json", "x-codeforest-view": view },
-              body: JSON.stringify({ action: "status" })
-            });
-            const data = await response.json();
-            if (!response.ok)
-              throw Error(data.error || "Connection unavailable");
-            next = data.coder || null;
-            if (active) {
-              setStatus(next ? "ready" : "offline");
-              setError("");
-              set((old) => JSON.stringify(old) === JSON.stringify(next) ? old : next);
-            }
-          } catch (e) {
-            if (active) {
-              set(null);
-              setStatus("unavailable");
-              setError(e.message);
-            }
-          }
-        };
-        poll();
-        return () => {
-          active = false;
-        };
-      }, [view, enabled, tick]);
-      return { coder, error, status, enabled, retry: () => update((x) => x + 1) };
-    }
-    function useReviewAssignment(root, enabled) {
-      const [assignment, setAssignment] = import_react.useState(null);
-      import_react.useEffect(() => {
-        let active = true;
-        if (!enabled || !root) {
-          setAssignment(null);
-          return;
-        }
-        setAssignment(null);
-        const poll = async () => {
-          try {
-            let value;
-            if (workspaceHost()) {
-              value = await apiGet("/api/codeforest/review-assignment");
-            } else {
-              const response = await fetch(apiUrl("/api/codeforest/mcp"), {
-                method: "POST",
-                headers: { "content-type": "application/json" },
-                body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "review_assignment", arguments: { repo: root } } })
-              });
-              const payload = await response.json();
-              const result = payload?.result;
-              if (!response.ok || !result || result.isError)
-                throw Error(String(result?.content?.[0]?.text || payload?.error || "review_unavailable"));
-              value = JSON.parse(result.content?.[0]?.text || "{}");
-            }
-            const next = value?.available ? value.assignment : null;
-            if (active)
-              setAssignment((old) => JSON.stringify(old) === JSON.stringify(next) ? old : next);
-          } catch {}
-        };
-        poll();
-        return () => {
-          active = false;
-        };
-      }, [root, enabled]);
-      return assignment;
-    }
-    function shortSha(value) {
-      return value ? value.slice(0, 10) : "working tree";
-    }
-    function CoderReview({ connection, children }) {
-      const { coder, error, status } = connection;
-      const ready = coder?.state === "ready";
-      const review = coder?.review || null;
-      const goal = coder?.goal?.goal || null;
-      const objective = review?.goal?.objective?.split(`
-    `).find(Boolean) || goal?.objective?.split(`
-    `).find(Boolean) || "";
-      const label = ready ? `DeepSeek connected · ${coder?.title || coder?.threadId?.slice(-8) || "open session"}` : status === "checking" ? "Checking DeepSeek connection…" : status === "offline" ? "No connected DeepSeek session" : status === "unavailable" ? "DeepSeek connection unavailable" : "DeepSeek unavailable";
-      return /* @__PURE__ */ jsx_runtime.jsxs("details", {
-        className: "cf-access",
-        open: true,
-        children: [
-          /* @__PURE__ */ jsx_runtime.jsx("summary", {
-            children: "Connections"
-          }),
-          /* @__PURE__ */ jsx_runtime.jsx("div", {
-            className: ready ? "cf-counts" : "cf-amber",
-            role: "status",
-            children: label
-          }),
-          !coder && status !== "checking" && /* @__PURE__ */ jsx_runtime.jsxs("p", {
-            children: [
-              !connection.enabled ? "Open the local CodeForest workspace for Agent connection details." : status === "offline" ? "Choose a connected repository below or pair this checkout with CodeForest." : "The local provider could not be reached.",
-              connection.enabled && /* @__PURE__ */ jsx_runtime.jsxs(jsx_runtime.Fragment, {
-                children: [
-                  " ",
-                  /* @__PURE__ */ jsx_runtime.jsx("button", {
-                    className: "dg-inline-button",
-                    onClick: connection.retry,
-                    children: "Retry"
-                  })
-                ]
-              })
-            ]
-          }),
-          coder && /* @__PURE__ */ jsx_runtime.jsxs(jsx_runtime.Fragment, {
-            children: [
-              ready ? /* @__PURE__ */ jsx_runtime.jsx("p", {
-                children: /* @__PURE__ */ jsx_runtime.jsxs("small", {
-                  children: [
-                    coder.label,
-                    " · ",
-                    coder.model || "model not reported",
-                    " · ",
-                    coder.active ? "running" : "idle",
-                    goal ? ` · Goal ${goal.phase} rev ${goal.revision}` : ""
-                  ]
-                })
-              }) : /* @__PURE__ */ jsx_runtime.jsx("p", {
-                children: reasonText[coder.reason || ""] || coder.reason || "The DeepSeek session is not ready."
-              }),
-              review ? /* @__PURE__ */ jsx_runtime.jsxs("section", {
-                "aria-label": "Codex review handoff",
-                className: "cf-review-handoff",
-                children: [
-                  /* @__PURE__ */ jsx_runtime.jsx("strong", {
-                    children: "Codex review ready"
-                  }),
-                  objective && /* @__PURE__ */ jsx_runtime.jsx("p", {
-                    children: objective
-                  }),
-                  /* @__PURE__ */ jsx_runtime.jsxs("small", {
-                    children: [
-                      review.baseline?.head ? shortSha(review.baseline.head) : "starting commit missing",
-                      review.final?.headChanged ? " → " + shortSha(review.final?.head) : "",
-                      review.final?.head ? "" : " · final commit missing",
-                      " · ",
-                      review.verification?.state === "recorded" ? review.verification.summary ? `${review.verification.summary.passed} passed · ${review.verification.summary.failed} failed` : review.verification.outcome === "failed" ? "Test run failed" : "Test run recorded" : "No test evidence recorded"
-                    ]
-                  }),
-                  review.missingEvidence?.length ? /* @__PURE__ */ jsx_runtime.jsxs("small", {
-                    children: [
-                      "Missing evidence: ",
-                      review.missingEvidence.map((item) => item.replaceAll("_", " ")).join(" · ")
-                    ]
-                  }) : null,
-                  /* @__PURE__ */ jsx_runtime.jsx("p", {
-                    children: "Open Codex in this repository and say:"
-                  }),
-                  /* @__PURE__ */ jsx_runtime.jsx("code", {
-                    className: "cf-review-pickup",
-                    children: "Use CodeForest MCP. Pick up the latest completed Goal review for this repository."
-                  })
-                ]
-              }) : /* @__PURE__ */ jsx_runtime.jsx("small", {
-                children: "No completed DeepSeek task is waiting for Codex review."
-              })
-            ]
-          }),
-          error && /* @__PURE__ */ jsx_runtime.jsx("p", {
-            role: "alert",
-            children: error
-          }),
-          children
-        ]
-      });
-    }
-    
-    // src/codeforest/NativeGoal.tsx
-    var import_react2 = require("react");
-    var jsx_runtime2 = require("react/jsx-runtime");
-    var STORAGE_PREFIX = "codeforest.goal-selection.v1:";
-    var PHASES = {
-      active: "Active",
-      paused: "Paused",
-      blocked: "Blocked",
-      complete: "Complete"
-    };
-    var TODO_STATUS = {
-      pending: "Pending",
-      in_progress: "In progress",
-      completed: "Completed"
-    };
-    function uniqueSorted(values) {
-      return [...new Set(values)].filter(Boolean).sort();
-    }
-    function normalizeGoalSelection(selection) {
-      return {
-        files: uniqueSorted(selection.files),
-        tests: uniqueSorted(selection.tests),
-        entities: uniqueSorted(selection.entities)
-      };
-    }
-    function goalSelectionKey(sessionId, goalId) {
-      return STORAGE_PREFIX + sessionId + ":" + goalId;
-    }
-    function planSelectionKey(sessionId, root) {
-      return STORAGE_PREFIX + "plan:" + sessionId + ":" + (root || "");
-    }
-    function browserStorage() {
-      try {
-        return globalThis.localStorage;
-      } catch {
-        return;
-      }
-    }
-    function readGoalSelection(key, storage = browserStorage()) {
-      try {
-        const raw = storage?.getItem(key);
-        if (!raw)
-          return null;
-        const value = JSON.parse(raw);
-        if (!Array.isArray(value.files) || !Array.isArray(value.tests) || !Array.isArray(value.entities) || typeof value.capturedAt !== "number" || [...value.files, ...value.tests, ...value.entities].some((part) => typeof part !== "string"))
-          return null;
-        return {
-          files: uniqueSorted(value.files),
-          tests: uniqueSorted(value.tests),
-          entities: uniqueSorted(value.entities),
-          capturedAt: value.capturedAt,
-          ...typeof value.repo === "string" ? { repo: value.repo } : {},
-          ...typeof value.branch === "string" ? { branch: value.branch } : {},
-          ...typeof value.head === "string" ? { head: value.head } : {}
-        };
-      } catch {
-        return null;
-      }
-    }
-    function sameGoalSelection(left, right) {
-      const a = normalizeGoalSelection(left);
-      const b = normalizeGoalSelection(right);
-      return JSON.stringify(a) === JSON.stringify(b);
-    }
-    function NativeGoal({ goal, todos, selection, sessionId, root, branch, head, hasPlan = false, changedFiles = [], inspectedFiles = [], verification = {}, onOpen }) {
-      const current = normalizeGoalSelection(selection);
-      const signature = JSON.stringify(current);
-      const session = sessionId || "local";
-      const goalKey = goal ? goalSelectionKey(session, goal.goal.id) : "";
-      const planKey = planSelectionKey(session, root);
-      const [linked, setLinked] = import_react2.useState(null);
-      import_react2.useEffect(() => {
-        const next = JSON.parse(signature);
-        const storage = browserStorage();
-        const hasSelection = next.files.length > 0 || next.tests.length > 0 || next.entities.length > 0;
-        if (goal) {
-          const stored = readGoalSelection(goalKey);
-          if (stored) {
-            setLinked(stored);
-            return;
-          }
-          const opening = readGoalSelection(planKey);
-          if (opening) {
-            try {
-              storage?.setItem(goalKey, JSON.stringify(opening));
-            } catch {}
-            setLinked(opening);
-            return;
-          }
-          if (!hasSelection) {
-            setLinked(null);
-            return;
-          }
-          const captured = { ...next, capturedAt: Date.now(), ...root ? { repo: root } : {}, ...branch ? { branch } : {}, ...head ? { head } : {} };
-          try {
-            storage?.setItem(goalKey, JSON.stringify(captured));
-          } catch {}
-          setLinked(captured);
-          return;
-        }
-        if (hasPlan && planKey && hasSelection) {
-          const stored = readGoalSelection(planKey);
-          if (stored) {
-            setLinked(stored);
-            return;
-          }
-          const captured = { ...next, capturedAt: Date.now(), ...root ? { repo: root } : {}, ...branch ? { branch } : {}, ...head ? { head } : {} };
-          try {
-            storage?.setItem(planKey, JSON.stringify(captured));
-          } catch {}
-          setLinked(captured);
-          return;
-        }
-        setLinked(null);
-      }, [sessionId, goalKey, planKey, goal, hasPlan, signature, root, branch, head]);
-      const stage = goal ? goal.goal.phase === "complete" ? "REVIEW" : "GOAL" : hasPlan ? "PLAN" : null;
-      if (!stage)
-        return null;
-      const items = todos || [];
-      const completed = items.filter((item) => item.status === "completed").length;
-      const active = items.filter((item) => item.status === "in_progress").length;
-      const pending = items.filter((item) => item.status === "pending").length;
-      const same = linked ? sameGoalSelection(linked, current) : false;
-      const startedWithGoal = linked && goal ? linked.capturedAt <= goal.createdAt + 60000 : false;
-      const selectionCount = linked ? linked.files.length + linked.tests.length : 0;
-      const changed = [...new Set(changedFiles)].sort();
-      const inspected = [...new Set(inspectedFiles)].sort();
-      const verificationSummary = ["passed", "failed", "running", "stale", "incomplete", "untested"].filter((status) => (verification[status] || 0) > 0).map((status) => `${verification[status]} ${status}`).join(" · ");
-      return /* @__PURE__ */ jsx_runtime2.jsx("section", {
-        className: "cf-native-goal",
-        "aria-label": "Goal",
-        "data-testid": "native-goal",
-        children: /* @__PURE__ */ jsx_runtime2.jsxs("div", {
-          className: "cf-native-goal-detail",
-          children: [
-            goal ? /* @__PURE__ */ jsx_runtime2.jsxs(jsx_runtime2.Fragment, {
-              children: [
-                /* @__PURE__ */ jsx_runtime2.jsxs("header", {
-                  children: [
-                    /* @__PURE__ */ jsx_runtime2.jsx("span", {
-                      className: "cf-native-goal-phase is-" + goal.goal.phase,
-                      children: PHASES[goal.goal.phase]
-                    }),
-                    /* @__PURE__ */ jsx_runtime2.jsx("strong", {
-                      children: "Goal"
-                    }),
-                    /* @__PURE__ */ jsx_runtime2.jsxs("small", {
-                      children: [
-                        goal.roundsStarted,
-                        " / ",
-                        goal.goal.maxGoalRounds,
-                        " ",
-                        goal.unit === "turns" ? "goal turns" : "goal rounds"
-                      ]
-                    })
-                  ]
-                }),
-                /* @__PURE__ */ jsx_runtime2.jsx("p", {
-                  className: "cf-native-goal-objective",
-                  children: goal.goal.objective
-                }),
-                goal.goal.blockedReason && /* @__PURE__ */ jsx_runtime2.jsxs("p", {
-                  className: "cf-native-goal-blocked",
-                  children: [
-                    /* @__PURE__ */ jsx_runtime2.jsx("strong", {
-                      children: goal.goal.blockedReason.code
-                    }),
-                    " ",
-                    goal.goal.blockedReason.message
-                  ]
-                }),
-                /* @__PURE__ */ jsx_runtime2.jsxs("div", {
-                  className: "cf-native-goal-todos",
-                  "aria-label": "Native TODO items",
-                  children: [
-                    /* @__PURE__ */ jsx_runtime2.jsxs("div", {
-                      children: [
-                        /* @__PURE__ */ jsx_runtime2.jsx("strong", {
-                          children: "Native TODOs"
-                        }),
-                        /* @__PURE__ */ jsx_runtime2.jsxs("small", {
-                          children: [
-                            completed,
-                            " completed · ",
-                            active,
-                            " in progress · ",
-                            pending,
-                            " pending"
-                          ]
-                        })
-                      ]
-                    }),
-                    items.length ? /* @__PURE__ */ jsx_runtime2.jsx("ul", {
-                      children: items.map((item, index) => /* @__PURE__ */ jsx_runtime2.jsxs("li", {
-                        "data-status": item.status,
-                        children: [
-                          /* @__PURE__ */ jsx_runtime2.jsx("span", {
-                            children: TODO_STATUS[item.status]
-                          }),
-                          item.content
-                        ]
-                      }, index))
-                    }) : /* @__PURE__ */ jsx_runtime2.jsx("small", {
-                      children: "No native TODO items recorded for this Goal."
-                    })
-                  ]
-                })
-              ]
-            }) : /* @__PURE__ */ jsx_runtime2.jsxs(jsx_runtime2.Fragment, {
-              children: [
-                /* @__PURE__ */ jsx_runtime2.jsxs("header", {
-                  children: [
-                    /* @__PURE__ */ jsx_runtime2.jsx("span", {
-                      className: "cf-native-goal-phase is-plan",
-                      children: "Goal draft"
-                    }),
-                    /* @__PURE__ */ jsx_runtime2.jsx("strong", {
-                      children: "Opening Goal scope"
-                    })
-                  ]
-                }),
-                /* @__PURE__ */ jsx_runtime2.jsx("p", {
-                  className: "cf-native-goal-objective",
-                  children: "This Goal draft becomes the native Harness Goal’s objective and initial scope when the Goal is created. It is not a separate approval path; CodeForest cannot create or advance the Harness Goal."
-                })
-              ]
-            }),
-            /* @__PURE__ */ jsx_runtime2.jsx("div", {
-              className: "cf-native-goal-link",
-              children: linked ? /* @__PURE__ */ jsx_runtime2.jsxs(jsx_runtime2.Fragment, {
-                children: [
-                  /* @__PURE__ */ jsx_runtime2.jsx("strong", {
-                    children: stage === "PLAN" ? "Opening Goal scope captured" : startedWithGoal ? "Code selection captured when this Goal began" : "First CodeForest selection observed for this Goal"
-                  }),
-                  /* @__PURE__ */ jsx_runtime2.jsxs("small", {
-                    children: [
-                      selectionCount,
-                      " files or tests · ",
-                      linked.entities.length,
-                      " entities · ",
-                      same ? "current checks match this captured selection" : "current checks differ from this captured selection"
-                    ]
-                  }),
-                  (linked.repo || linked.branch || linked.head) && /* @__PURE__ */ jsx_runtime2.jsxs("small", {
-                    className: "cf-native-goal-baseline",
-                    children: [
-                      "Opening baseline",
-                      linked.repo ? " · " + linked.repo : "",
-                      linked.branch ? " · branch " + linked.branch : "",
-                      linked.head ? " · " + linked.head.slice(0, 12) : ""
-                    ]
-                  }),
-                  selectionCount + linked.entities.length > 0 && /* @__PURE__ */ jsx_runtime2.jsxs("details", {
-                    children: [
-                      /* @__PURE__ */ jsx_runtime2.jsx("summary", {
-                        children: "Captured code scope"
-                      }),
-                      /* @__PURE__ */ jsx_runtime2.jsxs("ul", {
-                        children: [
-                          linked.files.map((file) => /* @__PURE__ */ jsx_runtime2.jsx("li", {
-                            children: /* @__PURE__ */ jsx_runtime2.jsx("button", {
-                              type: "button",
-                              className: "dg-inline-button cf-path",
-                              onClick: () => onOpen?.(file),
-                              children: file
-                            })
-                          }, "file:" + file)),
-                          linked.tests.map((file) => /* @__PURE__ */ jsx_runtime2.jsx("li", {
-                            children: /* @__PURE__ */ jsx_runtime2.jsxs("button", {
-                              type: "button",
-                              className: "dg-inline-button cf-path",
-                              onClick: () => onOpen?.(file),
-                              children: [
-                                file,
-                                " (test)"
-                              ]
-                            })
-                          }, "test:" + file)),
-                          linked.entities.map((entity) => /* @__PURE__ */ jsx_runtime2.jsx("li", {
-                            children: entity
-                          }, "entity:" + entity))
-                        ]
-                      })
-                    ]
-                  })
-                ]
-              }) : /* @__PURE__ */ jsx_runtime2.jsx("small", {
-                children: goal ? "No CodeForest selection has been linked to this Goal yet. Select files and tests to tie the opening selection to it." : "Select files and tests to capture the opening Goal draft."
-              })
-            }),
-            /* @__PURE__ */ jsx_runtime2.jsxs("div", {
-              className: "cf-native-goal-evidence",
-              "aria-label": "Live work evidence",
-              children: [
-                /* @__PURE__ */ jsx_runtime2.jsxs("div", {
-                  children: [
-                    /* @__PURE__ */ jsx_runtime2.jsx("strong", {
-                      children: "Live work evidence"
-                    }),
-                    /* @__PURE__ */ jsx_runtime2.jsx("small", {
-                      children: "observed, not inferred from TODO state"
-                    })
-                  ]
-                }),
-                /* @__PURE__ */ jsx_runtime2.jsxs("p", {
-                  children: [
-                    /* @__PURE__ */ jsx_runtime2.jsx("b", {
-                      children: "Working-tree changes"
-                    }),
-                    " · ",
-                    changed.length
-                  ]
-                }),
-                changed.length ? /* @__PURE__ */ jsx_runtime2.jsxs("details", {
-                  children: [
-                    /* @__PURE__ */ jsx_runtime2.jsxs("summary", {
-                      children: [
-                        changed.length,
-                        " changed files"
-                      ]
-                    }),
-                    /* @__PURE__ */ jsx_runtime2.jsx("ul", {
-                      children: changed.map((file) => /* @__PURE__ */ jsx_runtime2.jsx("li", {
-                        children: /* @__PURE__ */ jsx_runtime2.jsx("button", {
-                          type: "button",
-                          className: "dg-inline-button cf-path",
-                          onClick: () => onOpen?.(file),
-                          children: file
-                        })
-                      }, file))
-                    })
-                  ]
-                }) : /* @__PURE__ */ jsx_runtime2.jsx("small", {
-                  children: "No working-tree changes detected."
-                }),
-                /* @__PURE__ */ jsx_runtime2.jsxs("p", {
-                  children: [
-                    /* @__PURE__ */ jsx_runtime2.jsx("b", {
-                      children: "Inspected through CodeForest"
-                    }),
-                    " · ",
-                    inspected.length
-                  ]
-                }),
-                inspected.length ? /* @__PURE__ */ jsx_runtime2.jsxs("details", {
-                  children: [
-                    /* @__PURE__ */ jsx_runtime2.jsxs("summary", {
-                      children: [
-                        inspected.length,
-                        " inspected files"
-                      ]
-                    }),
-                    /* @__PURE__ */ jsx_runtime2.jsx("ul", {
-                      children: inspected.map((file) => /* @__PURE__ */ jsx_runtime2.jsx("li", {
-                        children: /* @__PURE__ */ jsx_runtime2.jsx("button", {
-                          type: "button",
-                          className: "dg-inline-button cf-path",
-                          onClick: () => onOpen?.(file),
-                          children: file
-                        })
-                      }, file))
-                    })
-                  ]
-                }) : /* @__PURE__ */ jsx_runtime2.jsx("small", {
-                  children: "No CodeForest inspections recorded in this view yet."
-                }),
-                /* @__PURE__ */ jsx_runtime2.jsxs("p", {
-                  children: [
-                    /* @__PURE__ */ jsx_runtime2.jsx("b", {
-                      children: "Verification"
-                    }),
-                    " · ",
-                    verificationSummary || "none observed yet"
-                  ]
-                })
-              ]
-            })
-          ]
-        })
-      });
-    }
-    
-    // src/codeforest/CodeForestApp.tsx
-    var import_react21 = require("react");
     
     // src/codeforest/theme.ts
     var CODE_GRAPH_PALETTE = Object.freeze({ green: "#60d995", emerald: "#2ba877", mint: "#98f3bd" });
@@ -1263,16 +684,12 @@ window.__ModuleLoader__.load({
           if (!nodes.has(source))
             continue;
           const mention = bundle.entities.find((e) => e.name === entity)?.docs.find((d) => d.file === entry.file) || entry;
-          const authored = mention.source === "authored-mention" || mention.source === "entity-page";
-          const description = authored ? "Explicit Entity reference" : "Text mention · possible relevance";
-          const relation = link(entry.kind === "skill" ? "skill" : "doc", source, id, description);
-          relation.category = authored ? "Authored" : "Text overlap";
+          const authored = mention.source !== "name-mention";
+          if (!authored)
+            continue;
+          const relation = link(entry.kind === "skill" ? "skill" : "doc", source, id, "Explicit Entity reference");
+          relation.category = "Authored";
           relation.evidence = [entry.file + (mention.lines?.length ? " · lines " + mention.lines.join(", ") : "")];
-          if (!authored) {
-            relation.spring_strength = 0.0006;
-            relation.line_dash = [1, 6];
-            relation.directional_arrow_length = 0;
-          }
           links.set(relation.id, relation);
         }
       }
@@ -1326,7 +743,7 @@ window.__ModuleLoader__.load({
     }
     
     // src/codeforest/GraphCanvas.tsx
-    var import_react3 = require("react");
+    var import_react = require("react");
     
     // node_modules/three/build/three.core.js
     var REVISION = "183";
@@ -16699,7 +16116,7 @@ window.__ModuleLoader__.load({
     }
     
     // src/codeforest/GraphCanvas.tsx
-    var jsx_runtime3 = require("react/jsx-runtime");
+    var jsx_runtime = require("react/jsx-runtime");
     function languageColorFor(file, colors) {
       const name = file.split("/").at(-1)?.toLowerCase() || "";
       if (/\.(?:md|mdx|markdown)$/.test(name))
@@ -17459,24 +16876,24 @@ window.__ModuleLoader__.load({
       } };
     }
     function GraphCanvas(props) {
-      const canvas = import_react3.useRef(null);
-      const latest = import_react3.useRef(props);
+      const canvas = import_react.useRef(null);
+      const latest = import_react.useRef(props);
       latest.current = props;
-      const instance = import_react3.useRef(null);
-      import_react3.useLayoutEffect(() => {
+      const instance = import_react.useRef(null);
+      import_react.useLayoutEffect(() => {
         instance.current = install(canvas.current, () => latest.current);
         return () => {
           instance.current?.dispose();
           instance.current = null;
         };
       }, []);
-      import_react3.useLayoutEffect(() => {
+      import_react.useLayoutEffect(() => {
         instance.current?.request();
       });
-      return /* @__PURE__ */ jsx_runtime3.jsx("div", {
+      return /* @__PURE__ */ jsx_runtime.jsx("div", {
         className: "dg-graph-host",
         "data-testid": "codeforest-graph-host",
-        children: /* @__PURE__ */ jsx_runtime3.jsx("canvas", {
+        children: /* @__PURE__ */ jsx_runtime.jsx("canvas", {
           ref: canvas,
           "aria-label": "CodeForest canvas",
           style: { width: "100%", height: "100%", touchAction: "none" }
@@ -17485,12 +16902,12 @@ window.__ModuleLoader__.load({
     }
     
     // src/codeforest/GraphNavigation.tsx
-    var import_react4 = require("react");
-    var jsx_runtime4 = require("react/jsx-runtime");
+    var import_react2 = require("react");
+    var jsx_runtime2 = require("react/jsx-runtime");
     function Orientation({ compass, go }) {
-      const [perspective, setPerspective] = import_react4.useState("");
-      const previous = import_react4.useRef("");
-      import_react4.useImperativeHandle(compass, () => ({ orient(matrix) {
+      const [perspective, setPerspective] = import_react2.useState("");
+      const previous = import_react2.useRef("");
+      import_react2.useImperativeHandle(compass, () => ({ orient(matrix) {
         const m = matrix.elements;
         const view = m[6] > 0.999 ? "top" : m[2] > 0.999 ? "side" : "";
         if (view !== previous.current) {
@@ -17498,19 +16915,19 @@ window.__ModuleLoader__.load({
           setPerspective(view);
         }
       } }), []);
-      return /* @__PURE__ */ jsx_runtime4.jsxs("div", {
+      return /* @__PURE__ */ jsx_runtime2.jsxs("div", {
         className: "knowledge-navigation-compass",
         role: "group",
         "aria-label": "Graph navigation controls",
         children: [
-          /* @__PURE__ */ jsx_runtime4.jsx("button", {
+          /* @__PURE__ */ jsx_runtime2.jsx("button", {
             type: "button",
             "data-position": "north",
             "aria-label": "Zoom in",
             onClick: () => go("in"),
             children: "+"
           }),
-          /* @__PURE__ */ jsx_runtime4.jsx("button", {
+          /* @__PURE__ */ jsx_runtime2.jsx("button", {
             type: "button",
             "data-position": "west",
             "aria-label": "Top",
@@ -17518,17 +16935,17 @@ window.__ModuleLoader__.load({
             onClick: () => go("top"),
             children: "T"
           }),
-          /* @__PURE__ */ jsx_runtime4.jsx("button", {
+          /* @__PURE__ */ jsx_runtime2.jsx("button", {
             type: "button",
             "data-position": "center",
             "aria-label": "Fit view",
             onClick: () => go("fit"),
-            children: /* @__PURE__ */ jsx_runtime4.jsx("span", {
+            children: /* @__PURE__ */ jsx_runtime2.jsx("span", {
               className: "knowledge-compass-fit",
               "aria-hidden": "true"
             })
           }),
-          /* @__PURE__ */ jsx_runtime4.jsx("button", {
+          /* @__PURE__ */ jsx_runtime2.jsx("button", {
             type: "button",
             "data-position": "east",
             "aria-label": "Side",
@@ -17537,7 +16954,7 @@ window.__ModuleLoader__.load({
             onClick: () => go("side"),
             children: "S"
           }),
-          /* @__PURE__ */ jsx_runtime4.jsx("button", {
+          /* @__PURE__ */ jsx_runtime2.jsx("button", {
             type: "button",
             "data-position": "south",
             "aria-label": "Zoom out",
@@ -17560,37 +16977,37 @@ window.__ModuleLoader__.load({
     }
     function InspectorRange({ value, update, maximum }) {
       const { strength, max, start, end, set, describe, title } = rangeValues(value, update, maximum);
-      return /* @__PURE__ */ jsx_runtime4.jsxs("div", {
+      return /* @__PURE__ */ jsx_runtime2.jsxs("div", {
         className: "cf-dual",
         role: "group",
         "aria-label": "Graph range",
         children: [
-          /* @__PURE__ */ jsx_runtime4.jsxs("div", {
+          /* @__PURE__ */ jsx_runtime2.jsxs("div", {
             className: "cf-range-label",
             children: [
-              /* @__PURE__ */ jsx_runtime4.jsxs("select", {
+              /* @__PURE__ */ jsx_runtime2.jsxs("select", {
                 "aria-label": "Range",
                 value: value.mode,
                 onChange: (event) => update({ mode: event.target.value, unrestricted: false }),
                 children: [
-                  /* @__PURE__ */ jsx_runtime4.jsx("option", {
+                  /* @__PURE__ */ jsx_runtime2.jsx("option", {
                     value: "depth",
                     children: "Depth"
                   }),
-                  /* @__PURE__ */ jsx_runtime4.jsx("option", {
+                  /* @__PURE__ */ jsx_runtime2.jsx("option", {
                     value: "strength",
                     children: "Strength"
                   }),
-                  /* @__PURE__ */ jsx_runtime4.jsx("option", {
+                  /* @__PURE__ */ jsx_runtime2.jsx("option", {
                     value: "impact",
                     children: "Impact"
                   })
                 ]
               }),
-              /* @__PURE__ */ jsx_runtime4.jsx("output", {
+              /* @__PURE__ */ jsx_runtime2.jsx("output", {
                 children: value.unrestricted ? "All" : describe(start) + " – " + describe(end)
               }),
-              /* @__PURE__ */ jsx_runtime4.jsx("button", {
+              /* @__PURE__ */ jsx_runtime2.jsx("button", {
                 type: "button",
                 className: "dg-inline-button",
                 onClick: () => update({ unrestricted: true }),
@@ -17598,11 +17015,11 @@ window.__ModuleLoader__.load({
               })
             ]
           }),
-          /* @__PURE__ */ jsx_runtime4.jsxs("div", {
+          /* @__PURE__ */ jsx_runtime2.jsxs("div", {
             className: "cf-bounds",
             style: { background: "linear-gradient(to right,#789a9e40 " + start / max * 100 + "%,#93eac1 " + start / max * 100 + "% " + end / max * 100 + "%,#789a9e40 " + end / max * 100 + "%)" },
             children: [
-              /* @__PURE__ */ jsx_runtime4.jsx("input", {
+              /* @__PURE__ */ jsx_runtime2.jsx("input", {
                 type: "range",
                 min: 0,
                 max,
@@ -17612,7 +17029,7 @@ window.__ModuleLoader__.load({
                 style: { zIndex: start === end && start > 0 ? 2 : 0 },
                 onChange: (e) => set(Math.min(strength ? max : max - 1, end, e.target.valueAsNumber), end)
               }),
-              /* @__PURE__ */ jsx_runtime4.jsx("input", {
+              /* @__PURE__ */ jsx_runtime2.jsx("input", {
                 type: "range",
                 min: 0,
                 max,
@@ -17628,28 +17045,28 @@ window.__ModuleLoader__.load({
     }
     function GraphNavigation({ compass, go, value, update, maximum, ticks }) {
       const { strength, max, start, end, set, top, describe, title } = rangeValues(value, update, maximum);
-      const drag = import_react4.useRef(null);
+      const drag = import_react2.useRef(null);
       const marks = [];
       for (let i = 0;i <= max; i += Math.max(1, Math.ceil(max / 100))) {
         const count = ticks.get(i) || 0;
-        marks.push(/* @__PURE__ */ jsx_runtime4.jsx("i", {
+        marks.push(/* @__PURE__ */ jsx_runtime2.jsx("i", {
           "data-activity": count ? "think" : "ordinary",
           className: count > 1 ? "active-tick" : undefined,
           style: { top: top(i) + "%" },
           title: describe(i) + (count ? " · " + count + " files" : "")
         }, i));
       }
-      return /* @__PURE__ */ jsx_runtime4.jsxs("div", {
+      return /* @__PURE__ */ jsx_runtime2.jsxs("div", {
         className: "knowledge-viewport-tools",
         "data-wall-grip": "",
         children: [
-          /* @__PURE__ */ jsx_runtime4.jsx("div", {
+          /* @__PURE__ */ jsx_runtime2.jsx("div", {
             className: "knowledge-range",
             role: "group",
             "aria-label": "Relationship range",
             title: title + " " + describe(start) + "–" + describe(end) + " · double-click to clear",
             onDoubleClick: () => update({ unrestricted: true }),
-            children: /* @__PURE__ */ jsx_runtime4.jsxs("div", {
+            children: /* @__PURE__ */ jsx_runtime2.jsxs("div", {
               className: "knowledge-range-track",
               onPointerDown: (e) => {
                 if (e.target !== e.currentTarget)
@@ -17672,12 +17089,12 @@ window.__ModuleLoader__.load({
                 drag.current = null;
               },
               children: [
-                /* @__PURE__ */ jsx_runtime4.jsxs("div", {
+                /* @__PURE__ */ jsx_runtime2.jsxs("div", {
                   className: "knowledge-range-ticks",
                   "aria-hidden": "true",
                   children: [
                     marks,
-                    /* @__PURE__ */ jsx_runtime4.jsx("span", {
+                    /* @__PURE__ */ jsx_runtime2.jsx("span", {
                       className: "knowledge-range-band",
                       style: { top: top(end) + "%", bottom: 100 - top(start) + "%" },
                       onPointerDown: (e) => {
@@ -17687,7 +17104,7 @@ window.__ModuleLoader__.load({
                     })
                   ]
                 }),
-                /* @__PURE__ */ jsx_runtime4.jsx("input", {
+                /* @__PURE__ */ jsx_runtime2.jsx("input", {
                   type: "range",
                   min: 0,
                   max,
@@ -17698,7 +17115,7 @@ window.__ModuleLoader__.load({
                   style: { zIndex: start === end && end > max / 2 ? 3 : 1 },
                   onChange: (e) => set(Math.min(strength ? max : max - 1, end, e.target.valueAsNumber), end)
                 }),
-                /* @__PURE__ */ jsx_runtime4.jsx("input", {
+                /* @__PURE__ */ jsx_runtime2.jsx("input", {
                   type: "range",
                   min: 0,
                   max,
@@ -17712,7 +17129,7 @@ window.__ModuleLoader__.load({
               ]
             })
           }),
-          /* @__PURE__ */ jsx_runtime4.jsx(Orientation, {
+          /* @__PURE__ */ jsx_runtime2.jsx(Orientation, {
             compass,
             go
           })
@@ -17865,23 +17282,23 @@ window.__ModuleLoader__.load({
     }
     
     // src/codeforest/ImpactPanel.tsx
-    var jsx_runtime5 = require("react/jsx-runtime");
+    var jsx_runtime3 = require("react/jsx-runtime");
     function ImpactPanel({ range, byId, states, path, failures, select, depth, onTests, bounds }) {
       const walk = range.impact;
       const implementations = [...range.implementations];
       const cases = [...range.tests].filter((id) => failures.has(byId.get(id)?.file || ""));
       const consumers = implementations.filter((id) => !range.anchors.has(id) && !range.direct.has(id));
       const count = (s) => implementations.filter((id) => (states[id] || "untested") === s).length;
-      const file = (id) => /* @__PURE__ */ jsx_runtime5.jsx("button", {
+      const file = (id) => /* @__PURE__ */ jsx_runtime3.jsx("button", {
         type: "button",
         className: "dg-inline-button cf-path",
         onClick: () => select(id),
         children: byId.get(id)?.file || byId.get(id)?.name
       }, id);
-      return /* @__PURE__ */ jsx_runtime5.jsxs("div", {
+      return /* @__PURE__ */ jsx_runtime3.jsxs("div", {
         className: "cf-impact",
         children: [
-          /* @__PURE__ */ jsx_runtime5.jsxs("div", {
+          /* @__PURE__ */ jsx_runtime3.jsxs("div", {
             children: [
               "Impact ",
               bounds[0],
@@ -17894,7 +17311,7 @@ window.__ModuleLoader__.load({
               " Entities"
             ]
           }),
-          /* @__PURE__ */ jsx_runtime5.jsxs("div", {
+          /* @__PURE__ */ jsx_runtime3.jsxs("div", {
             className: "cf-counts",
             children: [
               cases.length,
@@ -17905,10 +17322,10 @@ window.__ModuleLoader__.load({
               " possible consumers"
             ]
           }),
-          path.length > 0 && /* @__PURE__ */ jsx_runtime5.jsxs("details", {
+          path.length > 0 && /* @__PURE__ */ jsx_runtime3.jsxs("details", {
             open: true,
             children: [
-              /* @__PURE__ */ jsx_runtime5.jsxs("summary", {
+              /* @__PURE__ */ jsx_runtime3.jsxs("summary", {
                 children: [
                   "Why this file · ",
                   path.length,
@@ -17916,9 +17333,9 @@ window.__ModuleLoader__.load({
                 ]
               }),
               file(path[0].from),
-              path.map((s) => /* @__PURE__ */ jsx_runtime5.jsxs("div", {
+              path.map((s) => /* @__PURE__ */ jsx_runtime3.jsxs("div", {
                 children: [
-                  /* @__PURE__ */ jsx_runtime5.jsxs("small", {
+                  /* @__PURE__ */ jsx_runtime3.jsxs("small", {
                     title: s.evidence,
                     children: [
                       byId.get(s.from)?.kind === "test" ? "→" : "←",
@@ -17931,15 +17348,15 @@ window.__ModuleLoader__.load({
               }, s.to))
             ]
           }),
-          /* @__PURE__ */ jsx_runtime5.jsxs("details", {
+          /* @__PURE__ */ jsx_runtime3.jsxs("details", {
             children: [
-              /* @__PURE__ */ jsx_runtime5.jsxs("summary", {
+              /* @__PURE__ */ jsx_runtime3.jsxs("summary", {
                 children: [
                   "Evidence and depths · max ",
                   walk.max
                 ]
               }),
-              /* @__PURE__ */ jsx_runtime5.jsxs("div", {
+              /* @__PURE__ */ jsx_runtime3.jsxs("div", {
                 children: [
                   "Passing ",
                   count("passed"),
@@ -17951,13 +17368,13 @@ window.__ModuleLoader__.load({
                   count("untested")
                 ]
               }),
-              /* @__PURE__ */ jsx_runtime5.jsx("small", {
+              /* @__PURE__ */ jsx_runtime3.jsx("small", {
                 children: "Potential impact follows consumers. Only failing tests are confirmed failures."
               }),
               cases.map(file),
-              /* @__PURE__ */ jsx_runtime5.jsx("div", {
+              /* @__PURE__ */ jsx_runtime3.jsx("div", {
                 className: "cf-flags",
-                children: [...walk.levels].map(([d, n]) => /* @__PURE__ */ jsx_runtime5.jsxs("button", {
+                children: [...walk.levels].map(([d, n]) => /* @__PURE__ */ jsx_runtime3.jsxs("button", {
                   className: "dg-inline-button",
                   onClick: () => depth(d),
                   children: [
@@ -17968,20 +17385,20 @@ window.__ModuleLoader__.load({
                   ]
                 }, d))
               }),
-              /* @__PURE__ */ jsx_runtime5.jsx("div", {
+              /* @__PURE__ */ jsx_runtime3.jsx("div", {
                 children: [...range.entities].sort().join(" · ")
               }),
-              /* @__PURE__ */ jsx_runtime5.jsxs("details", {
+              /* @__PURE__ */ jsx_runtime3.jsxs("details", {
                 children: [
-                  /* @__PURE__ */ jsx_runtime5.jsx("summary", {
+                  /* @__PURE__ */ jsx_runtime3.jsx("summary", {
                     children: "Direct associations"
                   }),
                   [...range.direct].map(file)
                 ]
               }),
-              /* @__PURE__ */ jsx_runtime5.jsxs("details", {
+              /* @__PURE__ */ jsx_runtime3.jsxs("details", {
                 children: [
-                  /* @__PURE__ */ jsx_runtime5.jsx("summary", {
+                  /* @__PURE__ */ jsx_runtime3.jsx("summary", {
                     children: "Potential consumers"
                   }),
                   consumers.map(file)
@@ -17989,7 +17406,7 @@ window.__ModuleLoader__.load({
               })
             ]
           }),
-          /* @__PURE__ */ jsx_runtime5.jsxs("button", {
+          /* @__PURE__ */ jsx_runtime3.jsxs("button", {
             className: "dg-inline-button",
             onClick: onTests,
             children: [
@@ -18002,7 +17419,7 @@ window.__ModuleLoader__.load({
     }
     
     // src/codeforest/RepositoryEditor.tsx
-    var import_react5 = require("react");
+    var import_react3 = require("react");
     
     // src/codeforest/editorPalette.ts
     var MONACO_SYNTAX = {
@@ -18365,19 +17782,19 @@ window.__ModuleLoader__.load({
     }
     
     // src/codeforest/RepositoryEditor.tsx
-    var jsx_runtime6 = require("react/jsx-runtime");
+    var jsx_runtime4 = require("react/jsx-runtime");
     function RepositoryEditor({ ctx, file, line, end, preview, onReturn, onEdit, treeRevision = 0, readOnly = false, wide = false }) {
-      const saving = import_react5.useRef(false);
-      const host = import_react5.useRef(null), ed = import_react5.useRef(null);
-      const [busy, setBusy] = import_react5.useState(false), [error, setError] = import_react5.useState(""), [, setService] = import_react5.useState("");
-      const [size, font] = import_react5.useState(13), [wrap, toggle] = import_react5.useState(!!preview);
-      const [text, setText] = import_react5.useState(""), [dirty, mark] = import_react5.useState(false), [ready, setReady] = import_react5.useState(false);
-      const [, setPersistence] = import_react5.useState("");
-      const [notice, setNotice] = import_react5.useState("");
-      const [split, setSplit] = import_react5.useState(true);
-      const [revision, reload] = import_react5.useState(0);
-      const [external, setExternal] = import_react5.useState(null);
-      const live = import_react5.useRef(ctx);
+      const saving = import_react3.useRef(false);
+      const host = import_react3.useRef(null), ed = import_react3.useRef(null);
+      const [busy, setBusy] = import_react3.useState(false), [error, setError] = import_react3.useState(""), [, setService] = import_react3.useState("");
+      const [size, font] = import_react3.useState(13), [wrap, toggle] = import_react3.useState(!!preview);
+      const [text, setText] = import_react3.useState(""), [dirty, mark] = import_react3.useState(false), [ready, setReady] = import_react3.useState(false);
+      const [, setPersistence] = import_react3.useState("");
+      const [notice, setNotice] = import_react3.useState("");
+      const [split, setSplit] = import_react3.useState(true);
+      const [revision, reload] = import_react3.useState(0);
+      const [external, setExternal] = import_react3.useState(null);
+      const live = import_react3.useRef(ctx);
       live.current = ctx;
       async function save(close = false) {
         if (saving.current)
@@ -18421,9 +17838,9 @@ window.__ModuleLoader__.load({
           setBusy(false);
         }
       }
-      const saveRef = import_react5.useRef(save);
+      const saveRef = import_react3.useRef(save);
       saveRef.current = save;
-      import_react5.useEffect(() => {
+      import_react3.useEffect(() => {
         let disposed = false, cleanup;
         setReady(false);
         setError("");
@@ -18501,7 +17918,7 @@ window.__ModuleLoader__.load({
           releaseHostedMonaco();
         };
       }, [file, revision]);
-      import_react5.useEffect(() => {
+      import_react3.useEffect(() => {
         if (!ready || !treeRevision)
           return;
         let disposed = false;
@@ -18540,7 +17957,7 @@ window.__ModuleLoader__.load({
           disposed = true;
         };
       }, [treeRevision, file, ready]);
-      import_react5.useEffect(() => {
+      import_react3.useEffect(() => {
         const editor = ed.current, model = editor?.getModel();
         if (!ready || !line || !model || !editor)
           return;
@@ -18551,10 +17968,10 @@ window.__ModuleLoader__.load({
         const decorations = editor.createDecorationsCollection([{ range: { startLineNumber: first, endLineNumber: last, startColumn: 1, endColumn: model.getLineMaxColumn(last) }, options: { isWholeLine: true, className: "cf-definition" } }]);
         return () => decorations.clear();
       }, [line, end, ready]);
-      import_react5.useEffect(() => {
+      import_react3.useEffect(() => {
         ed.current?.updateOptions({ fontSize: size, wordWrap: wrap ? "on" : "off" });
       }, [size, wrap, ready]);
-      import_react5.useEffect(() => {
+      import_react3.useEffect(() => {
         ed.current?.updateOptions({ readOnly });
       }, [readOnly, ready]);
       const execute = (name) => {
@@ -18571,7 +17988,7 @@ window.__ModuleLoader__.load({
         else
           onReturn();
       };
-      return /* @__PURE__ */ jsx_runtime6.jsxs("section", {
+      return /* @__PURE__ */ jsx_runtime4.jsxs("section", {
         "data-film-instrument": "",
         className: "cf-inspector-editor cf-editor" + (wide ? " is-wide" : ""),
         "aria-label": (readOnly ? "Source " : "Edit ") + file,
@@ -18583,10 +18000,10 @@ window.__ModuleLoader__.load({
           }
         },
         children: [
-          /* @__PURE__ */ jsx_runtime6.jsxs("header", {
+          /* @__PURE__ */ jsx_runtime4.jsxs("header", {
             className: "cf-editor-head",
             children: [
-              /* @__PURE__ */ jsx_runtime6.jsxs("span", {
+              /* @__PURE__ */ jsx_runtime4.jsxs("span", {
                 className: "cf-editor-title",
                 title: file,
                 children: [
@@ -18595,81 +18012,81 @@ window.__ModuleLoader__.load({
                   line ? ":" + line : ""
                 ]
               }),
-              readOnly && /* @__PURE__ */ jsx_runtime6.jsx("span", {
+              readOnly && /* @__PURE__ */ jsx_runtime4.jsx("span", {
                 className: "cf-editor-state",
                 title: "AI has the turn on this file. Editing unlocks when the native Goal pauses, stops, completes, or releases this scope.",
                 children: "Read-only"
               }),
-              dirty && !readOnly && /* @__PURE__ */ jsx_runtime6.jsx("span", {
+              dirty && !readOnly && /* @__PURE__ */ jsx_runtime4.jsx("span", {
                 className: "cf-editor-state",
                 children: "Unsaved"
               }),
-              readOnly && onEdit && /* @__PURE__ */ jsx_runtime6.jsx("button", {
+              readOnly && onEdit && /* @__PURE__ */ jsx_runtime4.jsx("button", {
                 type: "button",
                 className: "cf-editor-edit",
                 onClick: onEdit,
                 title: "Edit this file",
                 children: "Edit"
               }),
-              /* @__PURE__ */ jsx_runtime6.jsxs("details", {
+              /* @__PURE__ */ jsx_runtime4.jsxs("details", {
                 className: "cf-editor-menu",
                 children: [
-                  /* @__PURE__ */ jsx_runtime6.jsx("summary", {
+                  /* @__PURE__ */ jsx_runtime4.jsx("summary", {
                     "aria-label": "Editor actions",
                     title: "Editor actions",
                     children: "⋯"
                   }),
-                  /* @__PURE__ */ jsx_runtime6.jsxs("div", {
+                  /* @__PURE__ */ jsx_runtime4.jsxs("div", {
                     className: "cf-edit-tools",
                     role: "group",
                     "aria-label": "Editor tools",
                     children: [
-                      /* @__PURE__ */ jsx_runtime6.jsx("button", {
+                      /* @__PURE__ */ jsx_runtime4.jsx("button", {
                         disabled: !dirty || busy || readOnly,
                         onClick: () => void save(),
                         children: busy ? "Saving…" : "Save"
                       }),
-                      /* @__PURE__ */ jsx_runtime6.jsx("button", {
+                      /* @__PURE__ */ jsx_runtime4.jsx("button", {
                         disabled: !ready,
                         onClick: () => execute("actions.find"),
                         children: "Find"
                       }),
-                      /* @__PURE__ */ jsx_runtime6.jsx("button", {
+                      /* @__PURE__ */ jsx_runtime4.jsx("button", {
                         disabled: !ready,
                         onClick: () => execute("editor.action.startFindReplaceAction"),
                         children: "Replace"
                       }),
-                      /* @__PURE__ */ jsx_runtime6.jsx("button", {
+                      /* @__PURE__ */ jsx_runtime4.jsx("button", {
                         disabled: !ready,
                         onClick: () => execute("editor.action.gotoLine"),
                         children: "Line"
                       }),
-                      /* @__PURE__ */ jsx_runtime6.jsx("button", {
+                      /* @__PURE__ */ jsx_runtime4.jsx("button", {
                         "aria-pressed": wrap,
                         onClick: () => toggle(!wrap),
                         children: "Wrap"
                       }),
-                      /* @__PURE__ */ jsx_runtime6.jsx("button", {
+                      /* @__PURE__ */ jsx_runtime4.jsx("button", {
                         "aria-label": "Smaller code",
                         onClick: () => font(Math.max(10, size - 1)),
                         children: "A−"
                       }),
-                      /* @__PURE__ */ jsx_runtime6.jsx("button", {
+                      /* @__PURE__ */ jsx_runtime4.jsx("button", {
                         "aria-label": "Larger code",
                         onClick: () => font(Math.min(28, size + 1)),
                         children: "A+"
                       }),
-                      preview && /* @__PURE__ */ jsx_runtime6.jsx("button", {
+                      preview && /* @__PURE__ */ jsx_runtime4.jsx("button", {
                         "aria-pressed": split,
                         onClick: () => setSplit(!split),
                         children: "Preview"
                       }),
-                      /* @__PURE__ */ jsx_runtime6.jsx("a", {
+                      /* @__PURE__ */ jsx_runtime4.jsx("a", {
                         href: "vscode://file/" + (ctx.root + "/" + file).split("/").map((v) => encodeURIComponent(v).replace("%3A", ":")).join("/") + ":" + (line || 1),
                         title: "Open current file in VS Code",
                         children: "VS Code"
                       }),
-                      dirty && /* @__PURE__ */ jsx_runtime6.jsx("button", {
+                      dirty && /* @__PURE__ */ jsx_runtime4.jsx("button", {
                         disabled: busy,
                         onClick: () => {
                           if (!window.confirm("Discard this unsaved draft and reload " + file + " from disk?"))
@@ -18687,7 +18104,7 @@ window.__ModuleLoader__.load({
                   })
                 ]
               }),
-              /* @__PURE__ */ jsx_runtime6.jsx("button", {
+              /* @__PURE__ */ jsx_runtime4.jsx("button", {
                 type: "button",
                 className: "cf-editor-back",
                 disabled: busy,
@@ -18698,36 +18115,36 @@ window.__ModuleLoader__.load({
               })
             ]
           }),
-          error && /* @__PURE__ */ jsx_runtime6.jsx("p", {
+          error && /* @__PURE__ */ jsx_runtime4.jsx("p", {
             role: "alert",
             className: "dg-error",
             children: error
           }),
-          notice && /* @__PURE__ */ jsx_runtime6.jsx("p", {
+          notice && /* @__PURE__ */ jsx_runtime4.jsx("p", {
             role: "status",
             className: "cf-amber",
             children: notice
           }),
-          external && dirty && /* @__PURE__ */ jsx_runtime6.jsx("p", {
+          external && dirty && /* @__PURE__ */ jsx_runtime4.jsx("p", {
             role: "alert",
             className: "dg-error",
             children: "File changed on disk while this draft is unsaved. Your draft is preserved. Discard/reload from disk only after reviewing the current file."
           }),
-          !ready && (error ? /* @__PURE__ */ jsx_runtime6.jsx("button", {
+          !ready && (error ? /* @__PURE__ */ jsx_runtime4.jsx("button", {
             className: "dg-inline-button",
             onClick: () => reload((n) => n + 1),
             children: "Retry opening"
-          }) : /* @__PURE__ */ jsx_runtime6.jsx("small", {
+          }) : /* @__PURE__ */ jsx_runtime4.jsx("small", {
             children: "Opening editor…"
           })),
-          /* @__PURE__ */ jsx_runtime6.jsxs("div", {
+          /* @__PURE__ */ jsx_runtime4.jsxs("div", {
             className: "cf-edit-split" + (split && preview ? " with-preview" : ""),
             children: [
-              /* @__PURE__ */ jsx_runtime6.jsx("div", {
+              /* @__PURE__ */ jsx_runtime4.jsx("div", {
                 ref: host,
                 className: "cf-monaco"
               }),
-              preview && split && ready && /* @__PURE__ */ jsx_runtime6.jsx("div", {
+              preview && split && ready && /* @__PURE__ */ jsx_runtime4.jsx("div", {
                 className: "cf-preview-md",
                 children: preview(text)
               })
@@ -18737,10 +18154,10 @@ window.__ModuleLoader__.load({
       });
     }
     function SourceReader({ ctx, file, line }) {
-      const [text, setText] = import_react5.useState(), [error, setError] = import_react5.useState(""), [attempt, retry] = import_react5.useState(0);
-      const pre = import_react5.useRef(null);
+      const [text, setText] = import_react3.useState(), [error, setError] = import_react3.useState(""), [attempt, retry] = import_react3.useState(0);
+      const pre = import_react3.useRef(null);
       const revision = ctx.buffers.get(file)?.file.revision;
-      import_react5.useEffect(() => {
+      import_react3.useEffect(() => {
         const abort = new AbortController;
         const draft = ctx.buffers.get(file);
         setText(draft?.file.content);
@@ -18757,30 +18174,30 @@ window.__ModuleLoader__.load({
           });
         return () => abort.abort();
       }, [file, attempt, ctx.buffers, revision]);
-      import_react5.useEffect(() => {
+      import_react3.useEffect(() => {
         if (pre.current && line)
           pre.current.scrollTop = Math.max(0, line - 3) * 18;
       }, [line, text]);
-      return /* @__PURE__ */ jsx_runtime6.jsxs("section", {
+      return /* @__PURE__ */ jsx_runtime4.jsxs("section", {
         children: [
-          /* @__PURE__ */ jsx_runtime6.jsx("strong", {
+          /* @__PURE__ */ jsx_runtime4.jsx("strong", {
             className: "cf-path",
             children: file
           }),
-          error ? /* @__PURE__ */ jsx_runtime6.jsxs("p", {
+          error ? /* @__PURE__ */ jsx_runtime4.jsxs("p", {
             role: "alert",
             children: [
               error,
               " ",
-              /* @__PURE__ */ jsx_runtime6.jsx("button", {
+              /* @__PURE__ */ jsx_runtime4.jsx("button", {
                 className: "dg-inline-button",
                 onClick: () => retry((v) => v + 1),
                 children: "Retry"
               })
             ]
-          }) : text === undefined ? /* @__PURE__ */ jsx_runtime6.jsx("small", {
+          }) : text === undefined ? /* @__PURE__ */ jsx_runtime4.jsx("small", {
             children: "Reading file…"
-          }) : /* @__PURE__ */ jsx_runtime6.jsx("pre", {
+          }) : /* @__PURE__ */ jsx_runtime4.jsx("pre", {
             className: "cf-code-read",
             ref: pre,
             tabIndex: 0,
@@ -18791,7 +18208,7 @@ window.__ModuleLoader__.load({
     }
     
     // src/codeforest/Wiki.tsx
-    var import_react7 = require("react");
+    var import_react5 = require("react");
     
     // node_modules/devlop/lib/default.js
     function ok() {}
@@ -20467,7 +19884,7 @@ window.__ModuleLoader__.load({
     };
     // node_modules/react-markdown/lib/index.js
     var import_jsx_runtime = require("react/jsx-runtime");
-    var import_react6 = require("react");
+    var import_react4 = require("react");
     
     // node_modules/mdast-util-to-string/lib/index.js
     var emptyOptions2 = {};
@@ -30012,13 +29429,13 @@ window.__ModuleLoader__.load({
       toMarkdownExtensions.push(gfmToMarkdown(settings));
     }
     // src/codeforest/Wiki.tsx
-    var jsx_runtime7 = require("react/jsx-runtime");
+    var jsx_runtime5 = require("react/jsx-runtime");
     var label = (d) => d.title || d.file.split("/").pop();
     var markdown = (f) => /\.(?:mdx?|markdown|wiki)$/i.test(f);
     var index2 = (d) => /^docs\/entities\/index\.md$/i.test(d.file);
     var headingId = (text) => text.toLowerCase().trim().replace(/[^\p{L}\p{N}\s_-]/gu, "").replace(/\s+/g, "-");
     function Markdown2({ file, text, ctx }) {
-      const block = import_react7.useRef(null);
+      const block = import_react5.useRef(null);
       const names = ctx.projection.bundle.entities;
       const resolve = (url) => {
         const f = resolveLink(file, url);
@@ -30026,15 +29443,15 @@ window.__ModuleLoader__.load({
           return f;
         return names.find((n) => n.name === url)?.page || "";
       };
-      return /* @__PURE__ */ jsx_runtime7.jsx("article", {
+      return /* @__PURE__ */ jsx_runtime5.jsx("article", {
         ref: block,
         className: "cf-prose",
-        children: /* @__PURE__ */ jsx_runtime7.jsx(Markdown, {
+        children: /* @__PURE__ */ jsx_runtime5.jsx(Markdown, {
           remarkPlugins: [remarkGfm],
           components: {
             a: ({ href = "", children }) => {
               if (/^https?:\/\//i.test(href))
-                return /* @__PURE__ */ jsx_runtime7.jsx("a", {
+                return /* @__PURE__ */ jsx_runtime5.jsx("a", {
                   href,
                   target: "_blank",
                   rel: "noreferrer",
@@ -30042,7 +29459,7 @@ window.__ModuleLoader__.load({
                 });
               const target = resolve(href);
               if (href.startsWith("#"))
-                return /* @__PURE__ */ jsx_runtime7.jsx("a", {
+                return /* @__PURE__ */ jsx_runtime5.jsx("a", {
                   href,
                   onClick: (event) => {
                     event.preventDefault();
@@ -30051,12 +29468,12 @@ window.__ModuleLoader__.load({
                   children
                 });
               if (!target)
-                return /* @__PURE__ */ jsx_runtime7.jsx("span", {
+                return /* @__PURE__ */ jsx_runtime5.jsx("span", {
                   className: "cf-amber",
                   title: "Unresolved reference · " + href,
                   children
                 });
-              return /* @__PURE__ */ jsx_runtime7.jsx("a", {
+              return /* @__PURE__ */ jsx_runtime5.jsx("a", {
                 title: target,
                 href: "#" + enc(target),
                 onClick: (event) => {
@@ -30068,11 +29485,11 @@ window.__ModuleLoader__.load({
             },
             img: ({ src, alt }) => {
               const path = typeof src === "string" ? resolveLink(file, src) : "";
-              return !workspaceHost() && path && /\.(png|jpe?g|webp|gif)$/i.test(path) ? /* @__PURE__ */ jsx_runtime7.jsx("img", {
+              return !workspaceHost() && path && /\.(png|jpe?g|webp|gif)$/i.test(path) ? /* @__PURE__ */ jsx_runtime5.jsx("img", {
                 loading: "lazy",
                 alt: alt || "",
                 src: apiUrl("/api/codeforest/image?file=" + enc(path))
-              }) : /* @__PURE__ */ jsx_runtime7.jsx("span", {
+              }) : /* @__PURE__ */ jsx_runtime5.jsx("span", {
                 children: alt || "Image"
               });
             }
@@ -30083,7 +29500,7 @@ window.__ModuleLoader__.load({
     }
     function Wiki({ ctx, inventory, file, checked, selected, edit }) {
       const documents = inventory.documents;
-      const all = import_react7.useMemo(() => {
+      const all = import_react5.useMemo(() => {
         const order = new Map;
         const nav = documents.filter((d) => index2(d) || /^(?:docs\/)?(?:index|readme|summary)\.md$/i.test(d.file)).sort((a, b) => Number(index2(b)) - Number(index2(a)));
         for (const doc of nav)
@@ -30096,17 +29513,17 @@ window.__ModuleLoader__.load({
       const entity = inventory.summaries.find((e) => e.name === ctx.projection.byId.get("file:" + file)?.name);
       const source = ctx.projection.byId.get("file:" + file);
       const page = all.find((d) => d.file === file) || pages.find((d) => d.entities.some((e) => source?.entities?.includes(e))) || pages[0] || all[0];
-      const [mode, setMode] = import_react7.useState("Page");
-      const [scope, setScope] = import_react7.useState(pages.length ? "Entities" : "Documents");
-      const [current, setCurrent] = import_react7.useState(page?.file || "");
-      const [texts, updateTexts] = import_react7.useState({});
-      const [query, search] = import_react7.useState(""), [font, size] = import_react7.useState(14), [problem, error] = import_react7.useState("");
-      const [name, newName] = import_react7.useState(entity?.name || "");
-      const [batch, load] = import_react7.useState(6);
-      const [readErrors, fail] = import_react7.useState({});
-      const [attempt, retry] = import_react7.useState(0);
-      const reader = import_react7.useRef(null);
-      const byFile = import_react7.useMemo(() => new Map(all.map((d) => [d.file, d])), [all]);
+      const [mode, setMode] = import_react5.useState("Page");
+      const [scope, setScope] = import_react5.useState(pages.length ? "Entities" : "Documents");
+      const [current, setCurrent] = import_react5.useState(page?.file || "");
+      const [texts, updateTexts] = import_react5.useState({});
+      const [query, search] = import_react5.useState(""), [font, size] = import_react5.useState(14), [problem, error] = import_react5.useState("");
+      const [name, newName] = import_react5.useState(entity?.name || "");
+      const [batch, load] = import_react5.useState(6);
+      const [readErrors, fail] = import_react5.useState({});
+      const [attempt, retry] = import_react5.useState(0);
+      const reader = import_react5.useRef(null);
+      const byFile = import_react5.useMemo(() => new Map(all.map((d) => [d.file, d])), [all]);
       const ordered = scope === "Entities" ? pages : scope === "Selected Entities" ? pages.filter((d) => d.entities.some((e) => selected.has(e))) : scope === "Checked" ? all.filter((d) => checked.has(d.file)) : scope === "Skills" ? all.filter((d) => d.kind === "skill") : scope === "Related" ? all.filter((d) => d.file === file || d.entities.some((e) => source?.entities?.includes(e)) || d.links.some((l) => l.target === file)) : scope === "Documents" ? all : pages.filter((d) => d.title === scope);
       const list = mode === "Book" ? ordered : page ? [page] : [];
       const stack = mode === "Book" ? ordered : pages.some((d) => d.file === page?.file) ? pages : all;
@@ -30115,7 +29532,7 @@ window.__ModuleLoader__.load({
       const requested = list.slice(0, query ? list.length : batch).map((d) => d.file);
       const key = requested.map((f) => f + "\x00" + (ctx.buffers.get(f)?.file.revision || "")).join(`
     `);
-      import_react7.useEffect(() => {
+      import_react5.useEffect(() => {
         let live = true;
         const controller = new AbortController;
         fail({});
@@ -30141,7 +29558,7 @@ window.__ModuleLoader__.load({
           controller.abort();
         };
       }, [key, mode, inventory, attempt]);
-      import_react7.useEffect(() => {
+      import_react5.useEffect(() => {
         if (mode === "Book" && current) {
           const target = reader.current?.querySelector('[data-chapter="' + CSS.escape(current) + '"]');
           target?.scrollIntoView({ block: "start" });
@@ -30170,15 +29587,15 @@ window.__ModuleLoader__.load({
       const hits = needle ? rendered.flatMap((d) => (textFor(d.file) || "").split(`
     `).flatMap((line, i) => line.toLocaleLowerCase().includes(needle) ? [{ file: d.file, line: i + 1, text: line }] : [])) : [];
       const related = page ? inventory.bundle.entities.find((e) => e.page === page.file) : undefined;
-      return /* @__PURE__ */ jsx_runtime7.jsxs("section", {
+      return /* @__PURE__ */ jsx_runtime5.jsxs("section", {
         className: "cf-wiki",
         children: [
-          /* @__PURE__ */ jsx_runtime7.jsxs("div", {
+          /* @__PURE__ */ jsx_runtime5.jsxs("div", {
             className: "cf-edit-tools cf-wiki-modes",
             role: "group",
             "aria-label": "Wiki mode",
             children: [
-              ["Page", "Book"].map((v) => /* @__PURE__ */ jsx_runtime7.jsx("button", {
+              ["Page", "Book"].map((v) => /* @__PURE__ */ jsx_runtime5.jsx("button", {
                 "aria-pressed": mode === v,
                 onClick: () => {
                   if (mode === "Book" && v === "Page" && selectedDoc && selectedDoc.file !== page?.file) {
@@ -30193,55 +29610,55 @@ window.__ModuleLoader__.load({
                 },
                 children: v
               }, v)),
-              /* @__PURE__ */ jsx_runtime7.jsx("button", {
+              /* @__PURE__ */ jsx_runtime5.jsx("button", {
                 "aria-label": "Previous chapter",
                 disabled: position <= 0,
                 onClick: () => jump(position - 1),
                 children: "←"
               }),
-              /* @__PURE__ */ jsx_runtime7.jsx("button", {
+              /* @__PURE__ */ jsx_runtime5.jsx("button", {
                 "aria-label": "Next chapter",
                 disabled: position + 1 >= stack.length,
                 onClick: () => jump(position + 1),
                 children: "→"
               }),
-              /* @__PURE__ */ jsx_runtime7.jsx("button", {
+              /* @__PURE__ */ jsx_runtime5.jsx("button", {
                 "aria-label": "Smaller text",
                 onClick: () => size(Math.max(11, font - 1)),
                 children: "A−"
               }),
-              /* @__PURE__ */ jsx_runtime7.jsx("button", {
+              /* @__PURE__ */ jsx_runtime5.jsx("button", {
                 "aria-label": "Larger text",
                 onClick: () => size(Math.min(24, font + 1)),
                 children: "A+"
               })
             ]
           }),
-          problem && /* @__PURE__ */ jsx_runtime7.jsx("p", {
+          problem && /* @__PURE__ */ jsx_runtime5.jsx("p", {
             className: "dg-error",
             role: "alert",
             children: problem
           }),
-          mode === "Book" && /* @__PURE__ */ jsx_runtime7.jsxs("div", {
+          mode === "Book" && /* @__PURE__ */ jsx_runtime5.jsxs("div", {
             className: "cf-line",
             children: [
-              /* @__PURE__ */ jsx_runtime7.jsxs("select", {
+              /* @__PURE__ */ jsx_runtime5.jsxs("select", {
                 "aria-label": "Book contents",
                 value: scope,
                 onChange: (e) => setBook(e.target.value),
                 children: [
-                  ["Entities", "Selected Entities", "Related", "Documents", "Checked", "Skills"].map((n) => /* @__PURE__ */ jsx_runtime7.jsx("option", {
+                  ["Entities", "Selected Entities", "Related", "Documents", "Checked", "Skills"].map((n) => /* @__PURE__ */ jsx_runtime5.jsx("option", {
                     children: n
                   }, n)),
-                  /* @__PURE__ */ jsx_runtime7.jsx("optgroup", {
+                  /* @__PURE__ */ jsx_runtime5.jsx("optgroup", {
                     label: "Feature",
-                    children: pages.map((d) => /* @__PURE__ */ jsx_runtime7.jsx("option", {
+                    children: pages.map((d) => /* @__PURE__ */ jsx_runtime5.jsx("option", {
                       children: d.title
                     }, d.file))
                   })
                 ]
               }),
-              /* @__PURE__ */ jsx_runtime7.jsxs("small", {
+              /* @__PURE__ */ jsx_runtime5.jsxs("small", {
                 children: [
                   list.length,
                   " chapters"
@@ -30249,19 +29666,19 @@ window.__ModuleLoader__.load({
               })
             ]
           }),
-          /* @__PURE__ */ jsx_runtime7.jsxs("div", {
+          /* @__PURE__ */ jsx_runtime5.jsxs("div", {
             className: "cf-line",
             children: [
-              /* @__PURE__ */ jsx_runtime7.jsx("select", {
+              /* @__PURE__ */ jsx_runtime5.jsx("select", {
                 "aria-label": "Jump to document",
                 value: selectedDoc?.file || "",
                 onChange: (e) => jump(stack.findIndex((d) => d.file === e.target.value)),
-                children: stack.map((d) => /* @__PURE__ */ jsx_runtime7.jsx("option", {
+                children: stack.map((d) => /* @__PURE__ */ jsx_runtime5.jsx("option", {
                   value: d.file,
                   children: label(d)
                 }, d.file))
               }),
-              /* @__PURE__ */ jsx_runtime7.jsx("input", {
+              /* @__PURE__ */ jsx_runtime5.jsx("input", {
                 className: "cf-search",
                 "aria-label": "Search Wiki",
                 type: "search",
@@ -30271,16 +29688,16 @@ window.__ModuleLoader__.load({
               })
             ]
           }),
-          needle && /* @__PURE__ */ jsx_runtime7.jsxs("details", {
+          needle && /* @__PURE__ */ jsx_runtime5.jsxs("details", {
             open: true,
             children: [
-              /* @__PURE__ */ jsx_runtime7.jsxs("summary", {
+              /* @__PURE__ */ jsx_runtime5.jsxs("summary", {
                 children: [
                   hits.length,
                   " matching lines"
                 ]
               }),
-              hits.slice(0, 80).map((h) => /* @__PURE__ */ jsx_runtime7.jsxs("button", {
+              hits.slice(0, 80).map((h) => /* @__PURE__ */ jsx_runtime5.jsxs("button", {
                 className: "cf-path dg-inline-button",
                 onClick: () => jump(stack.findIndex((d) => d.file === h.file)),
                 children: [
@@ -30293,10 +29710,10 @@ window.__ModuleLoader__.load({
               }, h.file + h.line))
             ]
           }),
-          !list.length && /* @__PURE__ */ jsx_runtime7.jsx("small", {
+          !list.length && /* @__PURE__ */ jsx_runtime5.jsx("small", {
             children: "No matching Markdown files."
           }),
-          /* @__PURE__ */ jsx_runtime7.jsxs("div", {
+          /* @__PURE__ */ jsx_runtime5.jsxs("div", {
             className: "cf-reader",
             ref: reader,
             style: { fontSize: font },
@@ -30314,54 +29731,54 @@ window.__ModuleLoader__.load({
               rendered.map((d) => {
                 const text = textFor(d.file);
                 const headings = Array.from((text || "").matchAll(/^#{1,6}\s+(.+)$/gm));
-                return /* @__PURE__ */ jsx_runtime7.jsxs("section", {
+                return /* @__PURE__ */ jsx_runtime5.jsxs("section", {
                   "data-chapter": d.file,
                   className: "cf-chapter",
                   children: [
-                    /* @__PURE__ */ jsx_runtime7.jsxs("div", {
+                    /* @__PURE__ */ jsx_runtime5.jsxs("div", {
                       className: "cf-edit-tools",
                       children: [
-                        /* @__PURE__ */ jsx_runtime7.jsx("button", {
+                        /* @__PURE__ */ jsx_runtime5.jsx("button", {
                           title: "Focus document",
                           className: "cf-edit-path",
                           onClick: () => ctx.open(d.file),
                           children: d.file
                         }),
-                        mode === "Book" && edit && /* @__PURE__ */ jsx_runtime7.jsx("button", {
+                        mode === "Book" && edit && /* @__PURE__ */ jsx_runtime5.jsx("button", {
                           onClick: () => edit(d.file),
                           children: "Edit chapter"
                         })
                       ]
                     }),
-                    headings.length > 1 && /* @__PURE__ */ jsx_runtime7.jsxs("details", {
+                    headings.length > 1 && /* @__PURE__ */ jsx_runtime5.jsxs("details", {
                       children: [
-                        /* @__PURE__ */ jsx_runtime7.jsx("summary", {
+                        /* @__PURE__ */ jsx_runtime5.jsx("summary", {
                           children: "Contents"
                         }),
-                        headings.map((h, i) => /* @__PURE__ */ jsx_runtime7.jsx("button", {
+                        headings.map((h, i) => /* @__PURE__ */ jsx_runtime5.jsx("button", {
                           className: "dg-inline-button cf-path",
                           onClick: (e) => e.currentTarget.closest(".cf-chapter")?.querySelectorAll("article :is(h1,h2,h3,h4,h5,h6)")[i]?.scrollIntoView({ block: "start" }),
                           children: h[1]
                         }, i))
                       ]
                     }),
-                    readErrors[d.file] && /* @__PURE__ */ jsx_runtime7.jsxs("p", {
+                    readErrors[d.file] && /* @__PURE__ */ jsx_runtime5.jsxs("p", {
                       role: "alert",
                       children: [
                         readErrors[d.file],
                         " ",
-                        /* @__PURE__ */ jsx_runtime7.jsx("button", {
+                        /* @__PURE__ */ jsx_runtime5.jsx("button", {
                           className: "dg-inline-button",
                           onClick: () => retry((n) => n + 1),
                           children: "Retry"
                         })
                       ]
                     }),
-                    text !== undefined ? /* @__PURE__ */ jsx_runtime7.jsx(Markdown2, {
+                    text !== undefined ? /* @__PURE__ */ jsx_runtime5.jsx(Markdown2, {
                       ctx,
                       file: d.file,
                       text
-                    }) : !readErrors[d.file] && /* @__PURE__ */ jsx_runtime7.jsxs("small", {
+                    }) : !readErrors[d.file] && /* @__PURE__ */ jsx_runtime5.jsxs("small", {
                       role: "status",
                       children: [
                         "Opening ",
@@ -30372,21 +29789,21 @@ window.__ModuleLoader__.load({
                   ]
                 }, d.file);
               }),
-              mode === "Book" && rendered.length < list.length && /* @__PURE__ */ jsx_runtime7.jsx("button", {
+              mode === "Book" && rendered.length < list.length && /* @__PURE__ */ jsx_runtime5.jsx("button", {
                 className: "dg-inline-button",
                 onClick: () => load((n) => n + 6),
                 children: "More chapters"
               }),
-              mode === "Page" && related && [["Implementation", related.code], ["Tests", related.tests], ["Related documents", related.docs.filter((d) => d.file !== page.file)]].map(([title, files]) => files.length > 0 && /* @__PURE__ */ jsx_runtime7.jsxs("details", {
+              mode === "Page" && related && [["Implementation", related.code], ["Tests", related.tests], ["Related documents", related.docs.filter((d) => d.file !== page.file)]].map(([title, files]) => files.length > 0 && /* @__PURE__ */ jsx_runtime5.jsxs("details", {
                 children: [
-                  /* @__PURE__ */ jsx_runtime7.jsxs("summary", {
+                  /* @__PURE__ */ jsx_runtime5.jsxs("summary", {
                     children: [
                       title,
                       " · ",
                       files.length
                     ]
                   }),
-                  files.map((d) => /* @__PURE__ */ jsx_runtime7.jsx("button", {
+                  files.map((d) => /* @__PURE__ */ jsx_runtime5.jsx("button", {
                     title: d.file,
                     className: "dg-inline-button cf-path",
                     onClick: () => ctx.open(d.file),
@@ -30396,12 +29813,12 @@ window.__ModuleLoader__.load({
               }, title))
             ]
           }),
-          edit && /* @__PURE__ */ jsx_runtime7.jsxs("details", {
+          edit && /* @__PURE__ */ jsx_runtime5.jsxs("details", {
             children: [
-              /* @__PURE__ */ jsx_runtime7.jsx("summary", {
+              /* @__PURE__ */ jsx_runtime5.jsx("summary", {
                 children: "New Entity page"
               }),
-              /* @__PURE__ */ jsx_runtime7.jsxs("form", {
+              /* @__PURE__ */ jsx_runtime5.jsxs("form", {
                 className: "cf-line",
                 onSubmit: (e) => {
                   e.preventDefault();
@@ -30409,14 +29826,14 @@ window.__ModuleLoader__.load({
                   post(ctx.view, { action: "create", name }).then((v) => ctx.refreshed(v.file)).catch((e) => error(e.message));
                 },
                 children: [
-                  /* @__PURE__ */ jsx_runtime7.jsx("input", {
+                  /* @__PURE__ */ jsx_runtime5.jsx("input", {
                     "aria-label": "New Entity name",
                     placeholder: "Feature name",
                     required: true,
                     value: name,
                     onChange: (e) => newName(e.target.value)
                   }),
-                  /* @__PURE__ */ jsx_runtime7.jsx("button", {
+                  /* @__PURE__ */ jsx_runtime5.jsx("button", {
                     className: "dg-inline-button",
                     children: "Create"
                   })
@@ -30429,18 +29846,18 @@ window.__ModuleLoader__.load({
     }
     
     // src/codeforest/Inspector.tsx
-    var import_react9 = require("react");
+    var import_react7 = require("react");
     
     // src/codeforest/ChangesView.tsx
-    var import_react8 = require("react");
-    var jsx_runtime8 = require("react/jsx-runtime");
+    var import_react6 = require("react");
+    var jsx_runtime6 = require("react/jsx-runtime");
     function DiffLines({ diff }) {
-      return /* @__PURE__ */ jsx_runtime8.jsx("pre", {
+      return /* @__PURE__ */ jsx_runtime6.jsx("pre", {
         className: "dg-diff",
         children: diff.split(`
     `).map((line, index) => {
           const kind = line.startsWith("+++") || line.startsWith("---") || line.startsWith("diff ") || line.startsWith("index ") ? "meta" : line.startsWith("@@") ? "hunk" : line.startsWith("+") ? "add" : line.startsWith("-") ? "del" : "ctx";
-          return /* @__PURE__ */ jsx_runtime8.jsxs("span", {
+          return /* @__PURE__ */ jsx_runtime6.jsxs("span", {
             className: `dg-diff-line is-${kind}`,
             children: [
               line || " ",
@@ -30452,11 +29869,11 @@ window.__ModuleLoader__.load({
       });
     }
     function Difference({ entry, base }) {
-      const host = import_react8.useRef(null);
-      const [patch, setPatch] = import_react8.useState();
-      const [error, setError] = import_react8.useState("");
+      const host = import_react6.useRef(null);
+      const [patch, setPatch] = import_react6.useState();
+      const [error, setError] = import_react6.useState("");
       const file = entry.path;
-      import_react8.useEffect(() => {
+      import_react6.useEffect(() => {
         let stopped = false, dispose = () => {};
         const parent = host.current;
         setPatch(undefined);
@@ -30510,39 +29927,39 @@ window.__ModuleLoader__.load({
         };
       }, [file, entry.from, entry.stamp, entry.code, base]);
       const visible = patch?.original !== patch?.modified && !error;
-      return /* @__PURE__ */ jsx_runtime8.jsxs(jsx_runtime8.Fragment, {
+      return /* @__PURE__ */ jsx_runtime6.jsxs(jsx_runtime6.Fragment, {
         children: [
-          error && /* @__PURE__ */ jsx_runtime8.jsx("p", {
+          error && /* @__PURE__ */ jsx_runtime6.jsx("p", {
             role: "alert",
             children: error
           }),
-          !patch && !error && /* @__PURE__ */ jsx_runtime8.jsx("small", {
+          !patch && !error && /* @__PURE__ */ jsx_runtime6.jsx("small", {
             children: "Reading Git…"
           }),
-          patch?.indexOnly && /* @__PURE__ */ jsx_runtime8.jsx("small", {
+          patch?.indexOnly && /* @__PURE__ */ jsx_runtime6.jsx("small", {
             children: "Staged version · working copy matches baseline"
           }),
-          patch?.notice && /* @__PURE__ */ jsx_runtime8.jsx("small", {
+          patch?.notice && /* @__PURE__ */ jsx_runtime6.jsx("small", {
             children: patch.notice
           }),
-          patch && !visible && !patch.notice && !error && /* @__PURE__ */ jsx_runtime8.jsx("small", {
+          patch && !visible && !patch.notice && !error && /* @__PURE__ */ jsx_runtime6.jsx("small", {
             children: entry.from ? "Rename · identical content" : "No line changes"
           }),
-          /* @__PURE__ */ jsx_runtime8.jsx("div", {
+          /* @__PURE__ */ jsx_runtime6.jsx("div", {
             ref: host,
             className: "cf-difference",
             hidden: !visible
           }),
-          patch?.diff && /* @__PURE__ */ jsx_runtime8.jsxs("details", {
+          patch?.diff && /* @__PURE__ */ jsx_runtime6.jsxs("details", {
             open: !visible,
             children: [
-              /* @__PURE__ */ jsx_runtime8.jsxs("summary", {
+              /* @__PURE__ */ jsx_runtime6.jsxs("summary", {
                 children: [
                   "Git patch",
                   patch.truncated ? " · truncated" : ""
                 ]
               }),
-              /* @__PURE__ */ jsx_runtime8.jsx(DiffLines, {
+              /* @__PURE__ */ jsx_runtime6.jsx(DiffLines, {
                 diff: patch.diff
               })
             ]
@@ -30560,15 +29977,15 @@ window.__ModuleLoader__.load({
       return label + (entry.staged ? " · staged" + (entry.worktree?.trim() ? " + edits" : "") : "");
     }
     function ChangesPanel({ plan, baseline, setBaseline, status, error, retryGit, result, inventory, projection, states, checks, toggle, tests, highlight, openSource, openTests, flags, toggleFlag }) {
-      const top = import_react8.useRef(null);
-      const [which, setWhich] = import_react8.useState(plan ? "Compare" : "Changed");
-      const [selected, setSelected] = import_react8.useState("");
-      const [refs, setRefs] = import_react8.useState({ commits: [], branches: [] });
-      const [refError, setRefError] = import_react8.useState("");
-      const [revision, setRevision] = import_react8.useState(0);
+      const top = import_react6.useRef(null);
+      const [which, setWhich] = import_react6.useState(plan ? "Compare" : "Changed");
+      const [selected, setSelected] = import_react6.useState("");
+      const [refs, setRefs] = import_react6.useState({ commits: [], branches: [] });
+      const [refError, setRefError] = import_react6.useState("");
+      const [revision, setRevision] = import_react6.useState(0);
       const { planned, changes, matched, unexpected, unchanged, changed } = result;
-      const paths = import_react8.useMemo(() => new Set([...planned, ...changed]), [planned, changed]);
-      const relevant = import_react8.useMemo(() => [...new Set([
+      const paths = import_react6.useMemo(() => new Set([...planned, ...changed]), [planned, changed]);
+      const relevant = import_react6.useMemo(() => [...new Set([
         ...plan?.tests || [],
         ...tests,
         ...Object.keys(states),
@@ -30583,7 +30000,7 @@ window.__ModuleLoader__.load({
       const list = groups[which];
       const classification = (file) => previous(changes.get(file)) ? "Earlier" : !changes.has(file) ? "Unchanged" : !plan ? "Changed" : planned.has(file) ? "Matched" : "Unexpected";
       const fileState = (f) => states[f] || "untested";
-      const layers = import_react8.useMemo(() => {
+      const layers = import_react6.useMemo(() => {
         const sections = new Map;
         for (const file of list) {
           const names = projection.byId.get(fileNodeId(file))?.entities;
@@ -30595,7 +30012,7 @@ window.__ModuleLoader__.load({
         }
         return [...sections].sort(([a], [b]) => a === "Uncategorized" ? -1 : b === "Uncategorized" ? 1 : a.localeCompare(b));
       }, [list, projection, plan, changes]);
-      import_react8.useEffect(() => {
+      import_react6.useEffect(() => {
         let live = true;
         if (revision > 0)
           apiGet("/api/codeforest/git/refs").then((r) => {
@@ -30625,17 +30042,17 @@ window.__ModuleLoader__.load({
       const start = plan?.startCommit;
       const first = start && refs.commits.find((c) => c.hash === start);
       const counts = plan ? ["Planned", "Changed", "Unexpected", "Matched", "Unchanged", "Verification"] : ["Changed", "Verification"];
-      return /* @__PURE__ */ jsx_runtime8.jsxs("section", {
+      return /* @__PURE__ */ jsx_runtime6.jsxs("section", {
         ref: top,
         className: "cf-comparison",
         "aria-label": "Engineering review",
         "data-testid": "codeforest-diff-context",
         children: [
-          /* @__PURE__ */ jsx_runtime8.jsx("div", {
+          /* @__PURE__ */ jsx_runtime6.jsx("div", {
             className: "cf-metrics" + (plan ? "" : " cf-pair"),
             children: counts.map((name) => {
               const available = name === "Verification" || (name === "Planned" ? !!plan : !!status && (name === "Changed" || !!plan));
-              return /* @__PURE__ */ jsx_runtime8.jsxs("button", {
+              return /* @__PURE__ */ jsx_runtime6.jsxs("button", {
                 disabled: !available,
                 "aria-pressed": which === name,
                 onClick: () => show(name),
@@ -30643,10 +30060,10 @@ window.__ModuleLoader__.load({
                 title: name === "Verification" ? "Test files · passed / failed / outstanding" : name + " files",
                 children: [
                   name === "Verification" ? "Test files" : name === "Planned" ? "Scope" : name === "Changed" ? "Changes" : name,
-                  /* @__PURE__ */ jsx_runtime8.jsx("strong", {
+                  /* @__PURE__ */ jsx_runtime6.jsx("strong", {
                     style: { color: tone[name] },
-                    children: !available ? "—" : name === "Verification" ? /* @__PURE__ */ jsx_runtime8.jsx(jsx_runtime8.Fragment, {
-                      children: failed.length ? /* @__PURE__ */ jsx_runtime8.jsxs("span", {
+                    children: !available ? "—" : name === "Verification" ? /* @__PURE__ */ jsx_runtime6.jsx(jsx_runtime6.Fragment, {
+                      children: failed.length ? /* @__PURE__ */ jsx_runtime6.jsxs("span", {
                         className: "cf-red",
                         children: [
                           failed.length,
@@ -30659,18 +30076,18 @@ window.__ModuleLoader__.load({
               }, name);
             })
           }),
-          /* @__PURE__ */ jsx_runtime8.jsxs("details", {
+          /* @__PURE__ */ jsx_runtime6.jsxs("details", {
             children: [
-              /* @__PURE__ */ jsx_runtime8.jsxs("summary", {
+              /* @__PURE__ */ jsx_runtime6.jsxs("summary", {
                 children: [
                   "Baseline · ",
                   baseline === "HEAD" ? "HEAD" : short(baseline)
                 ]
               }),
-              /* @__PURE__ */ jsx_runtime8.jsxs("div", {
+              /* @__PURE__ */ jsx_runtime6.jsxs("div", {
                 className: "cf-line",
                 children: [
-                  /* @__PURE__ */ jsx_runtime8.jsxs("select", {
+                  /* @__PURE__ */ jsx_runtime6.jsxs("select", {
                     "aria-label": "Git baseline",
                     value: baseline,
                     onChange: (e) => {
@@ -30678,7 +30095,7 @@ window.__ModuleLoader__.load({
                       setBaseline(e.target.value);
                     },
                     children: [
-                      /* @__PURE__ */ jsx_runtime8.jsxs("option", {
+                      /* @__PURE__ */ jsx_runtime6.jsxs("option", {
                         value: "HEAD",
                         children: [
                           "HEAD · ",
@@ -30687,7 +30104,7 @@ window.__ModuleLoader__.load({
                           head?.subject
                         ]
                       }),
-                      start && /* @__PURE__ */ jsx_runtime8.jsxs("option", {
+                      start && /* @__PURE__ */ jsx_runtime6.jsxs("option", {
                         value: start,
                         children: [
                           "Start · ",
@@ -30696,7 +30113,7 @@ window.__ModuleLoader__.load({
                           first && first.subject || status?.subject
                         ]
                       }),
-                      baseline !== "HEAD" && baseline !== start && !refs.commits.some((c) => c.hash === baseline) && !refs.branches.some((c) => c.hash === baseline) && /* @__PURE__ */ jsx_runtime8.jsxs("option", {
+                      baseline !== "HEAD" && baseline !== start && !refs.commits.some((c) => c.hash === baseline) && !refs.branches.some((c) => c.hash === baseline) && /* @__PURE__ */ jsx_runtime6.jsxs("option", {
                         value: baseline,
                         children: [
                           short(baseline),
@@ -30704,9 +30121,9 @@ window.__ModuleLoader__.load({
                           status?.subject
                         ]
                       }),
-                      /* @__PURE__ */ jsx_runtime8.jsx("optgroup", {
+                      /* @__PURE__ */ jsx_runtime6.jsx("optgroup", {
                         label: "Recent commits",
-                        children: refs.commits.filter((c) => c.hash !== start).map((c) => /* @__PURE__ */ jsx_runtime8.jsxs("option", {
+                        children: refs.commits.filter((c) => c.hash !== start).map((c) => /* @__PURE__ */ jsx_runtime6.jsxs("option", {
                           value: c.hash,
                           children: [
                             short(c.hash),
@@ -30715,9 +30132,9 @@ window.__ModuleLoader__.load({
                           ]
                         }, c.hash))
                       }),
-                      /* @__PURE__ */ jsx_runtime8.jsx("optgroup", {
+                      /* @__PURE__ */ jsx_runtime6.jsx("optgroup", {
                         label: "Branches · tip at selection",
-                        children: refs.branches.map((c) => /* @__PURE__ */ jsx_runtime8.jsxs("option", {
+                        children: refs.branches.map((c) => /* @__PURE__ */ jsx_runtime6.jsxs("option", {
                           value: c.hash,
                           children: [
                             c.name,
@@ -30730,7 +30147,7 @@ window.__ModuleLoader__.load({
                       })
                     ]
                   }),
-                  /* @__PURE__ */ jsx_runtime8.jsx("button", {
+                  /* @__PURE__ */ jsx_runtime6.jsx("button", {
                     className: "dg-inline-button",
                     "aria-label": "Refresh Git changes and references",
                     onClick: () => {
@@ -30743,23 +30160,23 @@ window.__ModuleLoader__.load({
               })
             ]
           }),
-          /* @__PURE__ */ jsx_runtime8.jsxs("div", {
+          /* @__PURE__ */ jsx_runtime6.jsxs("div", {
             className: "cf-line cf-switch",
             children: [
-              !plan && /* @__PURE__ */ jsx_runtime8.jsx("button", {
+              !plan && /* @__PURE__ */ jsx_runtime6.jsx("button", {
                 className: "dg-inline-button",
                 disabled: true,
                 title: "Select files and tests for the task",
                 children: "Scope"
               }),
-              /* @__PURE__ */ jsx_runtime8.jsx("button", {
+              /* @__PURE__ */ jsx_runtime6.jsx("button", {
                 className: "dg-inline-button",
                 disabled: !plan || !status,
                 "aria-pressed": which === "Compare",
                 onClick: () => show("Compare"),
                 children: "Compare"
               }),
-              /* @__PURE__ */ jsx_runtime8.jsx("button", {
+              /* @__PURE__ */ jsx_runtime6.jsx("button", {
                 className: "dg-inline-button",
                 disabled: !list.length,
                 onClick: () => highlight(selected ? [selected] : list, true),
@@ -30767,13 +30184,13 @@ window.__ModuleLoader__.load({
               })
             ]
           }),
-          (error || refError) && /* @__PURE__ */ jsx_runtime8.jsxs("p", {
+          (error || refError) && /* @__PURE__ */ jsx_runtime6.jsxs("p", {
             role: "alert",
             children: [
               error && status ? "Showing the last Git snapshot. " : "",
               error || refError,
               " ",
-              /* @__PURE__ */ jsx_runtime8.jsx("button", {
+              /* @__PURE__ */ jsx_runtime6.jsx("button", {
                 className: "dg-inline-button",
                 onClick: () => {
                   retryGit();
@@ -30783,13 +30200,13 @@ window.__ModuleLoader__.load({
               })
             ]
           }),
-          !plan ? /* @__PURE__ */ jsx_runtime8.jsx("small", {
+          !plan ? /* @__PURE__ */ jsx_runtime6.jsx("small", {
             children: "No recorded scope yet. Select files and tests."
-          }) : /* @__PURE__ */ jsx_runtime8.jsxs(jsx_runtime8.Fragment, {
+          }) : /* @__PURE__ */ jsx_runtime6.jsxs(jsx_runtime6.Fragment, {
             children: [
-              plan.preexisting === null ? /* @__PURE__ */ jsx_runtime8.jsx("small", {
+              plan.preexisting === null ? /* @__PURE__ */ jsx_runtime6.jsx("small", {
                 children: "Earlier edits unknown."
-              }) : !!earlier.length && /* @__PURE__ */ jsx_runtime8.jsxs("button", {
+              }) : !!earlier.length && /* @__PURE__ */ jsx_runtime6.jsxs("button", {
                 className: "dg-inline-button",
                 onClick: () => show("Earlier"),
                 children: [
@@ -30797,29 +30214,29 @@ window.__ModuleLoader__.load({
                   earlier.length
                 ]
               }),
-              (which === "Unexpected" || selected && classification(selected) === "Unexpected") && /* @__PURE__ */ jsx_runtime8.jsx("p", {
+              (which === "Unexpected" || selected && classification(selected) === "Unexpected") && /* @__PURE__ */ jsx_runtime6.jsx("p", {
                 className: "dg-note",
                 children: "Git reports changes outside the recorded scope. Flagged for review; not rejected. Git cannot identify who made them."
               })
             ]
           }),
-          !!status?.excluded && /* @__PURE__ */ jsx_runtime8.jsxs("details", {
+          !!status?.excluded && /* @__PURE__ */ jsx_runtime6.jsxs("details", {
             children: [
-              /* @__PURE__ */ jsx_runtime8.jsxs("summary", {
+              /* @__PURE__ */ jsx_runtime6.jsxs("summary", {
                 children: [
                   status.excluded,
                   " excluded"
                 ]
               }),
-              /* @__PURE__ */ jsx_runtime8.jsx("small", {
+              /* @__PURE__ */ jsx_runtime6.jsx("small", {
                 children: "Private, ignored or unsupported paths are withheld from this comparison."
               })
             ]
           }),
-          selected ? /* @__PURE__ */ jsx_runtime8.jsxs("div", {
+          selected ? /* @__PURE__ */ jsx_runtime6.jsxs("div", {
             className: "cf-file-review",
             children: [
-              /* @__PURE__ */ jsx_runtime8.jsxs("button", {
+              /* @__PURE__ */ jsx_runtime6.jsxs("button", {
                 className: "dg-inline-button",
                 onClick: reset,
                 children: [
@@ -30829,45 +30246,45 @@ window.__ModuleLoader__.load({
                   list.length
                 ]
               }),
-              /* @__PURE__ */ jsx_runtime8.jsx("strong", {
+              /* @__PURE__ */ jsx_runtime6.jsx("strong", {
                 children: selected
               }),
-              entry?.from && /* @__PURE__ */ jsx_runtime8.jsxs("small", {
+              entry?.from && /* @__PURE__ */ jsx_runtime6.jsxs("small", {
                 children: [
                   "From ",
                   entry.from
                 ]
               }),
-              /* @__PURE__ */ jsx_runtime8.jsxs("div", {
+              /* @__PURE__ */ jsx_runtime6.jsxs("div", {
                 className: "cf-line",
                 children: [
-                  /* @__PURE__ */ jsx_runtime8.jsxs("span", {
+                  /* @__PURE__ */ jsx_runtime6.jsxs("span", {
                     style: { color: tone[classification(selected)] },
                     children: [
                       kind(entry),
                       previous(entry) ? " · earlier edit" : ""
                     ]
                   }),
-                  !entry?.deleted && /* @__PURE__ */ jsx_runtime8.jsx("button", {
+                  !entry?.deleted && /* @__PURE__ */ jsx_runtime6.jsx("button", {
                     className: "dg-inline-button",
                     onClick: () => openSource(selected),
                     children: "Source"
                   })
                 ]
               }),
-              entry && status ? /* @__PURE__ */ jsx_runtime8.jsx(Difference, {
+              entry && status ? /* @__PURE__ */ jsx_runtime6.jsx(Difference, {
                 entry,
                 base: status.base ?? status.head
-              }) : /* @__PURE__ */ jsx_runtime8.jsx("small", {
+              }) : /* @__PURE__ */ jsx_runtime6.jsx("small", {
                 children: status ? "No change against this baseline." : error ? "Comparison unavailable." : "Reading Git…"
               })
             ]
-          }) : /* @__PURE__ */ jsx_runtime8.jsxs(jsx_runtime8.Fragment, {
+          }) : /* @__PURE__ */ jsx_runtime6.jsxs(jsx_runtime6.Fragment, {
             children: [
-              which === "Verification" ? /* @__PURE__ */ jsx_runtime8.jsxs("div", {
+              which === "Verification" ? /* @__PURE__ */ jsx_runtime6.jsxs("div", {
                 className: "cf-line",
                 children: [
-                  /* @__PURE__ */ jsx_runtime8.jsxs("button", {
+                  /* @__PURE__ */ jsx_runtime6.jsxs("button", {
                     className: "dg-inline-button",
                     disabled: !passed.length,
                     onClick: () => highlight(passed),
@@ -30876,7 +30293,7 @@ window.__ModuleLoader__.load({
                       " passed"
                     ]
                   }),
-                  /* @__PURE__ */ jsx_runtime8.jsxs("button", {
+                  /* @__PURE__ */ jsx_runtime6.jsxs("button", {
                     className: "dg-inline-button",
                     disabled: !failed.length,
                     onClick: () => highlight(failed),
@@ -30885,7 +30302,7 @@ window.__ModuleLoader__.load({
                       " failed"
                     ]
                   }),
-                  /* @__PURE__ */ jsx_runtime8.jsxs("button", {
+                  /* @__PURE__ */ jsx_runtime6.jsxs("button", {
                     className: "dg-inline-button",
                     disabled: !pending,
                     onClick: () => highlight(relevant.filter((f) => !passed.includes(f) && !failed.includes(f))),
@@ -30894,13 +30311,13 @@ window.__ModuleLoader__.load({
                       " outstanding"
                     ]
                   }),
-                  /* @__PURE__ */ jsx_runtime8.jsx("button", {
+                  /* @__PURE__ */ jsx_runtime6.jsx("button", {
                     className: "dg-inline-button",
                     onClick: openTests,
                     children: "Test results"
                   })
                 ]
-              }) : which === "Planned" && plan && !!plan.tests.length && /* @__PURE__ */ jsx_runtime8.jsxs("button", {
+              }) : which === "Planned" && plan && !!plan.tests.length && /* @__PURE__ */ jsx_runtime6.jsxs("button", {
                 className: "dg-inline-button",
                 onClick: () => show("Verification"),
                 children: [
@@ -30908,11 +30325,11 @@ window.__ModuleLoader__.load({
                   " scope tests"
                 ]
               }),
-              which === "Planned" && plan && /* @__PURE__ */ jsx_runtime8.jsx("div", {
+              which === "Planned" && plan && /* @__PURE__ */ jsx_runtime6.jsx("div", {
                 className: "cf-line",
                 children: plan.entities.map((n) => {
                   const page = inventory.summaries.find((e) => e.name === n)?.page;
-                  return page ? /* @__PURE__ */ jsx_runtime8.jsxs("button", {
+                  return page ? /* @__PURE__ */ jsx_runtime6.jsxs("button", {
                     className: "dg-inline-button",
                     onClick: () => openSource(page),
                     children: [
@@ -30922,19 +30339,19 @@ window.__ModuleLoader__.load({
                   }, n) : null;
                 })
               }),
-              !list.length && /* @__PURE__ */ jsx_runtime8.jsx("p", {
+              !list.length && /* @__PURE__ */ jsx_runtime6.jsx("p", {
                 className: "dg-note",
                 children: which === "Verification" ? "No test results or associations yet." : !status ? error ? "Comparison unavailable." : "Reading Git…" : which === "Changed" ? "No eligible changes against this baseline." : "No files in this group."
               }),
               layers.map(([name, files]) => {
                 const page = inventory.summaries.find((e) => e.name === name)?.page;
-                return /* @__PURE__ */ jsx_runtime8.jsxs("div", {
+                return /* @__PURE__ */ jsx_runtime6.jsxs("div", {
                   className: "cf-review-group",
                   children: [
-                    /* @__PURE__ */ jsx_runtime8.jsxs("div", {
+                    /* @__PURE__ */ jsx_runtime6.jsxs("div", {
                       className: "cf-line",
                       children: [
-                        /* @__PURE__ */ jsx_runtime8.jsxs("button", {
+                        /* @__PURE__ */ jsx_runtime6.jsxs("button", {
                           className: "dg-inline-button",
                           onClick: () => highlight(files),
                           children: [
@@ -30943,7 +30360,7 @@ window.__ModuleLoader__.load({
                             files.length
                           ]
                         }),
-                        page && /* @__PURE__ */ jsx_runtime8.jsx("button", {
+                        page && /* @__PURE__ */ jsx_runtime6.jsx("button", {
                           className: "dg-inline-button",
                           onClick: () => openSource(page),
                           children: "Wiki"
@@ -30953,10 +30370,10 @@ window.__ModuleLoader__.load({
                     files.map((file) => {
                       const e = changes.get(file), category = classification(file);
                       const other = projection.byId.get(fileNodeId(file))?.entities?.slice(1) || [];
-                      return /* @__PURE__ */ jsx_runtime8.jsxs("div", {
+                      return /* @__PURE__ */ jsx_runtime6.jsxs("div", {
                         className: "cf-file",
                         children: [
-                          which !== "Verification" && /* @__PURE__ */ jsx_runtime8.jsx("button", {
+                          which !== "Verification" && /* @__PURE__ */ jsx_runtime6.jsx("button", {
                             type: "button",
                             className: "dg-inline-button cf-flag",
                             "aria-pressed": flags.has(file),
@@ -30964,13 +30381,13 @@ window.__ModuleLoader__.load({
                             onClick: () => toggleFlag(file),
                             children: flags.has(file) ? "Flagged" : "Flag"
                           }),
-                          which !== "Verification" && /* @__PURE__ */ jsx_runtime8.jsx("input", {
+                          which !== "Verification" && /* @__PURE__ */ jsx_runtime6.jsx("input", {
                             type: "checkbox",
                             "aria-label": "Check " + file,
                             checked: checks.has(file),
                             onChange: () => toggle(file)
                           }),
-                          /* @__PURE__ */ jsx_runtime8.jsxs("button", {
+                          /* @__PURE__ */ jsx_runtime6.jsxs("button", {
                             className: "dg-inline-button cf-review-row",
                             "aria-label": (e ? "Diff " : "Inspect ") + file,
                             title: file,
@@ -30980,14 +30397,14 @@ window.__ModuleLoader__.load({
                               top.current?.scrollIntoView({ block: "start" });
                             },
                             children: [
-                              /* @__PURE__ */ jsx_runtime8.jsx("b", {
+                              /* @__PURE__ */ jsx_runtime6.jsx("b", {
                                 style: { color: which === "Verification" ? fileState(file) === "failed" ? "#ff8989" : fileState(file) === "passed" ? "#8aefbb" : "#cbbba0" : tone[category] },
                                 children: basename2(file)
                               }),
-                              /* @__PURE__ */ jsx_runtime8.jsx("small", {
+                              /* @__PURE__ */ jsx_runtime6.jsx("small", {
                                 children: which === "Verification" ? fileState(file) : [plan ? category : "", e ? kind(e) : "", states[file], ...other].filter(Boolean).join(" · ")
                               }),
-                              file.includes("/") && /* @__PURE__ */ jsx_runtime8.jsx("small", {
+                              file.includes("/") && /* @__PURE__ */ jsx_runtime6.jsx("small", {
                                 title: file,
                                 children: file.slice(0, file.lastIndexOf("/"))
                               })
@@ -31115,7 +30532,7 @@ window.__ModuleLoader__.load({
     };
     
     // src/codeforest/Inspector.tsx
-    var jsx_runtime9 = require("react/jsx-runtime");
+    var jsx_runtime7 = require("react/jsx-runtime");
     var KIND_TITLE = {
       entity: "Entity",
       file: "Code",
@@ -31134,17 +30551,17 @@ window.__ModuleLoader__.load({
       onSelectNode,
       onSelectEntity
     }) {
-      const [connectionLimit, setConnectionLimit] = import_react9.useState(12);
-      const [entitySummary, setEntitySummary] = import_react9.useState(null);
-      const [entitySummaryError, setEntitySummaryError] = import_react9.useState("");
-      const [diff, setDiff] = import_react9.useState(null);
-      const [diffError, setDiffError] = import_react9.useState("");
-      const nodeById = import_react9.useMemo(() => new Map((graph?.nodes || []).map((item) => [item.id, item])), [graph]);
+      const [connectionLimit, setConnectionLimit] = import_react7.useState(12);
+      const [entitySummary, setEntitySummary] = import_react7.useState(null);
+      const [entitySummaryError, setEntitySummaryError] = import_react7.useState("");
+      const [diff, setDiff] = import_react7.useState(null);
+      const [diffError, setDiffError] = import_react7.useState("");
+      const nodeById = import_react7.useMemo(() => new Map((graph?.nodes || []).map((item) => [item.id, item])), [graph]);
       const entityDetail = node?.kind === "entity" && bundle ? bundle.entities.find((item) => item.name === node.name) : undefined;
       const file = node?.file || "";
       const changeEntry = node?.file ? gitStatus?.entries.find((entry) => entry.path === node.file) : undefined;
       const changeKey = changeEntry ? `${changeEntry.path}:${changeEntry.code}:${changeEntry.stamp || ""}` : "";
-      import_react9.useEffect(() => {
+      import_react7.useEffect(() => {
         setEntitySummary(null);
         setEntitySummaryError("");
         if (!node || node.kind !== "entity")
@@ -31161,7 +30578,7 @@ window.__ModuleLoader__.load({
           live = false;
         };
       }, [node?.id, node?.kind, node?.name]);
-      import_react9.useEffect(() => {
+      import_react7.useEffect(() => {
         setDiff(null);
         setDiffError("");
         if (!node?.file || !changeEntry)
@@ -31178,7 +30595,7 @@ window.__ModuleLoader__.load({
           live = false;
         };
       }, [node?.id, node?.file, changeKey]);
-      const structuralConnections = import_react9.useMemo(() => {
+      const structuralConnections = import_react7.useMemo(() => {
         if (!node || !node.file || !graph)
           return [];
         return graph.links.filter((link) => link.source === node.id || link.target === node.id).map((link) => ({
@@ -31188,57 +30605,57 @@ window.__ModuleLoader__.load({
         })).filter((connection) => Boolean(connection.node)).sort((a, b) => a.node.name.localeCompare(b.node.name));
       }, [graph, node, nodeById]);
       const linkNodes = link ? [nodeById.get(link.source), nodeById.get(link.target)].filter(Boolean) : [];
-      return /* @__PURE__ */ jsx_runtime9.jsxs("div", {
+      return /* @__PURE__ */ jsx_runtime7.jsxs("div", {
         className: "dg-inspector-content",
         "data-testid": "codeforest-inspector",
         children: [
-          (node || link) && /* @__PURE__ */ jsx_runtime9.jsx("header", {
+          (node || link) && /* @__PURE__ */ jsx_runtime7.jsx("header", {
             className: "dg-inspector-head",
-            children: /* @__PURE__ */ jsx_runtime9.jsx("span", {
+            children: /* @__PURE__ */ jsx_runtime7.jsx("span", {
               className: "dg-inspector-kind",
               children: link && !node ? "Relationship" : node ? KIND_TITLE[node.kind] : ""
             })
           }),
-          !node && !link && /* @__PURE__ */ jsx_runtime9.jsx("p", {
+          !node && !link && /* @__PURE__ */ jsx_runtime7.jsx("p", {
             className: "dg-inspector-empty",
             children: "Select a node or relationship."
           }),
-          verification && /* @__PURE__ */ jsx_runtime9.jsxs("section", {
+          verification && /* @__PURE__ */ jsx_runtime7.jsxs("section", {
             className: "dg-inspector-section dg-verification",
             children: [
-              /* @__PURE__ */ jsx_runtime9.jsx("h3", {
+              /* @__PURE__ */ jsx_runtime7.jsx("h3", {
                 children: "Verification"
               }),
-              /* @__PURE__ */ jsx_runtime9.jsx("p", {
+              /* @__PURE__ */ jsx_runtime7.jsx("p", {
                 className: `dg-verification-status is-${verification.status}`,
                 children: VERIFICATION_LABEL[verification.status]
               }),
-              verification.tests.length === 0 ? /* @__PURE__ */ jsx_runtime9.jsx("p", {
+              verification.tests.length === 0 ? /* @__PURE__ */ jsx_runtime7.jsx("p", {
                 className: "dg-inspector-note",
                 children: verification.status === "running" ? "Waiting for individual test results…" : "No individual test result was reported for this node."
-              }) : /* @__PURE__ */ jsx_runtime9.jsx("ul", {
+              }) : /* @__PURE__ */ jsx_runtime7.jsx("ul", {
                 className: "dg-verification-tests",
-                children: verification.tests.map((test, index) => /* @__PURE__ */ jsx_runtime9.jsxs("li", {
+                children: verification.tests.map((test, index) => /* @__PURE__ */ jsx_runtime7.jsxs("li", {
                   className: `is-${test.status}`,
                   children: [
-                    /* @__PURE__ */ jsx_runtime9.jsx("span", {
+                    /* @__PURE__ */ jsx_runtime7.jsx("span", {
                       className: "dg-verification-badge",
                       children: test.status === "passed" ? "PASS" : test.status === "failed" ? "FAIL" : "SKIP"
                     }),
-                    /* @__PURE__ */ jsx_runtime9.jsxs("div", {
+                    /* @__PURE__ */ jsx_runtime7.jsxs("div", {
                       children: [
-                        /* @__PURE__ */ jsx_runtime9.jsx("span", {
+                        /* @__PURE__ */ jsx_runtime7.jsx("span", {
                           className: "dg-verification-name",
                           children: test.fullName || test.name
                         }),
-                        test.file && /* @__PURE__ */ jsx_runtime9.jsx("button", {
+                        test.file && /* @__PURE__ */ jsx_runtime7.jsx("button", {
                           type: "button",
                           className: "dg-verification-source",
                           title: "Open test source reference",
                           onClick: () => onSelectNode(testNodeId(test.file)),
                           children: test.file
                         }),
-                        test.message && /* @__PURE__ */ jsx_runtime9.jsx("pre", {
+                        test.message && /* @__PURE__ */ jsx_runtime7.jsx("pre", {
                           className: "dg-verification-message",
                           children: test.message
                         })
@@ -31249,49 +30666,49 @@ window.__ModuleLoader__.load({
               })
             ]
           }),
-          node?.kind === "entity" && entityDetail && /* @__PURE__ */ jsx_runtime9.jsxs(jsx_runtime9.Fragment, {
+          node?.kind === "entity" && entityDetail && /* @__PURE__ */ jsx_runtime7.jsxs(jsx_runtime7.Fragment, {
             children: [
-              /* @__PURE__ */ jsx_runtime9.jsx("h2", {
+              /* @__PURE__ */ jsx_runtime7.jsx("h2", {
                 className: "dg-inspector-title",
                 children: node.name
               }),
-              entityDetail.description && /* @__PURE__ */ jsx_runtime9.jsx("p", {
+              entityDetail.description && /* @__PURE__ */ jsx_runtime7.jsx("p", {
                 className: "dg-relationship-text",
                 children: entityDetail.description
               }),
-              !entityDetail.code.length && !!entityDetail.tests.length && /* @__PURE__ */ jsx_runtime9.jsx("small", {
+              !entityDetail.code.length && !!entityDetail.tests.length && /* @__PURE__ */ jsx_runtime7.jsx("small", {
                 children: "Only tests are directly tagged."
               }),
-              /* @__PURE__ */ jsx_runtime9.jsxs("div", {
+              /* @__PURE__ */ jsx_runtime7.jsxs("div", {
                 className: "dg-inspector-counts",
                 children: [
-                  /* @__PURE__ */ jsx_runtime9.jsxs("span", {
+                  /* @__PURE__ */ jsx_runtime7.jsxs("span", {
                     children: [
-                      /* @__PURE__ */ jsx_runtime9.jsx("b", {
+                      /* @__PURE__ */ jsx_runtime7.jsx("b", {
                         children: entityDetail.code.length
                       }),
                       " code"
                     ]
                   }),
-                  /* @__PURE__ */ jsx_runtime9.jsxs("span", {
+                  /* @__PURE__ */ jsx_runtime7.jsxs("span", {
                     children: [
-                      /* @__PURE__ */ jsx_runtime9.jsx("b", {
+                      /* @__PURE__ */ jsx_runtime7.jsx("b", {
                         children: entityDetail.tests.length
                       }),
                       " tests"
                     ]
                   }),
-                  /* @__PURE__ */ jsx_runtime9.jsxs("span", {
+                  /* @__PURE__ */ jsx_runtime7.jsxs("span", {
                     children: [
-                      /* @__PURE__ */ jsx_runtime9.jsx("b", {
+                      /* @__PURE__ */ jsx_runtime7.jsx("b", {
                         children: entityDetail.docs.filter((doc) => doc.kind !== "skill").length
                       }),
                       " docs"
                     ]
                   }),
-                  /* @__PURE__ */ jsx_runtime9.jsxs("span", {
+                  /* @__PURE__ */ jsx_runtime7.jsxs("span", {
                     children: [
-                      /* @__PURE__ */ jsx_runtime9.jsx("b", {
+                      /* @__PURE__ */ jsx_runtime7.jsx("b", {
                         children: entityDetail.docs.filter((doc) => doc.kind === "skill").length
                       }),
                       " skills"
@@ -31299,26 +30716,26 @@ window.__ModuleLoader__.load({
                   })
                 ]
               }),
-              entitySummary?.purpose && /* @__PURE__ */ jsx_runtime9.jsxs("section", {
+              entitySummary?.purpose && /* @__PURE__ */ jsx_runtime7.jsxs("section", {
                 className: "dg-inspector-section",
                 children: [
-                  /* @__PURE__ */ jsx_runtime9.jsx("h3", {
+                  /* @__PURE__ */ jsx_runtime7.jsx("h3", {
                     children: "Explanation"
                   }),
-                  /* @__PURE__ */ jsx_runtime9.jsx("p", {
+                  /* @__PURE__ */ jsx_runtime7.jsx("p", {
                     className: "dg-relationship-text",
                     children: entitySummary.purpose.text
                   }),
-                  /* @__PURE__ */ jsx_runtime9.jsxs("button", {
+                  /* @__PURE__ */ jsx_runtime7.jsxs("button", {
                     type: "button",
                     className: "dg-entity-file",
                     onClick: () => onSelectNode(fileNodeId(entitySummary.purpose.source)),
                     children: [
-                      /* @__PURE__ */ jsx_runtime9.jsx("span", {
+                      /* @__PURE__ */ jsx_runtime7.jsx("span", {
                         className: "dg-entity-file-name",
                         children: baseName(entitySummary.purpose.source)
                       }),
-                      /* @__PURE__ */ jsx_runtime9.jsxs("span", {
+                      /* @__PURE__ */ jsx_runtime7.jsxs("span", {
                         className: "dg-entity-file-dir",
                         children: [
                           parentDir(entitySummary.purpose.source),
@@ -31329,48 +30746,48 @@ window.__ModuleLoader__.load({
                   })
                 ]
               }),
-              entitySummary && !entitySummary.purpose && /* @__PURE__ */ jsx_runtime9.jsx("p", {
+              entitySummary && !entitySummary.purpose && /* @__PURE__ */ jsx_runtime7.jsx("p", {
                 className: "dg-inspector-note",
                 children: "No feature-level Markdown explanation found."
               }),
-              entitySummaryError && /* @__PURE__ */ jsx_runtime9.jsx("p", {
+              entitySummaryError && /* @__PURE__ */ jsx_runtime7.jsx("p", {
                 className: "dg-inspector-error",
                 role: "alert",
                 children: entitySummaryError
               }),
-              /* @__PURE__ */ jsx_runtime9.jsxs("details", {
+              /* @__PURE__ */ jsx_runtime7.jsxs("details", {
                 className: "dg-inspector-section",
                 children: [
-                  /* @__PURE__ */ jsx_runtime9.jsxs("summary", {
+                  /* @__PURE__ */ jsx_runtime7.jsxs("summary", {
                     className: "dg-inspector-summary",
                     children: [
                       "Implementation",
-                      /* @__PURE__ */ jsx_runtime9.jsx("span", {
+                      /* @__PURE__ */ jsx_runtime7.jsx("span", {
                         children: entityDetail.code.length
                       })
                     ]
                   }),
-                  entityDetail.code.length === 0 && /* @__PURE__ */ jsx_runtime9.jsx("p", {
+                  entityDetail.code.length === 0 && /* @__PURE__ */ jsx_runtime7.jsx("p", {
                     className: "dg-inspector-note",
                     children: "No annotated code."
                   }),
-                  /* @__PURE__ */ jsx_runtime9.jsx("ul", {
+                  /* @__PURE__ */ jsx_runtime7.jsx("ul", {
                     className: "dg-inspector-list",
-                    children: entityDetail.code.map((item) => /* @__PURE__ */ jsx_runtime9.jsx("li", {
-                      children: /* @__PURE__ */ jsx_runtime9.jsxs("button", {
+                    children: entityDetail.code.map((item) => /* @__PURE__ */ jsx_runtime7.jsx("li", {
+                      children: /* @__PURE__ */ jsx_runtime7.jsxs("button", {
                         type: "button",
                         className: "dg-entity-file",
                         onClick: () => onSelectNode(fileNodeId(item.file)),
                         children: [
-                          /* @__PURE__ */ jsx_runtime9.jsx("span", {
+                          /* @__PURE__ */ jsx_runtime7.jsx("span", {
                             className: "dg-entity-file-name",
                             children: baseName(item.file)
                           }),
-                          /* @__PURE__ */ jsx_runtime9.jsx("span", {
+                          /* @__PURE__ */ jsx_runtime7.jsx("span", {
                             className: "dg-entity-file-dir",
                             children: parentDir(item.file)
                           }),
-                          /* @__PURE__ */ jsx_runtime9.jsx("span", {
+                          /* @__PURE__ */ jsx_runtime7.jsx("span", {
                             className: "dg-relationship-text",
                             children: item.relationship
                           })
@@ -31380,35 +30797,35 @@ window.__ModuleLoader__.load({
                   })
                 ]
               }),
-              /* @__PURE__ */ jsx_runtime9.jsxs("details", {
+              /* @__PURE__ */ jsx_runtime7.jsxs("details", {
                 className: "dg-inspector-section",
                 children: [
-                  /* @__PURE__ */ jsx_runtime9.jsxs("summary", {
+                  /* @__PURE__ */ jsx_runtime7.jsxs("summary", {
                     className: "dg-inspector-summary",
                     children: [
                       "Tests",
-                      /* @__PURE__ */ jsx_runtime9.jsx("span", {
+                      /* @__PURE__ */ jsx_runtime7.jsx("span", {
                         children: entityDetail.tests.length
                       })
                     ]
                   }),
-                  entityDetail.tests.length === 0 && /* @__PURE__ */ jsx_runtime9.jsx("p", {
+                  entityDetail.tests.length === 0 && /* @__PURE__ */ jsx_runtime7.jsx("p", {
                     className: "dg-inspector-note",
                     children: "No associated tests."
                   }),
-                  /* @__PURE__ */ jsx_runtime9.jsx("ul", {
+                  /* @__PURE__ */ jsx_runtime7.jsx("ul", {
                     className: "dg-inspector-list",
-                    children: entityDetail.tests.map((test) => /* @__PURE__ */ jsx_runtime9.jsx("li", {
-                      children: /* @__PURE__ */ jsx_runtime9.jsxs("button", {
+                    children: entityDetail.tests.map((test) => /* @__PURE__ */ jsx_runtime7.jsx("li", {
+                      children: /* @__PURE__ */ jsx_runtime7.jsxs("button", {
                         type: "button",
                         className: "dg-entity-file",
                         onClick: () => onSelectNode(testNodeId(test.file)),
                         children: [
-                          /* @__PURE__ */ jsx_runtime9.jsx("span", {
+                          /* @__PURE__ */ jsx_runtime7.jsx("span", {
                             className: "dg-entity-file-name",
                             children: baseName(test.file)
                           }),
-                          /* @__PURE__ */ jsx_runtime9.jsx("span", {
+                          /* @__PURE__ */ jsx_runtime7.jsx("span", {
                             className: "dg-entity-file-dir",
                             children: parentDir(test.file)
                           })
@@ -31418,19 +30835,19 @@ window.__ModuleLoader__.load({
                   })
                 ]
               }),
-              /* @__PURE__ */ jsx_runtime9.jsxs("details", {
+              /* @__PURE__ */ jsx_runtime7.jsxs("details", {
                 className: "dg-inspector-section",
                 children: [
-                  /* @__PURE__ */ jsx_runtime9.jsxs("summary", {
+                  /* @__PURE__ */ jsx_runtime7.jsxs("summary", {
                     className: "dg-inspector-summary",
                     children: [
                       "Documents & skills",
-                      /* @__PURE__ */ jsx_runtime9.jsx("span", {
+                      /* @__PURE__ */ jsx_runtime7.jsx("span", {
                         children: entityDetail.docs.length
                       })
                     ]
                   }),
-                  entityDetail.docs.length === 0 && /* @__PURE__ */ jsx_runtime9.jsx("p", {
+                  entityDetail.docs.length === 0 && /* @__PURE__ */ jsx_runtime7.jsx("p", {
                     className: "dg-inspector-note",
                     children: "No Markdown mentions."
                   }),
@@ -31438,29 +30855,29 @@ window.__ModuleLoader__.load({
                     const docs = entityDetail.docs.filter((item) => (item.kind === "skill" ? "skill" : "doc") === kind);
                     if (!docs.length)
                       return null;
-                    return /* @__PURE__ */ jsx_runtime9.jsxs("div", {
+                    return /* @__PURE__ */ jsx_runtime7.jsxs("div", {
                       className: "dg-inspector-docgroup",
                       children: [
-                        /* @__PURE__ */ jsx_runtime9.jsx("h4", {
+                        /* @__PURE__ */ jsx_runtime7.jsx("h4", {
                           children: kind === "skill" ? "Skills" : "Markdown"
                         }),
-                        /* @__PURE__ */ jsx_runtime9.jsx("ul", {
+                        /* @__PURE__ */ jsx_runtime7.jsx("ul", {
                           className: "dg-inspector-list",
-                          children: docs.map((doc) => /* @__PURE__ */ jsx_runtime9.jsx("li", {
-                            children: /* @__PURE__ */ jsx_runtime9.jsxs("button", {
+                          children: docs.map((doc) => /* @__PURE__ */ jsx_runtime7.jsx("li", {
+                            children: /* @__PURE__ */ jsx_runtime7.jsxs("button", {
                               type: "button",
                               className: "dg-entity-file",
                               onClick: () => onSelectNode(docNodeId(doc.file)),
                               children: [
-                                /* @__PURE__ */ jsx_runtime9.jsx("span", {
+                                /* @__PURE__ */ jsx_runtime7.jsx("span", {
                                   className: "dg-entity-file-name",
                                   children: baseName(doc.file)
                                 }),
-                                /* @__PURE__ */ jsx_runtime9.jsx("span", {
+                                /* @__PURE__ */ jsx_runtime7.jsx("span", {
                                   className: "dg-entity-file-dir",
                                   children: parentDir(doc.file)
                                 }),
-                                doc.lines?.length ? /* @__PURE__ */ jsx_runtime9.jsxs("span", {
+                                doc.lines?.length ? /* @__PURE__ */ jsx_runtime7.jsxs("span", {
                                   className: "dg-mention",
                                   children: [
                                     "line ",
@@ -31479,17 +30896,17 @@ window.__ModuleLoader__.load({
               })
             ]
           }),
-          node && node.kind !== "entity" && /* @__PURE__ */ jsx_runtime9.jsxs(jsx_runtime9.Fragment, {
+          node && node.kind !== "entity" && /* @__PURE__ */ jsx_runtime7.jsxs(jsx_runtime7.Fragment, {
             children: [
-              /* @__PURE__ */ jsx_runtime9.jsx("h2", {
+              /* @__PURE__ */ jsx_runtime7.jsx("h2", {
                 className: "dg-inspector-title",
                 children: baseName(file)
               }),
-              parentDir(file) && /* @__PURE__ */ jsx_runtime9.jsx("code", {
+              parentDir(file) && /* @__PURE__ */ jsx_runtime7.jsx("code", {
                 className: "dg-inspector-path",
                 children: parentDir(file)
               }),
-              /* @__PURE__ */ jsx_runtime9.jsxs("p", {
+              /* @__PURE__ */ jsx_runtime7.jsxs("p", {
                 className: "dg-note",
                 children: [
                   node.fileType,
@@ -31499,32 +30916,32 @@ window.__ModuleLoader__.load({
                   node.indexed ? "Code Based Memory indexed" : indexPending ? "Reading Code Based Memory…" : "No Code Based Memory record"
                 ]
               }),
-              node.entities?.length && !node.relationships?.length ? /* @__PURE__ */ jsx_runtime9.jsx("div", {
+              node.entities?.length && !node.relationships?.length ? /* @__PURE__ */ jsx_runtime7.jsx("div", {
                 className: "dg-inspector-entities",
-                children: node.entities.map((name) => /* @__PURE__ */ jsx_runtime9.jsx("button", {
+                children: node.entities.map((name) => /* @__PURE__ */ jsx_runtime7.jsx("button", {
                   type: "button",
                   className: "dg-chip",
                   onClick: () => onSelectEntity(name),
                   children: name
                 }, name))
               }) : null,
-              node.relationships?.length ? /* @__PURE__ */ jsx_runtime9.jsxs("section", {
+              node.relationships?.length ? /* @__PURE__ */ jsx_runtime7.jsxs("section", {
                 className: "dg-inspector-section",
                 children: [
-                  /* @__PURE__ */ jsx_runtime9.jsx("h3", {
+                  /* @__PURE__ */ jsx_runtime7.jsx("h3", {
                     children: "Relationships"
                   }),
-                  /* @__PURE__ */ jsx_runtime9.jsx("ul", {
+                  /* @__PURE__ */ jsx_runtime7.jsx("ul", {
                     className: "dg-inspector-relations",
-                    children: node.relationships.map((relation) => /* @__PURE__ */ jsx_runtime9.jsxs("li", {
+                    children: node.relationships.map((relation) => /* @__PURE__ */ jsx_runtime7.jsxs("li", {
                       children: [
-                        /* @__PURE__ */ jsx_runtime9.jsx("button", {
+                        /* @__PURE__ */ jsx_runtime7.jsx("button", {
                           type: "button",
                           className: "dg-chip",
                           onClick: () => onSelectEntity(relation.entity),
                           children: relation.entity
                         }),
-                        /* @__PURE__ */ jsx_runtime9.jsx("p", {
+                        /* @__PURE__ */ jsx_runtime7.jsx("p", {
                           className: "dg-relationship-text",
                           children: relation.relationship
                         })
@@ -31532,42 +30949,42 @@ window.__ModuleLoader__.load({
                     }, `${relation.entity}:${relation.relationship}`))
                   })
                 ]
-              }) : node.relationship ? /* @__PURE__ */ jsx_runtime9.jsx("p", {
+              }) : node.relationship ? /* @__PURE__ */ jsx_runtime7.jsx("p", {
                 className: "dg-relationship-text dg-inspector-standalone",
                 children: node.relationship
               }) : null,
-              node.kind === "file" && bundle?.tests.some((t) => t.linkedFiles?.includes(file)) && /* @__PURE__ */ jsx_runtime9.jsxs("section", {
+              node.kind === "file" && bundle?.tests.some((t) => t.linkedFiles?.includes(file)) && /* @__PURE__ */ jsx_runtime7.jsxs("section", {
                 className: "dg-inspector-section",
                 children: [
-                  /* @__PURE__ */ jsx_runtime9.jsx("h3", {
+                  /* @__PURE__ */ jsx_runtime7.jsx("h3", {
                     children: "Related tests"
                   }),
-                  bundle.tests.filter((t) => t.linkedFiles?.includes(file)).map((t) => /* @__PURE__ */ jsx_runtime9.jsx("button", {
+                  bundle.tests.filter((t) => t.linkedFiles?.includes(file)).map((t) => /* @__PURE__ */ jsx_runtime7.jsx("button", {
                     className: "dg-inline-button cf-path",
                     onClick: () => onSelectNode(testNodeId(t.file)),
                     children: t.file
                   }, t.file))
                 ]
               }),
-              node.kind === "test" && (node.linkedFiles?.length || 0) > 0 && /* @__PURE__ */ jsx_runtime9.jsxs("section", {
+              node.kind === "test" && (node.linkedFiles?.length || 0) > 0 && /* @__PURE__ */ jsx_runtime7.jsxs("section", {
                 className: "dg-inspector-section",
                 children: [
-                  /* @__PURE__ */ jsx_runtime9.jsx("h3", {
+                  /* @__PURE__ */ jsx_runtime7.jsx("h3", {
                     children: "Linked files"
                   }),
-                  /* @__PURE__ */ jsx_runtime9.jsx("ul", {
+                  /* @__PURE__ */ jsx_runtime7.jsx("ul", {
                     className: "dg-inspector-list",
-                    children: node.linkedFiles.map((linked) => /* @__PURE__ */ jsx_runtime9.jsx("li", {
-                      children: /* @__PURE__ */ jsx_runtime9.jsxs("button", {
+                    children: node.linkedFiles.map((linked) => /* @__PURE__ */ jsx_runtime7.jsx("li", {
+                      children: /* @__PURE__ */ jsx_runtime7.jsxs("button", {
                         type: "button",
                         className: "dg-entity-file",
                         onClick: () => onSelectNode(fileNodeId(linked)),
                         children: [
-                          /* @__PURE__ */ jsx_runtime9.jsx("span", {
+                          /* @__PURE__ */ jsx_runtime7.jsx("span", {
                             className: "dg-entity-file-name",
                             children: baseName(linked)
                           }),
-                          /* @__PURE__ */ jsx_runtime9.jsx("span", {
+                          /* @__PURE__ */ jsx_runtime7.jsx("span", {
                             className: "dg-entity-file-dir",
                             children: parentDir(linked)
                           })
@@ -31577,7 +30994,7 @@ window.__ModuleLoader__.load({
                   })
                 ]
               }),
-              node.lines?.length ? /* @__PURE__ */ jsx_runtime9.jsxs("p", {
+              node.lines?.length ? /* @__PURE__ */ jsx_runtime7.jsxs("p", {
                 className: "dg-inspector-note",
                 children: [
                   "Mentioned on lines ",
@@ -31585,32 +31002,32 @@ window.__ModuleLoader__.load({
                   node.count && node.count > node.lines.length ? ` (+${node.count - node.lines.length} more)` : ""
                 ]
               }) : null,
-              structuralConnections.length > 0 && /* @__PURE__ */ jsx_runtime9.jsxs("details", {
+              structuralConnections.length > 0 && /* @__PURE__ */ jsx_runtime7.jsxs("details", {
                 className: "dg-inspector-section",
                 open: structuralConnections.length <= 6,
                 children: [
-                  /* @__PURE__ */ jsx_runtime9.jsxs("summary", {
+                  /* @__PURE__ */ jsx_runtime7.jsxs("summary", {
                     children: [
                       "Connections · ",
                       structuralConnections.length
                     ]
                   }),
-                  /* @__PURE__ */ jsx_runtime9.jsx("ul", {
+                  /* @__PURE__ */ jsx_runtime7.jsx("ul", {
                     className: "dg-inspector-list",
-                    children: structuralConnections.slice(0, connectionLimit).map((connection) => /* @__PURE__ */ jsx_runtime9.jsx("li", {
-                      children: /* @__PURE__ */ jsx_runtime9.jsxs("button", {
+                    children: structuralConnections.slice(0, connectionLimit).map((connection) => /* @__PURE__ */ jsx_runtime7.jsx("li", {
+                      children: /* @__PURE__ */ jsx_runtime7.jsxs("button", {
                         type: "button",
                         className: "dg-entity-file",
                         onClick: () => onSelectNode(connection.node.id),
                         children: [
-                          /* @__PURE__ */ jsx_runtime9.jsxs("span", {
+                          /* @__PURE__ */ jsx_runtime7.jsxs("span", {
                             className: "dg-entity-file-name",
                             children: [
                               connection.incoming ? "← " : "→ ",
                               connection.node.name
                             ]
                           }),
-                          /* @__PURE__ */ jsx_runtime9.jsx("span", {
+                          /* @__PURE__ */ jsx_runtime7.jsx("span", {
                             className: "dg-entity-file-dir",
                             children: connection.label
                           })
@@ -31618,7 +31035,7 @@ window.__ModuleLoader__.load({
                       })
                     }, `${connection.node.id}:${connection.incoming}:${connection.label}`))
                   }),
-                  structuralConnections.length > connectionLimit && /* @__PURE__ */ jsx_runtime9.jsxs("button", {
+                  structuralConnections.length > connectionLimit && /* @__PURE__ */ jsx_runtime7.jsxs("button", {
                     className: "dg-inline-button",
                     onClick: () => setConnectionLimit((n) => n + 40),
                     children: [
@@ -31629,32 +31046,32 @@ window.__ModuleLoader__.load({
                   })
                 ]
               }),
-              changeEntry && /* @__PURE__ */ jsx_runtime9.jsxs("details", {
+              changeEntry && /* @__PURE__ */ jsx_runtime7.jsxs("details", {
                 open: true,
                 className: "dg-inspector-section",
                 children: [
-                  /* @__PURE__ */ jsx_runtime9.jsxs("summary", {
+                  /* @__PURE__ */ jsx_runtime7.jsxs("summary", {
                     children: [
                       "Diff · ",
                       changeEntry.deleted ? "Deleted" : changeEntry.untracked ? "New" : changeEntry.from ? "Renamed from " + changeEntry.from : changeEntry.staged ? "Staged" : "Modified"
                     ]
                   }),
-                  diffError && /* @__PURE__ */ jsx_runtime9.jsx("p", {
+                  diffError && /* @__PURE__ */ jsx_runtime7.jsx("p", {
                     className: "dg-error",
                     role: "alert",
                     children: diffError
                   }),
-                  !diff && !diffError && /* @__PURE__ */ jsx_runtime9.jsx("p", {
+                  !diff && !diffError && /* @__PURE__ */ jsx_runtime7.jsx("p", {
                     className: "dg-inspector-note",
                     children: "Loading diff…"
                   }),
-                  diff && diff.diff ? /* @__PURE__ */ jsx_runtime9.jsx("div", {
+                  diff && diff.diff ? /* @__PURE__ */ jsx_runtime7.jsx("div", {
                     className: "dg-inspector-diff",
-                    children: /* @__PURE__ */ jsx_runtime9.jsx(DiffLines, {
+                    children: /* @__PURE__ */ jsx_runtime7.jsx(DiffLines, {
                       diff: diff.diff
                     })
                   }) : null,
-                  diff && !diff.diff && /* @__PURE__ */ jsx_runtime9.jsx("p", {
+                  diff && !diff.diff && /* @__PURE__ */ jsx_runtime7.jsx("p", {
                     className: "dg-inspector-note",
                     children: "No textual diff (untracked or unchanged content)."
                   })
@@ -31662,15 +31079,15 @@ window.__ModuleLoader__.load({
               })
             ]
           }),
-          link && !node && /* @__PURE__ */ jsx_runtime9.jsxs(jsx_runtime9.Fragment, {
+          link && !node && /* @__PURE__ */ jsx_runtime7.jsxs(jsx_runtime7.Fragment, {
             children: [
-              /* @__PURE__ */ jsx_runtime9.jsx("h2", {
+              /* @__PURE__ */ jsx_runtime7.jsx("h2", {
                 className: "dg-inspector-title",
                 children: link.kind === "structural" ? "Structural relationship" : link.kind === "code" ? "Narrative relationship" : link.kind === "test" || link.kind === "covers" ? "Test relationship" : link.kind === "doc" || link.kind === "skill" ? "Knowledge relationship" : "Relationship"
               }),
-              /* @__PURE__ */ jsx_runtime9.jsx("div", {
+              /* @__PURE__ */ jsx_runtime7.jsx("div", {
                 className: "dg-inspector-entities",
-                children: linkNodes.map((item) => /* @__PURE__ */ jsx_runtime9.jsx("button", {
+                children: linkNodes.map((item) => /* @__PURE__ */ jsx_runtime7.jsx("button", {
                   type: "button",
                   className: "dg-chip",
                   title: item.file || item.name,
@@ -31678,17 +31095,17 @@ window.__ModuleLoader__.load({
                   children: item.name
                 }, item.id))
               }),
-              /* @__PURE__ */ jsx_runtime9.jsxs("section", {
+              /* @__PURE__ */ jsx_runtime7.jsxs("section", {
                 className: "dg-inspector-section",
                 children: [
-                  /* @__PURE__ */ jsx_runtime9.jsx("h3", {
+                  /* @__PURE__ */ jsx_runtime7.jsx("h3", {
                     children: link.kind === "structural" ? "Structural evidence" : "Relationship"
                   }),
-                  /* @__PURE__ */ jsx_runtime9.jsx("p", {
+                  /* @__PURE__ */ jsx_runtime7.jsx("p", {
                     className: "dg-relationship-text",
                     children: link.hover_label || link.relation || link.kind
                   }),
-                  /* @__PURE__ */ jsx_runtime9.jsxs("p", {
+                  /* @__PURE__ */ jsx_runtime7.jsxs("p", {
                     className: "dg-note",
                     children: [
                       link.category,
@@ -31697,11 +31114,11 @@ window.__ModuleLoader__.load({
                       "%"
                     ]
                   }),
-                  (link.evidence || []).map((e, i) => /* @__PURE__ */ jsx_runtime9.jsx("div", {
+                  (link.evidence || []).map((e, i) => /* @__PURE__ */ jsx_runtime7.jsx("div", {
                     className: "dg-relationship-text",
                     children: e
                   }, i)),
-                  link.kind === "structural" && /* @__PURE__ */ jsx_runtime9.jsx("p", {
+                  link.kind === "structural" && /* @__PURE__ */ jsx_runtime7.jsx("p", {
                     className: "dg-inspector-note",
                     children: linkNodes.map((item) => item.name).join(" → ") || `${link.source} → ${link.target}`
                   })
@@ -31714,7 +31131,7 @@ window.__ModuleLoader__.load({
     }
     
     // src/codeforest/review.ts
-    var import_react10 = require("react");
+    var import_react8 = require("react");
     function observedReview(work, inspected) {
       const reads = new Set(inspected), edits = new Set;
       for (const entry of work?.commands || []) {
@@ -31739,28 +31156,9 @@ window.__ModuleLoader__.load({
       const unchanged = [...planned].filter((f) => !changes.has(f));
       return { planned, changes, changed, matched, unexpected, unchanged };
     }
-    function recordedTestStatuses(verification) {
-      if (!verification || verification.state !== "recorded")
-        return {};
-      const paths = Array.isArray(verification.paths) ? verification.paths : [];
-      const cases = Array.isArray(verification.cases) ? verification.cases : [];
-      const statuses = {};
-      for (const file of paths) {
-        const own = cases.filter((item) => item?.file === file);
-        if (own.some((item) => item.status === "failed"))
-          statuses[file] = "failed";
-        else if (verification.incomplete)
-          statuses[file] = "incomplete";
-        else if (own.some((item) => item.status === "passed"))
-          statuses[file] = "passed";
-        else
-          statuses[file] = "untested";
-      }
-      return statuses;
-    }
     function useComparison(git, baseline) {
-      const [snapshot, setSnapshot] = import_react10.useState();
-      import_react10.useEffect(() => {
+      const [snapshot, setSnapshot] = import_react8.useState();
+      import_react8.useEffect(() => {
         if (!git || baseline === "HEAD" || baseline === git.head)
           return;
         let live = true;
@@ -31781,43 +31179,43 @@ window.__ModuleLoader__.load({
     }
     
     // src/codeforest/TestsView.tsx
-    var import_react11 = require("react");
-    var jsx_runtime10 = require("react/jsx-runtime");
+    var import_react9 = require("react");
+    var jsx_runtime8 = require("react/jsx-runtime");
     var ANSI = /\u001b\[[0-9;]*m/g;
     var STATUS_LABEL = { passed: "PASS", failed: "FAIL", skipped: "SKIP" };
     function TestsPanel({ bundle, showSelected, selected, statuses, checked, setChecked, running, result, error, run, onOpenTest, onShowGraph, recordedEvidence }) {
       const tests = bundle?.tests || [];
       const chosen = Object.keys(checked).filter((f) => checked[f]);
-      const [query, search] = import_react11.useState("");
+      const [query, search] = import_react9.useState("");
       const matches = tests.filter((t) => t.file.toLowerCase().includes(query.trim().toLowerCase()));
-      const rowsFor = (rows) => /* @__PURE__ */ jsx_runtime10.jsx("ul", {
+      const rowsFor = (rows) => /* @__PURE__ */ jsx_runtime8.jsx("ul", {
         className: "dg-test-list",
-        children: rows.map((test) => /* @__PURE__ */ jsx_runtime10.jsx("li", {
-          children: /* @__PURE__ */ jsx_runtime10.jsxs("div", {
+        children: rows.map((test) => /* @__PURE__ */ jsx_runtime8.jsx("li", {
+          children: /* @__PURE__ */ jsx_runtime8.jsxs("div", {
             className: "dg-test-row",
             children: [
-              /* @__PURE__ */ jsx_runtime10.jsx("input", {
+              /* @__PURE__ */ jsx_runtime8.jsx("input", {
                 type: "checkbox",
                 "aria-label": `Select ${test.file}`,
                 checked: Boolean(checked[test.file]),
                 onChange: (event) => setChecked((current) => ({ ...current, [test.file]: event.target.checked }))
               }),
-              onOpenTest ? /* @__PURE__ */ jsx_runtime10.jsx("button", {
+              onOpenTest ? /* @__PURE__ */ jsx_runtime8.jsx("button", {
                 type: "button",
                 className: "dg-test-name dg-test-name-button",
                 title: test.file,
                 onClick: () => onOpenTest(test.file),
                 children: test.file.split("/").pop()
-              }) : /* @__PURE__ */ jsx_runtime10.jsx("span", {
+              }) : /* @__PURE__ */ jsx_runtime8.jsx("span", {
                 className: "dg-test-name",
                 title: test.file,
                 children: test.file.split("/").pop()
               }),
-              statuses?.[test.file] && /* @__PURE__ */ jsx_runtime10.jsx("small", {
+              statuses?.[test.file] && /* @__PURE__ */ jsx_runtime8.jsx("small", {
                 style: { color: statuses[test.file] === "failed" ? "#ff8a8f" : statuses[test.file] === "passed" ? "#97e3b6" : "inherit" },
                 children: statuses[test.file]
               }),
-              /* @__PURE__ */ jsx_runtime10.jsx("span", {
+              /* @__PURE__ */ jsx_runtime8.jsx("span", {
                 className: "dg-test-dir",
                 children: test.file.slice(0, Math.max(0, test.file.length - test.file.split("/").pop().length))
               })
@@ -31825,14 +31223,14 @@ window.__ModuleLoader__.load({
           })
         }, test.file))
       });
-      return /* @__PURE__ */ jsx_runtime10.jsxs("div", {
+      return /* @__PURE__ */ jsx_runtime8.jsxs("div", {
         className: "dg-tests-panel",
         "data-testid": "codeforest-tests-panel",
         children: [
-          /* @__PURE__ */ jsx_runtime10.jsxs("div", {
+          /* @__PURE__ */ jsx_runtime8.jsxs("div", {
             className: "dg-tests-actions",
             children: [
-              /* @__PURE__ */ jsx_runtime10.jsxs("button", {
+              /* @__PURE__ */ jsx_runtime8.jsxs("button", {
                 className: "dg-inline-button",
                 title: "Show selected tests on graph",
                 disabled: !chosen.length,
@@ -31842,21 +31240,21 @@ window.__ModuleLoader__.load({
                   " selected"
                 ]
               }),
-              /* @__PURE__ */ jsx_runtime10.jsx("button", {
+              /* @__PURE__ */ jsx_runtime8.jsx("button", {
                 type: "button",
                 className: "dg-inline-button",
                 "aria-label": "Select all tests",
                 onClick: () => setChecked(Object.fromEntries(tests.map((test) => [test.file, true]))),
                 children: "All"
               }),
-              /* @__PURE__ */ jsx_runtime10.jsx("button", {
+              /* @__PURE__ */ jsx_runtime8.jsx("button", {
                 type: "button",
                 className: "dg-inline-button",
                 "aria-label": "Deselect all tests",
                 onClick: () => setChecked({}),
                 children: "None"
               }),
-              run && /* @__PURE__ */ jsx_runtime10.jsx("button", {
+              run && /* @__PURE__ */ jsx_runtime8.jsx("button", {
                 type: "button",
                 className: "dg-button",
                 onClick: () => void run(),
@@ -31865,60 +31263,60 @@ window.__ModuleLoader__.load({
               })
             ]
           }),
-          recordedEvidence?.state === "recorded" && /* @__PURE__ */ jsx_runtime10.jsxs("section", {
+          recordedEvidence?.state === "recorded" && /* @__PURE__ */ jsx_runtime8.jsxs("section", {
             className: "cf-recorded-tests",
             "aria-label": "Recorded Goal tests",
             children: [
-              /* @__PURE__ */ jsx_runtime10.jsxs("div", {
+              /* @__PURE__ */ jsx_runtime8.jsxs("div", {
                 className: "cf-line",
                 role: "status",
                 children: [
-                  /* @__PURE__ */ jsx_runtime10.jsx("strong", {
+                  /* @__PURE__ */ jsx_runtime8.jsx("strong", {
                     children: "Recorded Goal tests"
                   }),
-                  recordedEvidence.summary ? /* @__PURE__ */ jsx_runtime10.jsxs(jsx_runtime10.Fragment, {
+                  recordedEvidence.summary ? /* @__PURE__ */ jsx_runtime8.jsxs(jsx_runtime8.Fragment, {
                     children: [
-                      /* @__PURE__ */ jsx_runtime10.jsxs("span", {
+                      /* @__PURE__ */ jsx_runtime8.jsxs("span", {
                         children: [
                           recordedEvidence.summary.passed,
                           " passed"
                         ]
                       }),
-                      /* @__PURE__ */ jsx_runtime10.jsxs("span", {
+                      /* @__PURE__ */ jsx_runtime8.jsxs("span", {
                         className: recordedEvidence.summary.failed ? "cf-red" : "",
                         children: [
                           recordedEvidence.summary.failed,
                           " failed"
                         ]
                       }),
-                      !!recordedEvidence.summary.skipped && /* @__PURE__ */ jsx_runtime10.jsxs("span", {
+                      !!recordedEvidence.summary.skipped && /* @__PURE__ */ jsx_runtime8.jsxs("span", {
                         children: [
                           recordedEvidence.summary.skipped,
                           " skipped"
                         ]
                       })
                     ]
-                  }) : /* @__PURE__ */ jsx_runtime10.jsx("span", {
+                  }) : /* @__PURE__ */ jsx_runtime8.jsx("span", {
                     children: recordedEvidence.outcome || "recorded"
                   }),
-                  recordedEvidence.head && /* @__PURE__ */ jsx_runtime10.jsxs("small", {
+                  recordedEvidence.head && /* @__PURE__ */ jsx_runtime8.jsxs("small", {
                     children: [
                       "at ",
                       recordedEvidence.head.slice(0, 8)
                     ]
                   }),
-                  recordedEvidence.recordedAfterGoalCompletion && /* @__PURE__ */ jsx_runtime10.jsx("small", {
+                  recordedEvidence.recordedAfterGoalCompletion && /* @__PURE__ */ jsx_runtime8.jsx("small", {
                     children: "recorded after Goal completion"
                   })
                 ]
               }),
-              recordedEvidence.incomplete && /* @__PURE__ */ jsx_runtime10.jsx("p", {
+              recordedEvidence.incomplete && /* @__PURE__ */ jsx_runtime8.jsx("p", {
                 className: "cf-amber",
                 children: "The recorded test run was incomplete."
               }),
-              !!recordedEvidence.paths?.length && /* @__PURE__ */ jsx_runtime10.jsx("div", {
+              !!recordedEvidence.paths?.length && /* @__PURE__ */ jsx_runtime8.jsx("div", {
                 className: "cf-line",
-                children: recordedEvidence.paths.map((file) => /* @__PURE__ */ jsx_runtime10.jsx("button", {
+                children: recordedEvidence.paths.map((file) => /* @__PURE__ */ jsx_runtime8.jsx("button", {
                   type: "button",
                   className: "dg-inline-button",
                   title: file,
@@ -31926,31 +31324,31 @@ window.__ModuleLoader__.load({
                   children: file.split("/").pop()
                 }, file))
               }),
-              !!recordedEvidence.cases?.length && /* @__PURE__ */ jsx_runtime10.jsxs("details", {
+              !!recordedEvidence.cases?.length && /* @__PURE__ */ jsx_runtime8.jsxs("details", {
                 children: [
-                  /* @__PURE__ */ jsx_runtime10.jsxs("summary", {
+                  /* @__PURE__ */ jsx_runtime8.jsxs("summary", {
                     children: [
                       "Recorded cases · ",
                       recordedEvidence.cases.length
                     ]
                   }),
-                  /* @__PURE__ */ jsx_runtime10.jsx("ul", {
+                  /* @__PURE__ */ jsx_runtime8.jsx("ul", {
                     className: "dg-test-results",
-                    children: recordedEvidence.cases.map((item, index) => /* @__PURE__ */ jsx_runtime10.jsxs("li", {
+                    children: recordedEvidence.cases.map((item, index) => /* @__PURE__ */ jsx_runtime8.jsxs("li", {
                       className: "dg-test-result is-" + (item.status || "recorded"),
                       children: [
-                        /* @__PURE__ */ jsx_runtime10.jsx("span", {
+                        /* @__PURE__ */ jsx_runtime8.jsx("span", {
                           className: "dg-test-result-status",
                           children: item.status === "passed" ? "PASS" : item.status === "failed" ? "FAIL" : item.status || "REC"
                         }),
-                        /* @__PURE__ */ jsx_runtime10.jsxs("div", {
+                        /* @__PURE__ */ jsx_runtime8.jsxs("div", {
                           className: "dg-test-result-main",
                           children: [
-                            /* @__PURE__ */ jsx_runtime10.jsx("span", {
+                            /* @__PURE__ */ jsx_runtime8.jsx("span", {
                               className: "dg-test-result-name",
                               children: item.name || item.file || "test"
                             }),
-                            item.file && /* @__PURE__ */ jsx_runtime10.jsx("button", {
+                            item.file && /* @__PURE__ */ jsx_runtime8.jsx("button", {
                               type: "button",
                               className: "dg-test-result-file dg-test-result-file-button",
                               onClick: () => onOpenTest(item.file),
@@ -31965,65 +31363,65 @@ window.__ModuleLoader__.load({
               })
             ]
           }),
-          error && /* @__PURE__ */ jsx_runtime10.jsx("p", {
+          error && /* @__PURE__ */ jsx_runtime8.jsx("p", {
             role: "alert",
             className: "dg-error",
             children: error
           }),
-          result && /* @__PURE__ */ jsx_runtime10.jsxs(jsx_runtime10.Fragment, {
+          result && /* @__PURE__ */ jsx_runtime8.jsxs(jsx_runtime8.Fragment, {
             children: [
-              /* @__PURE__ */ jsx_runtime10.jsxs("div", {
+              /* @__PURE__ */ jsx_runtime8.jsxs("div", {
                 className: "cf-line",
                 role: "status",
                 children: [
-                  /* @__PURE__ */ jsx_runtime10.jsxs("strong", {
+                  /* @__PURE__ */ jsx_runtime8.jsxs("strong", {
                     children: [
                       result.summary.total,
                       " cases"
                     ]
                   }),
-                  /* @__PURE__ */ jsx_runtime10.jsxs("span", {
+                  /* @__PURE__ */ jsx_runtime8.jsxs("span", {
                     children: [
                       result.summary.passed,
                       " passed"
                     ]
                   }),
-                  /* @__PURE__ */ jsx_runtime10.jsxs("span", {
+                  /* @__PURE__ */ jsx_runtime8.jsxs("span", {
                     className: result.summary.failed ? "cf-red" : "",
                     children: [
                       result.summary.failed,
                       " failed"
                     ]
                   }),
-                  !!result.summary.skipped && /* @__PURE__ */ jsx_runtime10.jsxs("span", {
+                  !!result.summary.skipped && /* @__PURE__ */ jsx_runtime8.jsxs("span", {
                     children: [
                       result.summary.skipped,
                       " skipped"
                     ]
                   }),
-                  onShowGraph && /* @__PURE__ */ jsx_runtime10.jsx("button", {
+                  onShowGraph && /* @__PURE__ */ jsx_runtime8.jsx("button", {
                     className: "dg-inline-button",
                     onClick: onShowGraph,
                     children: "Show on graph"
                   })
                 ]
               }),
-              result.runs.some((r) => r.timedOut || !r.passed && !r.results.length) && /* @__PURE__ */ jsx_runtime10.jsx("p", {
+              result.runs.some((r) => r.timedOut || !r.passed && !r.results.length) && /* @__PURE__ */ jsx_runtime8.jsx("p", {
                 className: "cf-amber",
                 children: "Incomplete run. Check runner output."
               }),
-              result.tests.filter((t) => t.status === "failed").map((t, i) => /* @__PURE__ */ jsx_runtime10.jsxs("details", {
+              result.tests.filter((t) => t.status === "failed").map((t, i) => /* @__PURE__ */ jsx_runtime8.jsxs("details", {
                 children: [
-                  /* @__PURE__ */ jsx_runtime10.jsx("summary", {
+                  /* @__PURE__ */ jsx_runtime8.jsx("summary", {
                     className: "cf-red",
                     children: t.name
                   }),
-                  t.file && /* @__PURE__ */ jsx_runtime10.jsx("button", {
+                  t.file && /* @__PURE__ */ jsx_runtime8.jsx("button", {
                     className: "dg-inline-button cf-path",
                     onClick: () => onOpenTest?.(t.file),
                     children: t.file
                   }),
-                  t.message && /* @__PURE__ */ jsx_runtime10.jsx("pre", {
+                  t.message && /* @__PURE__ */ jsx_runtime8.jsx("pre", {
                     className: "dg-test-output",
                     children: t.message.replace(ANSI, "")
                   })
@@ -32031,9 +31429,9 @@ window.__ModuleLoader__.load({
               }, i))
             ]
           }),
-          !!chosen.length && /* @__PURE__ */ jsx_runtime10.jsxs("details", {
+          !!chosen.length && /* @__PURE__ */ jsx_runtime8.jsxs("details", {
             children: [
-              /* @__PURE__ */ jsx_runtime10.jsxs("summary", {
+              /* @__PURE__ */ jsx_runtime8.jsxs("summary", {
                 children: [
                   "Selected files · ",
                   chosen.length
@@ -32042,15 +31440,15 @@ window.__ModuleLoader__.load({
               rowsFor(tests.filter((t) => checked[t.file]))
             ]
           }),
-          tests.length ? /* @__PURE__ */ jsx_runtime10.jsxs("details", {
+          tests.length ? /* @__PURE__ */ jsx_runtime8.jsxs("details", {
             children: [
-              /* @__PURE__ */ jsx_runtime10.jsxs("summary", {
+              /* @__PURE__ */ jsx_runtime8.jsxs("summary", {
                 children: [
                   "All test files · ",
                   tests.length
                 ]
               }),
-              /* @__PURE__ */ jsx_runtime10.jsx("input", {
+              /* @__PURE__ */ jsx_runtime8.jsx("input", {
                 type: "search",
                 "aria-label": "Search test files",
                 className: "cf-search",
@@ -32058,16 +31456,16 @@ window.__ModuleLoader__.load({
                 value: query,
                 onChange: (e) => search(e.target.value)
               }),
-              matches.length ? rowsFor(matches) : /* @__PURE__ */ jsx_runtime10.jsx("small", {
+              matches.length ? rowsFor(matches) : /* @__PURE__ */ jsx_runtime8.jsx("small", {
                 children: "No matching files. Try another name."
               })
             ]
-          }) : /* @__PURE__ */ jsx_runtime10.jsx("small", {
+          }) : /* @__PURE__ */ jsx_runtime8.jsx("small", {
             children: selected.length ? "No tests linked to these Entities." : "No test files discovered."
           }),
-          result && /* @__PURE__ */ jsx_runtime10.jsxs("details", {
+          result && /* @__PURE__ */ jsx_runtime8.jsxs("details", {
             children: [
-              /* @__PURE__ */ jsx_runtime10.jsxs("summary", {
+              /* @__PURE__ */ jsx_runtime8.jsxs("summary", {
                 children: [
                   "Runner details · ",
                   result.runner,
@@ -32076,58 +31474,58 @@ window.__ModuleLoader__.load({
                   "s"
                 ]
               }),
-              /* @__PURE__ */ jsx_runtime10.jsxs("div", {
+              /* @__PURE__ */ jsx_runtime8.jsxs("div", {
                 className: "dg-test-output-scroll",
                 children: [
-                  (result.runs || []).map((run, runIndex) => /* @__PURE__ */ jsx_runtime10.jsxs("section", {
+                  (result.runs || []).map((run, runIndex) => /* @__PURE__ */ jsx_runtime8.jsxs("section", {
                     className: "dg-test-run",
                     children: [
-                      /* @__PURE__ */ jsx_runtime10.jsxs("header", {
+                      /* @__PURE__ */ jsx_runtime8.jsxs("header", {
                         className: "dg-test-run-head",
                         children: [
-                          /* @__PURE__ */ jsx_runtime10.jsx("span", {
+                          /* @__PURE__ */ jsx_runtime8.jsx("span", {
                             className: "dg-test-runner",
                             children: run.runner
                           }),
-                          /* @__PURE__ */ jsx_runtime10.jsx("code", {
+                          /* @__PURE__ */ jsx_runtime8.jsx("code", {
                             className: "dg-test-command",
                             children: run.command
                           }),
-                          /* @__PURE__ */ jsx_runtime10.jsx("span", {
+                          /* @__PURE__ */ jsx_runtime8.jsx("span", {
                             className: `dg-test-run-status ${run.passed ? "is-pass" : "is-fail"}`,
                             children: run.passed ? "PASS" : run.timedOut ? "TIMEOUT" : `exit ${run.exitCode ?? "—"}`
                           })
                         ]
                       }),
-                      run.results.length > 0 ? /* @__PURE__ */ jsx_runtime10.jsx("ul", {
+                      run.results.length > 0 ? /* @__PURE__ */ jsx_runtime8.jsx("ul", {
                         className: "dg-test-results",
-                        children: run.results.map((test, index) => /* @__PURE__ */ jsx_runtime10.jsxs("li", {
+                        children: run.results.map((test, index) => /* @__PURE__ */ jsx_runtime8.jsxs("li", {
                           className: `dg-test-result is-${test.status}`,
                           children: [
-                            /* @__PURE__ */ jsx_runtime10.jsx("span", {
+                            /* @__PURE__ */ jsx_runtime8.jsx("span", {
                               className: "dg-test-result-status",
                               children: STATUS_LABEL[test.status]
                             }),
-                            /* @__PURE__ */ jsx_runtime10.jsxs("div", {
+                            /* @__PURE__ */ jsx_runtime8.jsxs("div", {
                               className: "dg-test-result-main",
                               children: [
-                                /* @__PURE__ */ jsx_runtime10.jsx("span", {
+                                /* @__PURE__ */ jsx_runtime8.jsx("span", {
                                   className: "dg-test-result-name",
                                   children: test.name
                                 }),
-                                test.file ? /* @__PURE__ */ jsx_runtime10.jsx("button", {
+                                test.file ? /* @__PURE__ */ jsx_runtime8.jsx("button", {
                                   type: "button",
                                   className: "dg-test-result-file dg-test-result-file-button",
                                   onClick: () => onOpenTest?.(test.file),
                                   children: test.file
                                 }) : null,
-                                test.message ? /* @__PURE__ */ jsx_runtime10.jsx("pre", {
+                                test.message ? /* @__PURE__ */ jsx_runtime8.jsx("pre", {
                                   className: "dg-test-result-message",
                                   children: test.message.replace(ANSI, "")
                                 }) : null
                               ]
                             }),
-                            test.durationMs !== undefined ? /* @__PURE__ */ jsx_runtime10.jsxs("span", {
+                            test.durationMs !== undefined ? /* @__PURE__ */ jsx_runtime8.jsxs("span", {
                               className: "dg-test-result-time",
                               children: [
                                 test.durationMs,
@@ -32136,17 +31534,17 @@ window.__ModuleLoader__.load({
                             }) : null
                           ]
                         }, `${test.file || ""}:${test.fullName || test.name}:${index}`))
-                      }) : /* @__PURE__ */ jsx_runtime10.jsx("p", {
+                      }) : /* @__PURE__ */ jsx_runtime8.jsx("p", {
                         className: "dg-note",
                         children: "This runner returned no individual test results. Its output remains available below."
                       }),
-                      run.output ? /* @__PURE__ */ jsx_runtime10.jsxs("details", {
+                      run.output ? /* @__PURE__ */ jsx_runtime8.jsxs("details", {
                         className: "dg-test-raw",
                         children: [
-                          /* @__PURE__ */ jsx_runtime10.jsx("summary", {
+                          /* @__PURE__ */ jsx_runtime8.jsx("summary", {
                             children: "Runner output"
                           }),
-                          /* @__PURE__ */ jsx_runtime10.jsx("pre", {
+                          /* @__PURE__ */ jsx_runtime8.jsx("pre", {
                             className: "dg-test-output",
                             children: run.output.replace(ANSI, "") || "(no output)"
                           })
@@ -32154,7 +31552,7 @@ window.__ModuleLoader__.load({
                       }) : null
                     ]
                   }, `${run.runner}:${run.command}:${runIndex}`)),
-                  (result.runs?.length ?? 0) > 0 ? null : /* @__PURE__ */ jsx_runtime10.jsx("pre", {
+                  (result.runs?.length ?? 0) > 0 ? null : /* @__PURE__ */ jsx_runtime8.jsx("pre", {
                     className: "dg-test-output",
                     children: result.output.replace(ANSI, "") || "(no output)"
                   })
@@ -32167,10 +31565,10 @@ window.__ModuleLoader__.load({
     }
     
     // src/codeforest/SettingsView.tsx
-    var import_react14 = require("react");
+    var import_react12 = require("react");
     
     // src/codeforest/LiquidFilmSettings.tsx
-    var import_react12 = require("react");
+    var import_react10 = require("react");
     
     // src/codeforest/liquidFilm.ts
     var films = {
@@ -32286,16 +31684,16 @@ window.__ModuleLoader__.load({
     }
     
     // src/codeforest/LiquidFilmSettings.tsx
-    var jsx_runtime11 = require("react/jsx-runtime");
-    var Appearance = import_react12.createContext(null);
+    var jsx_runtime9 = require("react/jsx-runtime");
+    var Appearance = import_react10.createContext(null);
     function useLiquidFilmAppearance() {
-      return import_react12.useContext(Appearance);
+      return import_react10.useContext(Appearance);
     }
     function WorkspaceFilm({ projectId, hostFilm, style, children, ...props }) {
       const key = filmPreferenceKey(projectId);
-      const [choice, setChoice] = import_react12.useState(() => ({ key, override: readFilm(key), temporary: false }));
-      const [defaults, setDefaults] = import_react12.useState({ key: "", film: blackGlass });
-      import_react12.useEffect(() => {
+      const [choice, setChoice] = import_react10.useState(() => ({ key, override: readFilm(key), temporary: false }));
+      const [defaults, setDefaults] = import_react10.useState({ key: "", film: blackGlass });
+      import_react10.useEffect(() => {
         let current = true;
         templateFilm(projectId, document.body.dataset).then((film) => {
           if (current)
@@ -32314,8 +31712,8 @@ window.__ModuleLoader__.load({
         };
       }, [key, projectId]);
       const override = choice.key === key ? choice.override : null;
-      const film = import_react12.useMemo(() => hostFilm ?? { ...override ?? (defaults.key === key ? defaults.film : blackGlass), reduced: false }, [hostFilm, override, defaults, key]);
-      const tokens = import_react12.useMemo(() => filmTokens(film), [film]);
+      const film = import_react10.useMemo(() => hostFilm ?? { ...override ?? (defaults.key === key ? defaults.film : blackGlass), reduced: false }, [hostFilm, override, defaults, key]);
+      const tokens = import_react10.useMemo(() => filmTokens(film), [film]);
       const update = (value) => {
         if (!key)
           return;
@@ -32330,9 +31728,9 @@ window.__ModuleLoader__.load({
         }
         setChoice({ key, override: value, temporary });
       };
-      return /* @__PURE__ */ jsx_runtime11.jsx(Appearance.Provider, {
+      return /* @__PURE__ */ jsx_runtime9.jsx(Appearance.Provider, {
         value: !hostFilm && key ? { film, update, saved: !!override, temporary: choice.temporary } : null,
-        children: /* @__PURE__ */ jsx_runtime11.jsx("div", {
+        children: /* @__PURE__ */ jsx_runtime9.jsx("div", {
           ...props,
           "data-liquid-film": film.preset,
           "data-film-graph": film.graph ? "on" : "off",
@@ -32343,18 +31741,18 @@ window.__ModuleLoader__.load({
       });
     }
     function LiquidFilmSettings() {
-      const settings = import_react12.useContext(Appearance);
+      const settings = import_react10.useContext(Appearance);
       if (!settings)
         return null;
       const { film, update, saved, temporary } = settings;
       const change = (delta) => update(validFilm({ ...film, ...delta }));
-      const range = (key, label, min, max, unit) => /* @__PURE__ */ jsx_runtime11.jsxs("label", {
+      const range = (key, label, min, max, unit) => /* @__PURE__ */ jsx_runtime9.jsxs("label", {
         className: "film-range",
         children: [
-          /* @__PURE__ */ jsx_runtime11.jsx("span", {
+          /* @__PURE__ */ jsx_runtime9.jsx("span", {
             children: label
           }),
-          /* @__PURE__ */ jsx_runtime11.jsx("input", {
+          /* @__PURE__ */ jsx_runtime9.jsx("input", {
             "aria-label": label,
             type: "range",
             min,
@@ -32362,7 +31760,7 @@ window.__ModuleLoader__.load({
             value: film[key],
             onChange: (event) => change({ [key]: event.currentTarget.valueAsNumber })
           }),
-          /* @__PURE__ */ jsx_runtime11.jsxs("span", {
+          /* @__PURE__ */ jsx_runtime9.jsxs("span", {
             children: [
               film[key],
               unit
@@ -32370,39 +31768,39 @@ window.__ModuleLoader__.load({
           })
         ]
       });
-      return /* @__PURE__ */ jsx_runtime11.jsxs("fieldset", {
+      return /* @__PURE__ */ jsx_runtime9.jsxs("fieldset", {
         className: "film-settings",
         children: [
-          /* @__PURE__ */ jsx_runtime11.jsx("legend", {
+          /* @__PURE__ */ jsx_runtime9.jsx("legend", {
             children: "Appearance"
           }),
-          /* @__PURE__ */ jsx_runtime11.jsxs("label", {
+          /* @__PURE__ */ jsx_runtime9.jsxs("label", {
             className: "film-selector",
             children: [
-              /* @__PURE__ */ jsx_runtime11.jsx("span", {
+              /* @__PURE__ */ jsx_runtime9.jsx("span", {
                 children: "Liquid Film"
               }),
-              /* @__PURE__ */ jsx_runtime11.jsx("select", {
+              /* @__PURE__ */ jsx_runtime9.jsx("select", {
                 value: film.preset,
                 onChange: (event) => change({ preset: event.currentTarget.value }),
-                children: Object.entries(films).map(([id, name]) => /* @__PURE__ */ jsx_runtime11.jsx("option", {
+                children: Object.entries(films).map(([id, name]) => /* @__PURE__ */ jsx_runtime9.jsx("option", {
                   value: id,
                   children: name
                 }, id))
               })
             ]
           }),
-          film.preset === "custom" && /* @__PURE__ */ jsx_runtime11.jsxs("label", {
+          film.preset === "custom" && /* @__PURE__ */ jsx_runtime9.jsxs("label", {
             className: "film-selector",
             children: [
-              /* @__PURE__ */ jsx_runtime11.jsx("span", {
+              /* @__PURE__ */ jsx_runtime9.jsx("span", {
                 children: "Custom tint"
               }),
-              /* @__PURE__ */ jsx_runtime11.jsxs("span", {
+              /* @__PURE__ */ jsx_runtime9.jsxs("span", {
                 className: "film-color",
                 children: [
                   film.tint.toUpperCase(),
-                  /* @__PURE__ */ jsx_runtime11.jsx("input", {
+                  /* @__PURE__ */ jsx_runtime9.jsx("input", {
                     type: "color",
                     "aria-label": "Custom tint",
                     value: film.tint,
@@ -32413,7 +31811,7 @@ window.__ModuleLoader__.load({
             ]
           }),
           range("transmission", "Transmission", 30, 90, "%"),
-          /* @__PURE__ */ jsx_runtime11.jsxs("div", {
+          /* @__PURE__ */ jsx_runtime9.jsxs("div", {
             className: "cf-optics",
             children: [
               range("density", "Density", 0, 40, ""),
@@ -32421,12 +31819,12 @@ window.__ModuleLoader__.load({
               range("reflection", "Reflection", 0, 100, "%")
             ]
           }),
-          /* @__PURE__ */ jsx_runtime11.jsxs("div", {
+          /* @__PURE__ */ jsx_runtime9.jsxs("div", {
             className: "film-options",
             children: [
-              /* @__PURE__ */ jsx_runtime11.jsxs("label", {
+              /* @__PURE__ */ jsx_runtime9.jsxs("label", {
                 children: [
-                  /* @__PURE__ */ jsx_runtime11.jsx("input", {
+                  /* @__PURE__ */ jsx_runtime9.jsx("input", {
                     type: "checkbox",
                     checked: film.graph,
                     onChange: (event) => change({ graph: event.target.checked })
@@ -32434,7 +31832,7 @@ window.__ModuleLoader__.load({
                   " Apply to graph"
                 ]
               }),
-              saved && /* @__PURE__ */ jsx_runtime11.jsx("button", {
+              saved && /* @__PURE__ */ jsx_runtime9.jsx("button", {
                 type: "button",
                 title: "Use the Project default",
                 onClick: () => update(null),
@@ -32442,7 +31840,7 @@ window.__ModuleLoader__.load({
               })
             ]
           }),
-          temporary && /* @__PURE__ */ jsx_runtime11.jsx("small", {
+          temporary && /* @__PURE__ */ jsx_runtime9.jsx("small", {
             role: "status",
             children: "Browser storage unavailable. Changes last for this session."
           })
@@ -32451,7 +31849,7 @@ window.__ModuleLoader__.load({
     }
     
     // src/codeforest/codeforestPreferences.ts
-    var import_react13 = require("react");
+    var import_react11 = require("react");
     var PREF_STORAGE = "codeforest.preferences.v1";
     var PREF_DEFAULTS = {
       paperIntensity: 100,
@@ -32524,8 +31922,8 @@ window.__ModuleLoader__.load({
       window.dispatchEvent(new CustomEvent("codeforest:preferences"));
     }
     function useCodeForestPrefs() {
-      const [value, setValue] = import_react13.useState(getPrefs);
-      import_react13.useEffect(() => {
+      const [value, setValue] = import_react11.useState(getPrefs);
+      import_react11.useEffect(() => {
         const sync = (event) => {
           if (event.type === "storage")
             cached = read();
@@ -32542,7 +31940,7 @@ window.__ModuleLoader__.load({
     }
     
     // src/codeforest/SettingsView.tsx
-    var jsx_runtime12 = require("react/jsx-runtime");
+    var jsx_runtime10 = require("react/jsx-runtime");
     var COLOR_ROWS = [
       { key: "entity", label: "Entity" },
       { key: "python", label: "Python" },
@@ -32557,18 +31955,18 @@ window.__ModuleLoader__.load({
       { key: "markdown", label: "Markdown" }
     ];
     function RangeRow({ label, value, min, max, step, onChange, display }) {
-      return /* @__PURE__ */ jsx_runtime12.jsxs("label", {
+      return /* @__PURE__ */ jsx_runtime10.jsxs("label", {
         className: "dg-pref-range",
         children: [
-          /* @__PURE__ */ jsx_runtime12.jsxs("span", {
+          /* @__PURE__ */ jsx_runtime10.jsxs("span", {
             children: [
               label,
-              /* @__PURE__ */ jsx_runtime12.jsx("output", {
+              /* @__PURE__ */ jsx_runtime10.jsx("output", {
                 children: display ?? value
               })
             ]
           }),
-          /* @__PURE__ */ jsx_runtime12.jsx("input", {
+          /* @__PURE__ */ jsx_runtime10.jsx("input", {
             type: "range",
             "aria-label": label,
             min,
@@ -32580,79 +31978,39 @@ window.__ModuleLoader__.load({
         ]
       });
     }
-    function ServiceStatus() {
-      const [check, set] = import_react14.useState();
-      import_react14.useEffect(() => {
-        let active = true;
-        const poll = async () => {
-          try {
-            const next = await apiGet("/api/codeforest/connection-health");
-            if (active)
-              set(next);
-          } catch {
-            if (active)
-              set({ monitor: "unavailable" });
-          }
-        };
-        poll();
-        return () => {
-          active = false;
-        };
-      }, []);
-      if (!check)
-        return null;
-      if (check.monitor === "local")
-        return /* @__PURE__ */ jsx_runtime12.jsx("small", {
-          children: "ChatGPT · local only"
-        });
-      if (check.monitor)
-        return /* @__PURE__ */ jsx_runtime12.jsxs("small", {
-          children: [
-            "Plugin status · ",
-            check.monitor
-          ]
-        });
-      return /* @__PURE__ */ jsx_runtime12.jsxs("details", {
-        children: [
-          /* @__PURE__ */ jsx_runtime12.jsxs("summary", {
-            children: [
-              "LiquidAIty · ",
-              check.liquidaity || "unchecked"
-            ]
-          }),
-          /* @__PURE__ */ jsx_runtime12.jsxs("small", {
-            children: [
-              "MCP · ",
-              check.host || "unchecked",
-              "　Source · ",
-              check.sourceCurrent === true ? "current" : check.sourceCurrent === false ? "stale" : "unknown",
-              " ",
-              check.revision?.slice(0, 8),
-              /* @__PURE__ */ jsx_runtime12.jsx("br", {}),
-              "LiquidAIty · ",
-              check.liquidaity || "unchecked",
-              "　Tunnel · ",
-              check.tunnel || "unchecked",
-              /* @__PURE__ */ jsx_runtime12.jsx("br", {}),
-              "CodeForest · ",
-              check.provider || "unchecked",
-              "　Coders · ",
-              check.connectedCoders ?? 0,
-              /* @__PURE__ */ jsx_runtime12.jsx("br", {}),
-              check.lastExternalRequest ? "Last authenticated request · " + new Date(check.lastExternalRequest * 1000).toLocaleTimeString() : "No authenticated request observed yet"
-            ]
-          })
-        ]
-      });
-    }
-    function SettingsView({ repo, sessionId, sessionTitle, indexInfo, indexError, busy, loading, refresh, switchFolder, children }) {
+    function SettingsView({ repo, view, busy, refresh, switchFolder }) {
       const host = workspaceHost();
       const [prefs, updatePrefs, resetPreferences] = useCodeForestPrefs();
       const film = useLiquidFilmAppearance();
-      const [path, setPath] = import_react14.useState(repo?.root || "");
-      const [preview, setPreview] = import_react14.useState(null);
-      const [problem, setProblem] = import_react14.useState("");
-      import_react14.useEffect(() => setPath(repo?.root || ""), [repo?.root]);
+      const [path, setPath] = import_react12.useState(repo?.root || "");
+      const [preview, setPreview] = import_react12.useState(null);
+      const [problem, setProblem] = import_react12.useState("");
+      const [choosing, setChoosing] = import_react12.useState(false);
+      const [resetting, setResetting] = import_react12.useState(false);
+      const [resetMessage, setResetMessage] = import_react12.useState("");
+      const [resetError, setResetError] = import_react12.useState("");
+      import_react12.useEffect(() => setPath(repo?.root || ""), [repo?.root]);
+      async function resetCodeForest() {
+        if (!repo?.root || resetting)
+          return;
+        if (!window.confirm("Drop all CodeForest session data for this repository?"))
+          return;
+        setResetting(true);
+        setResetMessage("");
+        setResetError("");
+        try {
+          const response = await fetch(apiUrl("/api/codeforest/session/reset"), { method: "POST", headers: { "content-type": "application/json", "x-codeforest-view": view }, body: "{}" });
+          const result = await response.json();
+          if (!response.ok)
+            throw Error(result.error || "Reset unavailable.");
+          setResetMessage("CodeForest session reset.");
+          refresh();
+        } catch (error) {
+          setResetError(error instanceof Error ? error.message : "Reset unavailable.");
+        } finally {
+          setResetting(false);
+        }
+      }
       async function resolveFolder(folder) {
         setPreview(null);
         setProblem("");
@@ -32664,70 +32022,62 @@ window.__ModuleLoader__.load({
           setProblem("Choose an existing local folder.");
         }
       }
-      const [build, setBuild] = import_react14.useState();
-      import_react14.useEffect(() => {
-        if (!host)
-          apiGet("/api/codeforest/build").then(setBuild).catch(() => {});
-      }, [host]);
-      const totalNodes = indexInfo?.nodes || 0;
-      const maxNodes = Math.max(500, Math.min(1e4, totalNodes || 1e4));
-      const nodeBudget = Math.min(maxNodes, Math.max(500, prefs.nodeBudget ?? (totalNodes ? Math.min(totalNodes, 2000) : 2000)));
+      async function chooseFolder() {
+        setProblem("");
+        setChoosing(true);
+        try {
+          const response = await fetch(apiUrl("/api/codeforest/choose-folder"), { method: "POST", headers: { "content-type": "application/json", "x-codeforest-view": view }, body: "{}" });
+          const result = await response.json();
+          if (!response.ok)
+            throw Error(result.error || "Folder picker unavailable.");
+          if (result.root)
+            switchFolder(result.root);
+        } catch (error) {
+          setProblem(error instanceof Error ? error.message : "Folder picker unavailable.");
+        } finally {
+          setChoosing(false);
+        }
+      }
       const resetDefaults = () => {
         resetPreferences();
         film?.update(null);
       };
-      return /* @__PURE__ */ jsx_runtime12.jsxs("div", {
+      return /* @__PURE__ */ jsx_runtime10.jsxs("div", {
         className: "dg-settings",
         children: [
-          /* @__PURE__ */ jsx_runtime12.jsxs("details", {
+          /* @__PURE__ */ jsx_runtime10.jsxs("details", {
             children: [
-              /* @__PURE__ */ jsx_runtime12.jsx("summary", {
+              /* @__PURE__ */ jsx_runtime10.jsx("summary", {
                 children: "Repository"
               }),
-              /* @__PURE__ */ jsx_runtime12.jsxs("small", {
+              /* @__PURE__ */ jsx_runtime10.jsxs("small", {
                 children: [
                   host ? repo?.name : repo?.root,
                   repo?.branch ? " · " + repo.branch : ""
                 ]
               }),
-              sessionId && /* @__PURE__ */ jsx_runtime12.jsxs("small", {
-                title: sessionId,
-                children: [
-                  host ? "Builder" : "DeepSeek",
-                  " · ",
-                  sessionTitle || sessionId.slice(-8)
-                ]
-              }),
-              host ? /* @__PURE__ */ jsx_runtime12.jsxs("div", {
+              host ? /* @__PURE__ */ jsx_runtime10.jsxs("div", {
                 className: "cf-line",
                 children: [
-                  /* @__PURE__ */ jsx_runtime12.jsx("select", {
+                  /* @__PURE__ */ jsx_runtime10.jsx("select", {
                     "aria-label": "Repository",
                     value: repo?.root || "",
                     onChange: (event) => switchFolder(event.target.value),
-                    children: host.repositories.map((item) => /* @__PURE__ */ jsx_runtime12.jsx("option", {
+                    children: host.repositories.map((item) => /* @__PURE__ */ jsx_runtime10.jsx("option", {
                       value: item.id,
                       children: item.label
                     }, item.id))
                   }),
-                  /* @__PURE__ */ jsx_runtime12.jsx("button", {
+                  /* @__PURE__ */ jsx_runtime10.jsx("button", {
                     className: "dg-inline-button",
                     disabled: busy,
-                    onClick: () => refresh(false),
+                    onClick: refresh,
                     children: "Refresh repository"
                   })
                 ]
-              }) : /* @__PURE__ */ jsx_runtime12.jsxs(jsx_runtime12.Fragment, {
+              }) : /* @__PURE__ */ jsx_runtime10.jsxs(jsx_runtime10.Fragment, {
                 children: [
-                  /* @__PURE__ */ jsx_runtime12.jsx("div", {
-                    className: "cf-line",
-                    children: repo?.codeForestRoot && repo.root !== repo.codeForestRoot && /* @__PURE__ */ jsx_runtime12.jsx("button", {
-                      className: "dg-inline-button",
-                      onClick: () => void resolveFolder(repo.codeForestRoot),
-                      children: "CodeForest source"
-                    })
-                  }),
-                  /* @__PURE__ */ jsx_runtime12.jsxs("form", {
+                  /* @__PURE__ */ jsx_runtime10.jsxs("form", {
                     className: "cf-line",
                     onSubmit: (e) => {
                       e.preventDefault();
@@ -32735,7 +32085,7 @@ window.__ModuleLoader__.load({
                         resolveFolder(path.trim().replace(/^"|"$/g, ""));
                     },
                     children: [
-                      /* @__PURE__ */ jsx_runtime12.jsx("input", {
+                      /* @__PURE__ */ jsx_runtime10.jsx("input", {
                         "aria-label": "Repository path",
                         name: "repo",
                         value: path,
@@ -32746,90 +32096,90 @@ window.__ModuleLoader__.load({
                         },
                         placeholder: "Local folder"
                       }),
-                      /* @__PURE__ */ jsx_runtime12.jsx("button", {
+                      /* @__PURE__ */ jsx_runtime10.jsx("button", {
                         className: "dg-button",
                         disabled: !path.trim(),
+                        children: "Open path"
+                      }),
+                      /* @__PURE__ */ jsx_runtime10.jsx("button", {
+                        type: "button",
+                        className: "dg-button",
+                        disabled: choosing,
+                        onClick: () => void chooseFolder(),
                         children: "Choose folder"
                       })
                     ]
                   }),
-                  preview && /* @__PURE__ */ jsx_runtime12.jsxs("div", {
+                  preview && /* @__PURE__ */ jsx_runtime10.jsxs("div", {
                     className: "cf-preview",
                     children: [
                       preview.root,
                       preview.branch ? " · " + preview.branch : "",
                       " ",
-                      preview.root !== repo?.root ? /* @__PURE__ */ jsx_runtime12.jsx("button", {
+                      preview.root !== repo?.root ? /* @__PURE__ */ jsx_runtime10.jsx("button", {
                         className: "dg-inline-button",
                         onClick: () => switchFolder(preview.root),
                         children: "Open repository"
-                      }) : /* @__PURE__ */ jsx_runtime12.jsx("small", {
+                      }) : /* @__PURE__ */ jsx_runtime10.jsx("small", {
                         children: "Already open"
                       })
                     ]
                   }),
-                  /* @__PURE__ */ jsx_runtime12.jsxs("div", {
+                  /* @__PURE__ */ jsx_runtime10.jsx("div", {
                     className: "cf-line",
-                    children: [
-                      repo?.exampleRoot && repo.exampleRoot !== repo.root && /* @__PURE__ */ jsx_runtime12.jsx("button", {
-                        className: "dg-inline-button",
-                        onClick: () => switchFolder(repo.exampleRoot),
-                        children: "CodeForest example"
-                      }),
-                      /* @__PURE__ */ jsx_runtime12.jsx("button", {
-                        className: "dg-inline-button",
-                        disabled: busy,
-                        onClick: () => refresh(false),
-                        children: "Refresh repository"
-                      })
-                    ]
+                    children: /* @__PURE__ */ jsx_runtime10.jsx("button", {
+                      className: "dg-inline-button",
+                      disabled: busy,
+                      onClick: refresh,
+                      children: "Refresh repository"
+                    })
                   })
                 ]
               }),
-              problem && /* @__PURE__ */ jsx_runtime12.jsx("p", {
+              problem && /* @__PURE__ */ jsx_runtime10.jsx("p", {
                 className: "dg-error",
                 children: problem
               })
             ]
           }),
-          /* @__PURE__ */ jsx_runtime12.jsxs("details", {
+          /* @__PURE__ */ jsx_runtime10.jsxs("details", {
             children: [
-              /* @__PURE__ */ jsx_runtime12.jsx("summary", {
+              /* @__PURE__ */ jsx_runtime10.jsx("summary", {
                 children: "Liquid Film"
               }),
-              /* @__PURE__ */ jsx_runtime12.jsx(LiquidFilmSettings, {})
+              /* @__PURE__ */ jsx_runtime10.jsx(LiquidFilmSettings, {})
             ]
           }),
-          /* @__PURE__ */ jsx_runtime12.jsxs("details", {
+          /* @__PURE__ */ jsx_runtime10.jsxs("details", {
             children: [
-              /* @__PURE__ */ jsx_runtime12.jsx("summary", {
+              /* @__PURE__ */ jsx_runtime10.jsx("summary", {
                 children: "Graph Appearance"
               }),
-              /* @__PURE__ */ jsx_runtime12.jsxs("section", {
+              /* @__PURE__ */ jsx_runtime10.jsxs("section", {
                 className: "dg-settings-card",
                 children: [
-                  /* @__PURE__ */ jsx_runtime12.jsx(RangeRow, {
+                  /* @__PURE__ */ jsx_runtime10.jsx(RangeRow, {
                     label: "Attraction",
                     min: 5,
                     max: 200,
                     value: prefs.attraction,
                     onChange: (attraction) => updatePrefs({ attraction })
                   }),
-                  /* @__PURE__ */ jsx_runtime12.jsx(RangeRow, {
+                  /* @__PURE__ */ jsx_runtime10.jsx(RangeRow, {
                     label: "Repulsion",
                     min: 5,
                     max: 200,
                     value: prefs.repulsion,
                     onChange: (repulsion) => updatePrefs({ repulsion })
                   }),
-                  /* @__PURE__ */ jsx_runtime12.jsx(RangeRow, {
+                  /* @__PURE__ */ jsx_runtime10.jsx(RangeRow, {
                     label: "Label density",
                     min: 1,
                     max: 100,
                     value: prefs.labelDensity,
                     onChange: (labelDensity) => updatePrefs({ labelDensity })
                   }),
-                  /* @__PURE__ */ jsx_runtime12.jsx(RangeRow, {
+                  /* @__PURE__ */ jsx_runtime10.jsx(RangeRow, {
                     label: "Paper intensity",
                     value: prefs.paperIntensity,
                     min: 0,
@@ -32837,13 +32187,13 @@ window.__ModuleLoader__.load({
                     display: `${prefs.paperIntensity}%`,
                     onChange: (value) => updatePrefs({ paperIntensity: value })
                   }),
-                  /* @__PURE__ */ jsx_runtime12.jsxs("label", {
+                  /* @__PURE__ */ jsx_runtime10.jsxs("label", {
                     className: "dg-pref-color",
                     children: [
-                      /* @__PURE__ */ jsx_runtime12.jsx("span", {
+                      /* @__PURE__ */ jsx_runtime10.jsx("span", {
                         children: "Background"
                       }),
-                      /* @__PURE__ */ jsx_runtime12.jsx("input", {
+                      /* @__PURE__ */ jsx_runtime10.jsx("input", {
                         className: "cf-hex",
                         "aria-label": "Background hex",
                         defaultValue: prefs.background,
@@ -32852,7 +32202,7 @@ window.__ModuleLoader__.load({
                             updatePrefs({ background: e.target.value });
                         }
                       }, prefs.background),
-                      /* @__PURE__ */ jsx_runtime12.jsx("input", {
+                      /* @__PURE__ */ jsx_runtime10.jsx("input", {
                         type: "color",
                         "aria-label": "Background color",
                         value: prefs.background,
@@ -32860,7 +32210,7 @@ window.__ModuleLoader__.load({
                       })
                     ]
                   }),
-                  /* @__PURE__ */ jsx_runtime12.jsx(RangeRow, {
+                  /* @__PURE__ */ jsx_runtime10.jsx(RangeRow, {
                     label: "Node size",
                     value: prefs.nodeSize,
                     min: 30,
@@ -32868,7 +32218,7 @@ window.__ModuleLoader__.load({
                     display: prefs.nodeSize + "%",
                     onChange: (nodeSize) => updatePrefs({ nodeSize })
                   }),
-                  /* @__PURE__ */ jsx_runtime12.jsx(RangeRow, {
+                  /* @__PURE__ */ jsx_runtime10.jsx(RangeRow, {
                     label: "Relationship arrows",
                     value: prefs.markers,
                     min: 0,
@@ -32876,7 +32226,7 @@ window.__ModuleLoader__.load({
                     display: prefs.markers ? prefs.markers + "%" : "Off",
                     onChange: (markers) => updatePrefs({ markers })
                   }),
-                  /* @__PURE__ */ jsx_runtime12.jsx(RangeRow, {
+                  /* @__PURE__ */ jsx_runtime10.jsx(RangeRow, {
                     label: "Label size",
                     value: prefs.labelSize,
                     min: 9,
@@ -32884,7 +32234,7 @@ window.__ModuleLoader__.load({
                     display: prefs.labelSize + " px",
                     onChange: (labelSize) => updatePrefs({ labelSize })
                   }),
-                  /* @__PURE__ */ jsx_runtime12.jsx(RangeRow, {
+                  /* @__PURE__ */ jsx_runtime10.jsx(RangeRow, {
                     label: "Node illumination",
                     value: prefs.illumination,
                     min: 0,
@@ -32892,7 +32242,7 @@ window.__ModuleLoader__.load({
                     display: `${prefs.illumination}%`,
                     onChange: (value) => updatePrefs({ illumination: value })
                   }),
-                  /* @__PURE__ */ jsx_runtime12.jsx(RangeRow, {
+                  /* @__PURE__ */ jsx_runtime10.jsx(RangeRow, {
                     label: "Edge opacity",
                     value: prefs.edgeOpacity,
                     min: 0,
@@ -32900,12 +32250,12 @@ window.__ModuleLoader__.load({
                     display: `${prefs.edgeOpacity}%`,
                     onChange: (value) => updatePrefs({ edgeOpacity: value })
                   }),
-                  /* @__PURE__ */ jsx_runtime12.jsxs("div", {
+                  /* @__PURE__ */ jsx_runtime10.jsxs("div", {
                     className: "dg-pref-checks",
                     children: [
-                      /* @__PURE__ */ jsx_runtime12.jsxs("label", {
+                      /* @__PURE__ */ jsx_runtime10.jsxs("label", {
                         children: [
-                          /* @__PURE__ */ jsx_runtime12.jsx("input", {
+                          /* @__PURE__ */ jsx_runtime10.jsx("input", {
                             type: "checkbox",
                             checked: prefs.showLabels,
                             onChange: (event) => updatePrefs({ showLabels: event.target.checked })
@@ -32913,9 +32263,9 @@ window.__ModuleLoader__.load({
                           "Labels"
                         ]
                       }),
-                      /* @__PURE__ */ jsx_runtime12.jsxs("label", {
+                      /* @__PURE__ */ jsx_runtime10.jsxs("label", {
                         children: [
-                          /* @__PURE__ */ jsx_runtime12.jsx("input", {
+                          /* @__PURE__ */ jsx_runtime10.jsx("input", {
                             type: "checkbox",
                             checked: prefs.transitions,
                             onChange: (event) => updatePrefs({ transitions: event.target.checked })
@@ -32927,20 +32277,20 @@ window.__ModuleLoader__.load({
                   })
                 ]
               }),
-              /* @__PURE__ */ jsx_runtime12.jsxs("details", {
+              /* @__PURE__ */ jsx_runtime10.jsxs("details", {
                 children: [
-                  /* @__PURE__ */ jsx_runtime12.jsx("summary", {
+                  /* @__PURE__ */ jsx_runtime10.jsx("summary", {
                     children: "Colors by file type"
                   }),
-                  /* @__PURE__ */ jsx_runtime12.jsx("div", {
+                  /* @__PURE__ */ jsx_runtime10.jsx("div", {
                     className: "dg-pref-colors",
-                    children: COLOR_ROWS.map((row) => /* @__PURE__ */ jsx_runtime12.jsxs("label", {
+                    children: COLOR_ROWS.map((row) => /* @__PURE__ */ jsx_runtime10.jsxs("label", {
                       className: "dg-pref-color",
                       children: [
-                        /* @__PURE__ */ jsx_runtime12.jsx("span", {
+                        /* @__PURE__ */ jsx_runtime10.jsx("span", {
                           children: row.label
                         }),
-                        /* @__PURE__ */ jsx_runtime12.jsx("input", {
+                        /* @__PURE__ */ jsx_runtime10.jsx("input", {
                           className: "cf-hex",
                           "aria-label": row.label + " hex",
                           defaultValue: prefs.colors[row.key],
@@ -32949,7 +32299,7 @@ window.__ModuleLoader__.load({
                               updatePrefs({ colors: { ...prefs.colors, [row.key]: e.target.value } });
                           }
                         }, prefs.colors[row.key]),
-                        /* @__PURE__ */ jsx_runtime12.jsx("input", {
+                        /* @__PURE__ */ jsx_runtime10.jsx("input", {
                           type: "color",
                           "aria-label": `${row.label} material color`,
                           value: prefs.colors[row.key],
@@ -32962,62 +32312,50 @@ window.__ModuleLoader__.load({
               })
             ]
           }),
-          /* @__PURE__ */ jsx_runtime12.jsxs("details", {
+          /* @__PURE__ */ jsx_runtime10.jsxs("details", {
             children: [
-              /* @__PURE__ */ jsx_runtime12.jsx("summary", {
-                children: "Advanced Diagnostics"
+              /* @__PURE__ */ jsx_runtime10.jsx("summary", {
+                children: "Reset CodeForest"
               }),
-              /* @__PURE__ */ jsx_runtime12.jsx(RangeRow, {
-                label: "CodeGraph nodes loaded",
-                value: nodeBudget,
-                min: Math.min(500, maxNodes),
-                max: maxNodes,
-                step: 500,
-                onChange: (nodeBudget) => updatePrefs({ nodeBudget }),
-                display: totalNodes ? nodeBudget.toLocaleString() + " of " + totalNodes.toLocaleString() : nodeBudget.toLocaleString()
+              /* @__PURE__ */ jsx_runtime10.jsx("p", {
+                children: "Drop this repository's CodeForest session: requests, review handoffs, test evidence and activity. The code graph and files stay."
               }),
-              /* @__PURE__ */ jsx_runtime12.jsxs("div", {
-                className: "cf-line",
-                children: [
-                  /* @__PURE__ */ jsx_runtime12.jsx("small", {
-                    children: indexError || (busy ? loading : indexInfo ? "Code Based Memory · " + indexInfo.nodes.toLocaleString() + " nodes · " + indexInfo.edges.toLocaleString() + " edges · " + new Date(indexInfo.indexed_at).toLocaleString() : "Code Based Memory unavailable")
-                  }),
-                  !host && /* @__PURE__ */ jsx_runtime12.jsx("button", {
-                    className: "dg-inline-button",
-                    disabled: busy,
-                    onClick: () => refresh(true),
-                    children: "Index repository"
-                  })
-                ]
+              /* @__PURE__ */ jsx_runtime10.jsx("button", {
+                type: "button",
+                className: "dg-button",
+                disabled: resetting || busy || !repo?.root,
+                onClick: () => void resetCodeForest(),
+                children: resetting ? "Resetting…" : "Reset CodeForest"
               }),
-              build && /* @__PURE__ */ jsx_runtime12.jsxs("small", {
-                children: [
-                  "CodeForest ",
-                  build.source,
-                  !build.standalone && (build.current ? " · DeepSeek bundle current" : " · Rebuild the DeepSeek bundle")
-                ]
+              resetMessage && /* @__PURE__ */ jsx_runtime10.jsx("p", {
+                role: "status",
+                children: resetMessage
               }),
-              children,
-              /* @__PURE__ */ jsx_runtime12.jsx("div", {
-                className: "dg-settings-actions",
-                children: /* @__PURE__ */ jsx_runtime12.jsx("button", {
-                  type: "button",
-                  className: "dg-button",
-                  onClick: resetDefaults,
-                  children: "Restore appearance defaults"
-                })
+              resetError && /* @__PURE__ */ jsx_runtime10.jsx("p", {
+                role: "alert",
+                className: "dg-error",
+                children: resetError
               })
             ]
+          }),
+          /* @__PURE__ */ jsx_runtime10.jsx("div", {
+            className: "dg-settings-actions",
+            children: /* @__PURE__ */ jsx_runtime10.jsx("button", {
+              type: "button",
+              className: "dg-button",
+              onClick: resetDefaults,
+              children: "Restore appearance defaults"
+            })
           })
         ]
       });
     }
     
     // src/codeforest/WorkspaceLayout.tsx
-    var import_react17 = require("react");
+    var import_react15 = require("react");
     
     // src/codeforest/RightGlassDrawer.tsx
-    var import_react16 = require("react");
+    var import_react14 = require("react");
     
     // src/codeforest/graphWorkspaceContract.ts
     var GRAPH_PAPER_MINOR_STEP = 24;
@@ -33257,14 +32595,14 @@ window.__ModuleLoader__.load({
     }
     
     // src/codeforest/WallGrip.tsx
-    var import_react15 = require("react");
-    var jsx_runtime13 = require("react/jsx-runtime");
+    var import_react13 = require("react");
+    var jsx_runtime11 = require("react/jsx-runtime");
     function wallTransition(open, immediate) {
       return immediate || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "none" : `transform 230ms var(--film-settle, ease-out), opacity 160ms ease-out, visibility 0s ${open ? "0ms" : "230ms"}`;
     }
     function WallGrip({ side, label, onToggle, onPull, zIndex, caption, pull = 0, placement = "side", inline = false, disabled = false }) {
-      const start = import_react15.useRef(null);
-      const pointerHandled = import_react15.useRef(false);
+      const start = import_react13.useRef(null);
+      const pointerHandled = import_react13.useRef(false);
       const atLeft = side === "left";
       const direction = atLeft ? 1 : -1;
       const cancel = () => {
@@ -33274,7 +32612,7 @@ window.__ModuleLoader__.load({
       const distance = (event) => event.clientX - (start.current ?? event.clientX);
       const radius = 10;
       const atTop = placement === "top";
-      return /* @__PURE__ */ jsx_runtime13.jsxs("button", {
+      return /* @__PURE__ */ jsx_runtime11.jsxs("button", {
         type: "button",
         "aria-label": label,
         disabled,
@@ -33354,10 +32692,10 @@ window.__ModuleLoader__.load({
           }
         },
         children: [
-          inline && /* @__PURE__ */ jsx_runtime13.jsx("span", {
+          inline && /* @__PURE__ */ jsx_runtime11.jsx("span", {
             children: label
           }),
-          caption ? /* @__PURE__ */ jsx_runtime13.jsx("span", {
+          caption ? /* @__PURE__ */ jsx_runtime11.jsx("span", {
             style: {
               writingMode: "vertical-rl",
               textOrientation: "mixed",
@@ -33370,7 +32708,7 @@ window.__ModuleLoader__.load({
               whiteSpace: "nowrap"
             },
             children: caption
-          }) : /* @__PURE__ */ jsx_runtime13.jsx("span", {
+          }) : /* @__PURE__ */ jsx_runtime11.jsx("span", {
             "aria-hidden": "true",
             style: { width: atTop ? 22 : 4, height: atTop ? 4 : 22, borderRadius: 4, background: WALL_GRIP.aqua }
           })
@@ -33379,7 +32717,7 @@ window.__ModuleLoader__.load({
     }
     
     // src/codeforest/RightGlassDrawer.tsx
-    var jsx_runtime14 = require("react/jsx-runtime");
+    var jsx_runtime12 = require("react/jsx-runtime");
     var handles = ["w", "e", "n", "s", "nw", "ne", "sw", "se"];
     var labels = {
       w: "left",
@@ -33478,13 +32816,13 @@ window.__ModuleLoader__.load({
       gripSide = "right",
       gripPlacement = "side"
     }) {
-      const panelRef = import_react16.useRef(null);
-      const bodyRef = import_react16.useRef(null);
-      const [pull, setPull] = import_react16.useState(0);
-      const [placement, place] = import_react16.useState(() => readPlacement(storageKey));
-      const [room, setRoom] = import_react16.useState({ left: 5, top: 5, right: defaultWidth + 5, bottom: 430 });
-      const [natural, measure] = import_react16.useState({ width: defaultWidth, height: 0 });
-      const drag = import_react16.useRef(null);
+      const panelRef = import_react14.useRef(null);
+      const bodyRef = import_react14.useRef(null);
+      const [pull, setPull] = import_react14.useState(0);
+      const [placement, place] = import_react14.useState(() => readPlacement(storageKey));
+      const [room, setRoom] = import_react14.useState({ left: 5, top: 5, right: defaultWidth + 5, bottom: 430 });
+      const [natural, measure] = import_react14.useState({ width: defaultWidth, height: 0 });
+      const drag = import_react14.useRef(null);
       function cancelDrag(pointerId) {
         const active = drag.current;
         if (!active || pointerId !== undefined && active.pointer !== pointerId)
@@ -33492,18 +32830,18 @@ window.__ModuleLoader__.load({
         drag.current = null;
         place(active.before);
       }
-      const focusTab = import_react16.useRef(false);
-      const close = import_react16.useRef(onClose);
+      const focusTab = import_react14.useRef(false);
+      const close = import_react14.useRef(onClose);
       close.current = onClose;
-      import_react16.useLayoutEffect(() => {
+      import_react14.useLayoutEffect(() => {
         place(readPlacement(storageKey));
         drag.current = null;
       }, [storageKey]);
-      import_react16.useLayoutEffect(() => {
+      import_react14.useLayoutEffect(() => {
         if (bodyRef.current)
           bodyRef.current.scrollTop = 0;
       }, [title, storageKey]);
-      import_react16.useLayoutEffect(() => {
+      import_react14.useLayoutEffect(() => {
         if (!isOpen || !compact)
           return;
         place((previous) => {
@@ -33512,7 +32850,7 @@ window.__ModuleLoader__.load({
           return { height: previous.height, top: previous.top, width: defaultWidth };
         });
       }, [isOpen, compact, defaultWidth]);
-      import_react16.useLayoutEffect(() => {
+      import_react14.useLayoutEffect(() => {
         const panel = panelRef.current;
         if (!panel)
           return;
@@ -33548,7 +32886,7 @@ window.__ModuleLoader__.load({
           window.removeEventListener("scroll", update, true);
         };
       }, [isOpen, storageKey]);
-      import_react16.useEffect(() => {
+      import_react14.useEffect(() => {
         const panel = panelRef.current;
         if (!isOpen || !panel)
           return;
@@ -33665,9 +33003,9 @@ window.__ModuleLoader__.load({
           toggleWide?.();
         commit(adjust(rect, action, dx, dy));
       }
-      return /* @__PURE__ */ jsx_runtime14.jsxs(jsx_runtime14.Fragment, {
+      return /* @__PURE__ */ jsx_runtime12.jsxs(jsx_runtime12.Fragment, {
         children: [
-          !isOpen && onOpen ? /* @__PURE__ */ jsx_runtime14.jsx(WallGrip, {
+          !isOpen && onOpen ? /* @__PURE__ */ jsx_runtime12.jsx(WallGrip, {
             side: gripSide,
             placement: gripPlacement,
             label: openAriaLabel || `Open ${title}`,
@@ -33677,7 +33015,7 @@ window.__ModuleLoader__.load({
             pull: Math.max(-width, pull),
             zIndex
           }) : null,
-          /* @__PURE__ */ jsx_runtime14.jsxs("aside", {
+          /* @__PURE__ */ jsx_runtime12.jsxs("aside", {
             ref: panelRef,
             "data-film-instrument": "",
             "aria-label": title || openAriaLabel || "Drawer",
@@ -33722,7 +33060,7 @@ window.__ModuleLoader__.load({
               transition: "opacity 120ms ease-out"
             }),
             children: [
-              !compact && /* @__PURE__ */ jsx_runtime14.jsx("div", {
+              !compact && /* @__PURE__ */ jsx_runtime12.jsx("div", {
                 "aria-hidden": "true",
                 style: {
                   height: 1,
@@ -33731,7 +33069,7 @@ window.__ModuleLoader__.load({
                   boxShadow: "0 0 14px rgba(255,255,255,.08)"
                 }
               }),
-              /* @__PURE__ */ jsx_runtime14.jsx("div", {
+              /* @__PURE__ */ jsx_runtime12.jsx("div", {
                 role: "button",
                 "aria-label": "Move panel",
                 "aria-roledescription": "movable panel header",
@@ -33758,7 +33096,7 @@ window.__ModuleLoader__.load({
                   letterSpacing: "0.06em",
                   textTransform: "uppercase"
                 },
-                children: title || /* @__PURE__ */ jsx_runtime14.jsx("span", {
+                children: title || /* @__PURE__ */ jsx_runtime12.jsx("span", {
                   "aria-hidden": "true",
                   style: {
                     display: "block",
@@ -33770,14 +33108,14 @@ window.__ModuleLoader__.load({
                   }
                 })
               }),
-              toggleWide && /* @__PURE__ */ jsx_runtime14.jsx("button", {
+              toggleWide && /* @__PURE__ */ jsx_runtime12.jsx("button", {
                 className: "cf-expand",
                 "aria-label": wide ? "Restore Inspector" : "Expand Inspector",
                 title: wide ? "Restore width" : "Expand to read or edit",
                 onClick: toggleWide,
                 children: wide ? "↙" : "↗"
               }),
-              /* @__PURE__ */ jsx_runtime14.jsx("div", {
+              /* @__PURE__ */ jsx_runtime12.jsx("div", {
                 ref: bodyRef,
                 className: "dg-inspector-drawer-body",
                 style: {
@@ -33789,7 +33127,7 @@ window.__ModuleLoader__.load({
                 },
                 children
               }),
-              handles.map((edge) => /* @__PURE__ */ jsx_runtime14.jsx("div", {
+              handles.map((edge) => /* @__PURE__ */ jsx_runtime12.jsx("div", {
                 role: "button",
                 tabIndex: isOpen ? 0 : -1,
                 "aria-label": "Resize panel " + labels[edge],
@@ -33805,8 +33143,8 @@ window.__ModuleLoader__.load({
     }
     
     // src/codeforest/WorkspaceLayout.tsx
-    var jsx_runtime15 = require("react/jsx-runtime");
-    var InspectorPanelContext = import_react17.createContext(null);
+    var jsx_runtime13 = require("react/jsx-runtime");
+    var InspectorPanelContext = import_react15.createContext(null);
     function WorkspaceLayout({
       className = "",
       contentClassName = "",
@@ -33817,18 +33155,18 @@ window.__ModuleLoader__.load({
       children,
       inspector = false
     }) {
-      const panel = import_react17.useContext(InspectorPanelContext);
+      const panel = import_react15.useContext(InspectorPanelContext);
       if (inspector && panel) {
-        return /* @__PURE__ */ jsx_runtime15.jsxs("div", {
+        return /* @__PURE__ */ jsx_runtime13.jsxs("div", {
           "data-inspector-canvas": "",
           className: `dg-workspace is-inspector-surface ${className}`.trim(),
           children: [
-            /* @__PURE__ */ jsx_runtime15.jsx("section", {
+            /* @__PURE__ */ jsx_runtime13.jsx("section", {
               className: `dg-workspace-content ${contentClassName}`.trim(),
               "aria-label": contentLabel,
               children
             }),
-            /* @__PURE__ */ jsx_runtime15.jsx(RightGlassDrawer, {
+            /* @__PURE__ */ jsx_runtime13.jsx(RightGlassDrawer, {
               isOpen: panel.open,
               title: "",
               onClose: panel.onClose,
@@ -33854,15 +33192,15 @@ window.__ModuleLoader__.load({
           ]
         });
       }
-      return /* @__PURE__ */ jsx_runtime15.jsxs("div", {
+      return /* @__PURE__ */ jsx_runtime13.jsxs("div", {
         className: `dg-workspace ${className}`.trim(),
         children: [
-          /* @__PURE__ */ jsx_runtime15.jsx("section", {
+          /* @__PURE__ */ jsx_runtime13.jsx("section", {
             className: `dg-workspace-content ${contentClassName}`.trim(),
             "aria-label": contentLabel,
             children
           }),
-          /* @__PURE__ */ jsx_runtime15.jsx("aside", {
+          /* @__PURE__ */ jsx_runtime13.jsx("aside", {
             className: `dg-workspace-side ${sideClassName}`.trim(),
             "aria-label": sideLabel,
             children: side
@@ -33872,7 +33210,7 @@ window.__ModuleLoader__.load({
     }
     
     // src/codeforest/GraphPaperBackground.tsx
-    var jsx_runtime16 = require("react/jsx-runtime");
+    var jsx_runtime14 = require("react/jsx-runtime");
     var MINOR_STEP = 24;
     var MAJOR_STEP = 96;
     var LINE_WIDTH = 1;
@@ -33884,7 +33222,7 @@ window.__ModuleLoader__.load({
       const strength = Math.max(0, Math.min(100, intensity)) / 100;
       const minor = `rgba(167, 176, 186, ${0.14 * strength})`;
       const major = `rgba(167, 176, 186, ${0.22 * strength})`;
-      return /* @__PURE__ */ jsx_runtime16.jsx("div", {
+      return /* @__PURE__ */ jsx_runtime14.jsx("div", {
         "aria-hidden": "true",
         className: "dg-graph-paper",
         style: {
@@ -34208,44 +33546,44 @@ window.__ModuleLoader__.load({
     }
     
     // src/codeforest/useSignals.ts
-    var import_react18 = require("react");
+    var import_react16 = require("react");
     var add = (a, b) => new Set([...a, ...b]);
     function useSignals(root, graph, onFocus, selection, onSaved, _hostRevision = 0, onSharedScope) {
-      const view = import_react18.useRef(crypto.randomUUID()).current;
-      const [connected, setConnected] = import_react18.useState(false);
-      const [git, setGit] = import_react18.useState(null);
-      const [gitError, setGitError] = import_react18.useState("");
-      const [watchError, setWatchError] = import_react18.useState("");
-      const [treeRevision, setTreeRevision] = import_react18.useState(0);
-      const [inventoryRevision, setInventoryRevision] = import_react18.useState(0);
-      const [inspected, setInspected] = import_react18.useState(new Set);
-      const [observedActivity, setObservedActivity] = import_react18.useState(new Map);
-      const [fresh, setFresh] = import_react18.useState(new Set);
-      const [flash, setFlash] = import_react18.useState(new Set);
-      const [running, setRunning] = import_react18.useState(false);
-      const [lastRun, setLastRun] = import_react18.useState(null);
-      const [error, setError] = import_react18.useState("");
-      const [states, setStates] = import_react18.useState({});
-      const [items, setItems] = import_react18.useState([]);
-      const [coverage, setCoverage] = import_react18.useState({});
-      const [railEvents, setRailEvents] = import_react18.useState([]);
-      const [hookActivity, setHookActivity] = import_react18.useState(null);
-      const live = import_react18.useRef({ graph, onFocus, onSaved, connected, onSharedScope });
+      const view = import_react16.useRef(crypto.randomUUID()).current;
+      const [connected, setConnected] = import_react16.useState(false);
+      const [git, setGit] = import_react16.useState(null);
+      const [gitError, setGitError] = import_react16.useState("");
+      const [watchError, setWatchError] = import_react16.useState("");
+      const [treeRevision, setTreeRevision] = import_react16.useState(0);
+      const [inventoryRevision, setInventoryRevision] = import_react16.useState(0);
+      const [inspected, setInspected] = import_react16.useState(new Set);
+      const [observedActivity, setObservedActivity] = import_react16.useState(new Map);
+      const [fresh, setFresh] = import_react16.useState(new Set);
+      const [flash, setFlash] = import_react16.useState(new Set);
+      const [running, setRunning] = import_react16.useState(false);
+      const [lastRun, setLastRun] = import_react16.useState(null);
+      const [error, setError] = import_react16.useState("");
+      const [states, setStates] = import_react16.useState({});
+      const [items, setItems] = import_react16.useState([]);
+      const [coverage, setCoverage] = import_react16.useState({});
+      const [railEvents, setRailEvents] = import_react16.useState([]);
+      const [hookActivity, setHookActivity] = import_react16.useState(null);
+      const live = import_react16.useRef({ graph, onFocus, onSaved, connected, onSharedScope });
       live.current = { graph, onFocus, onSaved, connected, onSharedScope };
-      const previous = import_react18.useRef(null);
+      const previous = import_react16.useRef(null);
       const selected = JSON.stringify({ ...selection, view, verification: {
         running,
         summary: lastRun?.summary,
         stale: Object.values(states).filter((s) => s === "stale").length,
         failedFiles: Object.keys(states).filter((f) => states[f] === "failed").slice(0, 50)
       } });
-      import_react18.useEffect(() => {
+      import_react16.useEffect(() => {
         if (!root || !connected)
           return;
         fetch(apiUrl("/api/codeforest/selection"), { method: "POST", headers: { "content-type": "application/json" }, body: selected }).catch(() => setConnected(false));
       }, [root, connected, selected]);
-      const [refreshGit, setRefreshGit] = import_react18.useState(0);
-      import_react18.useEffect(() => {
+      const [refreshGit, setRefreshGit] = import_react16.useState(0);
+      import_react16.useEffect(() => {
         if (!root || refreshGit === 0)
           return;
         let active = true, timer, force = refreshGit > 0;
@@ -34288,7 +33626,7 @@ window.__ModuleLoader__.load({
           setFresh(new Set);
         };
       }, [root, refreshGit]);
-      import_react18.useEffect(() => {
+      import_react16.useEffect(() => {
         if (!root || workspaceHost())
           return;
         const stream = new EventSource(apiUrl("/api/codeforest/events?view=" + view));
@@ -34493,8 +33831,8 @@ window.__ModuleLoader__.load({
     }
     
     // src/codeforest/GraphPanels.tsx
-    var import_react19 = require("react");
-    var jsx_runtime17 = require("react/jsx-runtime");
+    var import_react17 = require("react");
+    var jsx_runtime15 = require("react/jsx-runtime");
     var flip = (s, v) => {
       const n = new Set(s);
       if (n.has(v))
@@ -34504,10 +33842,10 @@ window.__ModuleLoader__.load({
       return n;
     };
     function Check({ label, on, change }) {
-      return /* @__PURE__ */ jsx_runtime17.jsxs("label", {
+      return /* @__PURE__ */ jsx_runtime15.jsxs("label", {
         className: "cf-check",
         children: [
-          /* @__PURE__ */ jsx_runtime17.jsx("input", {
+          /* @__PURE__ */ jsx_runtime15.jsx("input", {
             type: "checkbox",
             checked: on,
             onChange: change
@@ -34517,26 +33855,26 @@ window.__ModuleLoader__.load({
       });
     }
     function Flags({ values, active, set }) {
-      return /* @__PURE__ */ jsx_runtime17.jsxs(jsx_runtime17.Fragment, {
+      return /* @__PURE__ */ jsx_runtime15.jsxs(jsx_runtime15.Fragment, {
         children: [
-          /* @__PURE__ */ jsx_runtime17.jsxs("div", {
+          /* @__PURE__ */ jsx_runtime15.jsxs("div", {
             className: "cf-line",
             children: [
-              /* @__PURE__ */ jsx_runtime17.jsx("button", {
+              /* @__PURE__ */ jsx_runtime15.jsx("button", {
                 className: "dg-inline-button",
                 onClick: () => set(new Set(values)),
                 children: "All"
               }),
-              /* @__PURE__ */ jsx_runtime17.jsx("button", {
+              /* @__PURE__ */ jsx_runtime15.jsx("button", {
                 className: "dg-inline-button",
                 onClick: () => set(new Set),
                 children: "None"
               })
             ]
           }),
-          /* @__PURE__ */ jsx_runtime17.jsx("div", {
+          /* @__PURE__ */ jsx_runtime15.jsx("div", {
             className: "cf-flags",
-            children: values.map((v) => /* @__PURE__ */ jsx_runtime17.jsx(Check, {
+            children: values.map((v) => /* @__PURE__ */ jsx_runtime15.jsx(Check, {
               label: v,
               on: active.has(v),
               change: () => set(flip(active, v))
@@ -34558,18 +33896,18 @@ window.__ModuleLoader__.load({
         angle = end;
         return { item, start, end, mid: (start + end) / 2 };
       });
-      return /* @__PURE__ */ jsx_runtime17.jsx("div", {
+      return /* @__PURE__ */ jsx_runtime15.jsx("div", {
         className: "cf-pie-selector",
         role: "group",
         "aria-label": label,
-        children: /* @__PURE__ */ jsx_runtime17.jsxs("svg", {
+        children: /* @__PURE__ */ jsx_runtime15.jsxs("svg", {
           viewBox: "-12 0 280 230",
           "aria-hidden": "false",
           children: [
             slices.map(({ item, start, end, mid }) => {
               const lx = 130 + Math.cos(mid) * 91, ly = 122 + Math.sin(mid) * 91;
               const side = Math.cos(mid) > 0.25 ? "start" : Math.cos(mid) < -0.25 ? "end" : "middle";
-              return /* @__PURE__ */ jsx_runtime17.jsxs("g", {
+              return /* @__PURE__ */ jsx_runtime15.jsxs("g", {
                 role: "button",
                 tabIndex: 0,
                 "aria-label": item.title,
@@ -34582,16 +33920,16 @@ window.__ModuleLoader__.load({
                   }
                 },
                 children: [
-                  /* @__PURE__ */ jsx_runtime17.jsx("title", {
+                  /* @__PURE__ */ jsx_runtime15.jsx("title", {
                     children: item.title
                   }),
-                  /* @__PURE__ */ jsx_runtime17.jsx("path", {
+                  /* @__PURE__ */ jsx_runtime15.jsx("path", {
                     d: wedge(start, end),
                     fill: item.selected ? item.color : "rgba(169,184,175,.18)",
                     stroke: "rgba(5,12,8,.72)",
                     strokeWidth: "1.6"
                   }),
-                  /* @__PURE__ */ jsx_runtime17.jsxs("text", {
+                  /* @__PURE__ */ jsx_runtime15.jsxs("text", {
                     x: lx,
                     y: ly,
                     textAnchor: side,
@@ -34606,13 +33944,13 @@ window.__ModuleLoader__.load({
                 ]
               }, item.key);
             }),
-            /* @__PURE__ */ jsx_runtime17.jsx("circle", {
+            /* @__PURE__ */ jsx_runtime15.jsx("circle", {
               cx: "130",
               cy: "122",
               r: "33",
               fill: "rgba(4,11,8,.9)"
             }),
-            /* @__PURE__ */ jsx_runtime17.jsx("text", {
+            /* @__PURE__ */ jsx_runtime15.jsx("text", {
               x: "130",
               y: "122",
               textAnchor: "middle",
@@ -34625,8 +33963,8 @@ window.__ModuleLoader__.load({
       });
     }
     function GraphPanel(a) {
-      const [query, search] = import_react19.useState("");
-      const [limit, more] = import_react19.useState(24);
+      const [query, search] = import_react17.useState("");
+      const [limit, more] = import_react17.useState(24);
       const p = a.projection, needle = query.trim().toLowerCase();
       const relations = [...new Set(p.edges.map((e) => e.type))].sort();
       const nodeTypes = [...new Set([...p.byNative.values()].map((n) => n.label).filter((label) => label !== "File"))].sort();
@@ -34693,11 +34031,11 @@ window.__ModuleLoader__.load({
           members: otherExtensions.flatMap((item) => item.extensions)
         });
       }
-      return /* @__PURE__ */ jsx_runtime17.jsxs("div", {
+      return /* @__PURE__ */ jsx_runtime15.jsxs("div", {
         className: "cf-graph-controls",
         children: [
           a.summary,
-          /* @__PURE__ */ jsx_runtime17.jsx("input", {
+          /* @__PURE__ */ jsx_runtime15.jsx("input", {
             type: "search",
             "aria-label": "Find on graph",
             placeholder: "Find on graph",
@@ -34708,22 +34046,22 @@ window.__ModuleLoader__.load({
               more(24);
             }
           }),
-          needle && /* @__PURE__ */ jsx_runtime17.jsxs("div", {
+          needle && /* @__PURE__ */ jsx_runtime15.jsxs("div", {
             className: "cf-found",
             children: [
-              !found.length && !symbols.length && /* @__PURE__ */ jsx_runtime17.jsx("small", {
+              !found.length && !symbols.length && /* @__PURE__ */ jsx_runtime15.jsx("small", {
                 children: "No match. Try a filename or Entity."
               }),
-              found.slice(0, limit).map((n) => /* @__PURE__ */ jsx_runtime17.jsxs("div", {
+              found.slice(0, limit).map((n) => /* @__PURE__ */ jsx_runtime15.jsxs("div", {
                 className: "cf-file",
                 children: [
-                  n.file && /* @__PURE__ */ jsx_runtime17.jsx("input", {
+                  n.file && /* @__PURE__ */ jsx_runtime15.jsx("input", {
                     type: "checkbox",
                     "aria-label": "Check " + n.file,
                     checked: a.checked.has(n.file),
                     onChange: () => a.toggleFile(n.file)
                   }),
-                  /* @__PURE__ */ jsx_runtime17.jsx("button", {
+                  /* @__PURE__ */ jsx_runtime15.jsx("button", {
                     className: "dg-inline-button",
                     style: { color: nodeColor(n, a.colors) },
                     onClick: () => n.file ? a.show(n.file) : a.choose(n.id),
@@ -34731,28 +34069,28 @@ window.__ModuleLoader__.load({
                   })
                 ]
               }, n.id)),
-              symbols.slice(0, limit).map((n) => /* @__PURE__ */ jsx_runtime17.jsxs("button", {
+              symbols.slice(0, limit).map((n) => /* @__PURE__ */ jsx_runtime15.jsxs("button", {
                 className: "cf-path dg-inline-button",
                 onClick: () => show(n),
                 children: [
                   n.name,
-                  /* @__PURE__ */ jsx_runtime17.jsx("small", {
+                  /* @__PURE__ */ jsx_runtime15.jsx("small", {
                     children: n.file_path
                   })
                 ]
               }, n.id)),
-              Math.max(found.length, symbols.length) > limit && /* @__PURE__ */ jsx_runtime17.jsx("button", {
+              Math.max(found.length, symbols.length) > limit && /* @__PURE__ */ jsx_runtime15.jsx("button", {
                 className: "dg-inline-button",
                 onClick: () => more(limit + 40),
                 children: "Show more"
               })
             ]
           }),
-          /* @__PURE__ */ jsx_runtime17.jsx("small", {
+          /* @__PURE__ */ jsx_runtime15.jsx("small", {
             className: "cf-pie-heading",
             children: "FILE TYPES"
           }),
-          filePies.length ? /* @__PURE__ */ jsx_runtime17.jsx(PieSelector, {
+          filePies.length ? /* @__PURE__ */ jsx_runtime15.jsx(PieSelector, {
             label: "File types selector",
             center: "files",
             items: filePies,
@@ -34762,17 +34100,17 @@ window.__ModuleLoader__.load({
                 if (!a.hideExtensions.has(extension) === visible)
                   a.toggleExtension(extension);
             }
-          }) : /* @__PURE__ */ jsx_runtime17.jsx("small", {
+          }) : /* @__PURE__ */ jsx_runtime15.jsx("small", {
             children: "No files for the checked Entity selection."
           }),
-          /* @__PURE__ */ jsx_runtime17.jsx("small", {
+          /* @__PURE__ */ jsx_runtime15.jsx("small", {
             children: "Click a file-type slice to show or hide those files."
           }),
-          !!a.summaries.length && /* @__PURE__ */ jsx_runtime17.jsxs("details", {
+          !!a.summaries.length && /* @__PURE__ */ jsx_runtime15.jsxs("details", {
             className: "cf-entity-choices",
             open: true,
             children: [
-              /* @__PURE__ */ jsx_runtime17.jsxs("summary", {
+              /* @__PURE__ */ jsx_runtime15.jsxs("summary", {
                 children: [
                   "Entities · ",
                   a.selected.size,
@@ -34780,18 +34118,18 @@ window.__ModuleLoader__.load({
                   a.summaries.length
                 ]
               }),
-              /* @__PURE__ */ jsx_runtime17.jsx(Flags, {
+              /* @__PURE__ */ jsx_runtime15.jsx(Flags, {
                 values: a.summaries.map((v) => v.name),
                 active: a.selected,
                 set: a.onEntity
               })
             ]
           }),
-          !!nodeTypes.length && /* @__PURE__ */ jsx_runtime17.jsxs("details", {
+          !!nodeTypes.length && /* @__PURE__ */ jsx_runtime15.jsxs("details", {
             className: "cf-cbm-choices",
             open: true,
             children: [
-              /* @__PURE__ */ jsx_runtime17.jsxs("summary", {
+              /* @__PURE__ */ jsx_runtime15.jsxs("summary", {
                 children: [
                   "CodeGraph node types · ",
                   nodeTypes.filter((type) => a.types.has(type)).length,
@@ -34799,18 +34137,18 @@ window.__ModuleLoader__.load({
                   nodeTypes.length
                 ]
               }),
-              /* @__PURE__ */ jsx_runtime17.jsx(Flags, {
+              /* @__PURE__ */ jsx_runtime15.jsx(Flags, {
                 values: nodeTypes,
                 active: a.types,
                 set: a.setTypes
               })
             ]
           }),
-          !!relations.length && /* @__PURE__ */ jsx_runtime17.jsxs("details", {
+          !!relations.length && /* @__PURE__ */ jsx_runtime15.jsxs("details", {
             className: "cf-cbm-choices",
             open: true,
             children: [
-              /* @__PURE__ */ jsx_runtime17.jsxs("summary", {
+              /* @__PURE__ */ jsx_runtime15.jsxs("summary", {
                 children: [
                   "CodeGraph edges · ",
                   relations.filter((relation) => a.relations.has(relation)).length,
@@ -34818,16 +34156,16 @@ window.__ModuleLoader__.load({
                   relations.length
                 ]
               }),
-              /* @__PURE__ */ jsx_runtime17.jsx(Flags, {
+              /* @__PURE__ */ jsx_runtime15.jsx(Flags, {
                 values: relations,
                 active: a.relations,
                 set: a.setRelations
               })
             ]
           }),
-          /* @__PURE__ */ jsx_runtime17.jsx("div", {
+          /* @__PURE__ */ jsx_runtime15.jsx("div", {
             className: "cf-line",
-            children: /* @__PURE__ */ jsx_runtime17.jsx("button", {
+            children: /* @__PURE__ */ jsx_runtime15.jsx("button", {
               type: "button",
               className: "dg-inline-button",
               onClick: a.resetSelection,
@@ -34835,14 +34173,14 @@ window.__ModuleLoader__.load({
             })
           }),
           a.range,
-          /* @__PURE__ */ jsx_runtime17.jsxs("label", {
+          /* @__PURE__ */ jsx_runtime15.jsxs("label", {
             className: "cf-symbols",
             children: [
               "CodeGraph nodes per file ",
-              /* @__PURE__ */ jsx_runtime17.jsx("output", {
+              /* @__PURE__ */ jsx_runtime15.jsx("output", {
                 children: !a.structure ? "Off" : a.density >= 101 ? "All" : a.density
               }),
-              /* @__PURE__ */ jsx_runtime17.jsx("input", {
+              /* @__PURE__ */ jsx_runtime15.jsx("input", {
                 type: "range",
                 "aria-label": "CodeGraph nodes per file",
                 min: 0,
@@ -34857,30 +34195,30 @@ window.__ModuleLoader__.load({
               })
             ]
           }),
-          /* @__PURE__ */ jsx_runtime17.jsxs("div", {
+          /* @__PURE__ */ jsx_runtime15.jsxs("div", {
             className: "cf-fields",
             children: [
-              /* @__PURE__ */ jsx_runtime17.jsxs("label", {
+              /* @__PURE__ */ jsx_runtime15.jsxs("label", {
                 children: [
                   "Files",
-                  /* @__PURE__ */ jsx_runtime17.jsx("select", {
+                  /* @__PURE__ */ jsx_runtime15.jsx("select", {
                     "aria-label": "Show files",
                     value: a.mode,
                     onChange: (e) => a.setMode(e.target.value),
-                    children: ["All", "Checked", "Changed", "Unchecked changes", "Unchanged", "Failed", "Investigation"].map((s) => /* @__PURE__ */ jsx_runtime17.jsx("option", {
+                    children: ["All", "Checked", "Changed", "Unchecked changes", "Unchanged", "Failed", "Investigation"].map((s) => /* @__PURE__ */ jsx_runtime15.jsx("option", {
                       children: s
                     }, s))
                   })
                 ]
               }),
-              /* @__PURE__ */ jsx_runtime17.jsxs("label", {
+              /* @__PURE__ */ jsx_runtime15.jsxs("label", {
                 children: [
                   "CodeGraph nodes for",
-                  /* @__PURE__ */ jsx_runtime17.jsx("select", {
+                  /* @__PURE__ */ jsx_runtime15.jsx("select", {
                     "aria-label": "CodeGraph nodes for",
                     value: a.detailScope,
                     onChange: (e) => a.setDetailScope(e.target.value),
-                    children: ["Selected file", "Checked files", "Entity", "Visible files"].map((v) => /* @__PURE__ */ jsx_runtime17.jsx("option", {
+                    children: ["Selected file", "Checked files", "Entity", "Visible files"].map((v) => /* @__PURE__ */ jsx_runtime15.jsx("option", {
                       children: v
                     }, v))
                   })
@@ -34888,48 +34226,48 @@ window.__ModuleLoader__.load({
               })
             ]
           }),
-          /* @__PURE__ */ jsx_runtime17.jsxs("div", {
+          /* @__PURE__ */ jsx_runtime15.jsxs("div", {
             className: "cf-flags",
             children: [
-              /* @__PURE__ */ jsx_runtime17.jsx(Check, {
+              /* @__PURE__ */ jsx_runtime15.jsx(Check, {
                 label: "Labels",
                 on: a.labels,
                 change: a.toggleLabels
               }),
-              /* @__PURE__ */ jsx_runtime17.jsx(Check, {
+              /* @__PURE__ */ jsx_runtime15.jsx(Check, {
                 label: "Follow agent",
                 on: a.follow,
                 change: () => a.onFollow(!a.follow)
               }),
-              /* @__PURE__ */ jsx_runtime17.jsx(Check, {
+              /* @__PURE__ */ jsx_runtime15.jsx(Check, {
                 label: "Edges",
                 on: a.showEdges,
                 change: a.toggleEdges
               })
             ]
           }),
-          /* @__PURE__ */ jsx_runtime17.jsxs("div", {
+          /* @__PURE__ */ jsx_runtime15.jsxs("div", {
             className: "cf-filter-row",
             children: [
-              /* @__PURE__ */ jsx_runtime17.jsxs("details", {
+              /* @__PURE__ */ jsx_runtime15.jsxs("details", {
                 children: [
-                  /* @__PURE__ */ jsx_runtime17.jsx("summary", {
+                  /* @__PURE__ */ jsx_runtime15.jsx("summary", {
                     children: "Nodes"
                   }),
-                  /* @__PURE__ */ jsx_runtime17.jsxs("div", {
+                  /* @__PURE__ */ jsx_runtime15.jsxs("div", {
                     className: "cf-flags",
                     children: [
-                      /* @__PURE__ */ jsx_runtime17.jsx(Check, {
+                      /* @__PURE__ */ jsx_runtime15.jsx(Check, {
                         label: "Entities",
                         on: a.showEntities,
                         change: a.toggleEntities
                       }),
-                      /* @__PURE__ */ jsx_runtime17.jsx(Check, {
+                      /* @__PURE__ */ jsx_runtime15.jsx(Check, {
                         label: "CodeGraph",
                         on: a.curated,
                         change: () => a.onMembership(!a.curated, a.remaining)
                       }),
-                      /* @__PURE__ */ jsx_runtime17.jsx(Check, {
+                      /* @__PURE__ */ jsx_runtime15.jsx(Check, {
                         label: "Remaining files",
                         on: a.remaining,
                         change: () => a.onMembership(a.curated, !a.remaining)
@@ -34938,32 +34276,32 @@ window.__ModuleLoader__.load({
                   })
                 ]
               }),
-              /* @__PURE__ */ jsx_runtime17.jsxs("details", {
+              /* @__PURE__ */ jsx_runtime15.jsxs("details", {
                 children: [
-                  /* @__PURE__ */ jsx_runtime17.jsx("summary", {
+                  /* @__PURE__ */ jsx_runtime15.jsx("summary", {
                     children: "Relationships"
                   }),
-                  /* @__PURE__ */ jsx_runtime17.jsxs("div", {
+                  /* @__PURE__ */ jsx_runtime15.jsxs("div", {
                     className: "cf-flags",
                     children: [
-                      /* @__PURE__ */ jsx_runtime17.jsx(Check, {
+                      /* @__PURE__ */ jsx_runtime15.jsx(Check, {
                         label: "Architecture",
                         on: a.architecture,
                         change: a.toggleArchitecture
                       }),
-                      /* @__PURE__ */ jsx_runtime17.jsx(Check, {
+                      /* @__PURE__ */ jsx_runtime15.jsx(Check, {
                         label: "Documentation",
                         on: a.documents,
                         change: a.toggleDocuments
                       })
                     ]
                   }),
-                  /* @__PURE__ */ jsx_runtime17.jsx("small", {
+                  /* @__PURE__ */ jsx_runtime15.jsx("small", {
                     children: "CodeGraph categories"
                   }),
-                  /* @__PURE__ */ jsx_runtime17.jsx("div", {
+                  /* @__PURE__ */ jsx_runtime15.jsx("div", {
                     className: "cf-flags",
-                    children: a.categories.map((c) => /* @__PURE__ */ jsx_runtime17.jsx(Check, {
+                    children: a.categories.map((c) => /* @__PURE__ */ jsx_runtime15.jsx(Check, {
                       label: c,
                       on: !a.hidden.has(c),
                       change: () => a.toggleCategory(c)
@@ -34973,39 +34311,39 @@ window.__ModuleLoader__.load({
               })
             ]
           }),
-          /* @__PURE__ */ jsx_runtime17.jsxs("div", {
+          /* @__PURE__ */ jsx_runtime15.jsxs("div", {
             className: "cf-edit-tools",
             children: [
-              /* @__PURE__ */ jsx_runtime17.jsx("button", {
+              /* @__PURE__ */ jsx_runtime15.jsx("button", {
                 "aria-pressed": a.pan,
                 onClick: a.togglePan,
                 children: a.pan ? "Orbit" : "Pan"
               }),
-              /* @__PURE__ */ jsx_runtime17.jsx("button", {
+              /* @__PURE__ */ jsx_runtime15.jsx("button", {
                 onClick: a.toggleFreeze,
                 children: a.freeze ? "Resume" : "Freeze"
               }),
-              a.onReturn && /* @__PURE__ */ jsx_runtime17.jsx("button", {
+              a.onReturn && /* @__PURE__ */ jsx_runtime15.jsx("button", {
                 onClick: a.onReturn,
                 children: "Return to investigation"
               })
             ]
           }),
-          a.error ? /* @__PURE__ */ jsx_runtime17.jsxs("small", {
+          a.error ? /* @__PURE__ */ jsx_runtime15.jsxs("small", {
             className: "cf-amber",
             role: "alert",
             children: [
               a.error,
               " ",
-              /* @__PURE__ */ jsx_runtime17.jsx("button", {
+              /* @__PURE__ */ jsx_runtime15.jsx("button", {
                 className: "dg-inline-button",
                 onClick: a.retry,
                 children: "Retry"
               })
             ]
-          }) : !a.ready ? /* @__PURE__ */ jsx_runtime17.jsx("small", {
+          }) : !a.ready ? /* @__PURE__ */ jsx_runtime15.jsx("small", {
             children: a.loading
-          }) : a.structure && /* @__PURE__ */ jsx_runtime17.jsxs("small", {
+          }) : a.structure && /* @__PURE__ */ jsx_runtime15.jsxs("small", {
             children: [
               a.lens.details.length,
               " of ",
@@ -35061,8 +34399,8 @@ window.__ModuleLoader__.load({
     }
     
     // src/codeforest/CliView.tsx
-    var import_react20 = require("react");
-    var jsx_runtime18 = require("react/jsx-runtime");
+    var import_react18 = require("react");
+    var jsx_runtime16 = require("react/jsx-runtime");
     var MESSAGE_LABEL = {
       reasoning: "",
       assistant: "",
@@ -35165,9 +34503,9 @@ window.__ModuleLoader__.load({
       return tokens;
     }
     function CommandText({ command }) {
-      return /* @__PURE__ */ jsx_runtime18.jsx("span", {
+      return /* @__PURE__ */ jsx_runtime16.jsx("span", {
         className: "cf-cli-command-text",
-        children: tokenizeCommand(command).map((token, index) => /* @__PURE__ */ jsx_runtime18.jsx("span", {
+        children: tokenizeCommand(command).map((token, index) => /* @__PURE__ */ jsx_runtime16.jsx("span", {
           className: "cf-cli-token is-" + token.kind,
           children: token.text
         }, index))
@@ -35227,28 +34565,28 @@ window.__ModuleLoader__.load({
     `);
     }
     function CodeTokens({ code }) {
-      const tokens = import_react20.useMemo(() => tokenizeCode(code), [code]);
-      return /* @__PURE__ */ jsx_runtime18.jsx(jsx_runtime18.Fragment, {
-        children: tokens.map((token, index) => /* @__PURE__ */ jsx_runtime18.jsx("span", {
+      const tokens = import_react18.useMemo(() => tokenizeCode(code), [code]);
+      return /* @__PURE__ */ jsx_runtime16.jsx(jsx_runtime16.Fragment, {
+        children: tokens.map((token, index) => /* @__PURE__ */ jsx_runtime16.jsx("span", {
           className: "cf-code-token is-" + token.kind,
           children: token.text
         }, index))
       });
     }
     function CodeBlock({ code, language }) {
-      return /* @__PURE__ */ jsx_runtime18.jsx("code", {
+      return /* @__PURE__ */ jsx_runtime16.jsx("code", {
         className: "cf-cli-code",
         "data-language": language,
-        children: /* @__PURE__ */ jsx_runtime18.jsx(CodeTokens, {
+        children: /* @__PURE__ */ jsx_runtime16.jsx(CodeTokens, {
           code
         })
       });
     }
     function MessageBody({ text }) {
-      const markdown = import_react20.useMemo(() => normalizeActivityText(text), [text]);
-      return /* @__PURE__ */ jsx_runtime18.jsx("div", {
+      const markdown = import_react18.useMemo(() => normalizeActivityText(text), [text]);
+      return /* @__PURE__ */ jsx_runtime16.jsx("div", {
         className: "cf-cli-message-body",
-        children: /* @__PURE__ */ jsx_runtime18.jsx(Markdown, {
+        children: /* @__PURE__ */ jsx_runtime16.jsx(Markdown, {
           remarkPlugins: [remarkGfm],
           components: {
             code: ({ className, children }) => {
@@ -35256,13 +34594,13 @@ window.__ModuleLoader__.load({
               const language = /^language-([\w+#.-]+)$/.exec(className || "")?.[1];
               if (!language && !raw.includes(`
     `))
-                return /* @__PURE__ */ jsx_runtime18.jsx("code", {
+                return /* @__PURE__ */ jsx_runtime16.jsx("code", {
                   className: "cf-cli-inline-code",
-                  children: /* @__PURE__ */ jsx_runtime18.jsx(CodeTokens, {
+                  children: /* @__PURE__ */ jsx_runtime16.jsx(CodeTokens, {
                     code: raw
                   })
                 });
-              return /* @__PURE__ */ jsx_runtime18.jsx(CodeBlock, {
+              return /* @__PURE__ */ jsx_runtime16.jsx(CodeBlock, {
                 code: raw,
                 language: language || detectCodeLanguage(raw)
               });
@@ -35275,19 +34613,35 @@ window.__ModuleLoader__.load({
     function CliView({ live, goal, goalDetail, fileAction }) {
       const commands = live?.commands || [];
       const messages = live?.messages || [];
-      const scroller = import_react20.useRef(null);
-      const follow = import_react20.useRef(true);
+      const scroller = import_react18.useRef(null);
+      const follow = import_react18.useRef(true);
       const prompts = messages.filter((message) => message.kind === "user" || message.kind === "steering" || message.kind === "context");
       const progress = messages.filter((message) => message.kind === "reasoning" || message.kind === "assistant");
-      const [requestTab, setRequestTab] = import_react20.useState(null);
+      const [requestTab, setRequestTab] = import_react18.useState(null);
       const shownRequestTab = requestTab || (goal && !prompts.length ? "goal" : "input");
-      const activity = import_react20.useMemo(() => {
+      const activity = import_react18.useMemo(() => {
         const rows = [];
         progress.forEach((message, index) => rows.push({ key: "message:" + message.id, at: message.at, order: index, message }));
         commands.forEach((command, index) => rows.push({ key: "command:" + command.id, at: command.startedAt, order: progress.length + index, command }));
-        return rows.sort((left, right) => (left.at ?? Number.POSITIVE_INFINITY) - (right.at ?? Number.POSITIVE_INFINITY) || left.order - right.order);
+        rows.sort((left, right) => (left.at ?? Number.POSITIVE_INFINITY) - (right.at ?? Number.POSITIVE_INFINITY) || left.order - right.order);
+        let previousSource = "";
+        for (const row of rows) {
+          const source = row.message?.source || row.command?.source || "";
+          row.showSource = !!source && source !== previousSource;
+          previousSource = source;
+        }
+        return rows;
       }, [commands, progress]);
-      import_react20.useEffect(() => {
+      const promptLabels = import_react18.useMemo(() => {
+        let previous = "";
+        return prompts.map((message) => {
+          const label = message.source || MESSAGE_LABEL[message.kind] || "";
+          const show = !!label && label !== previous;
+          previous = label;
+          return show ? label : "";
+        });
+      }, [prompts]);
+      import_react18.useEffect(() => {
         const node = scroller.current;
         if (node && follow.current)
           node.scrollTop = node.scrollHeight;
@@ -35302,20 +34656,20 @@ window.__ModuleLoader__.load({
         "--cf-delimiter": "#" + MONACO_SYNTAX.delimiter,
         "--cf-comment": "#" + MONACO_SYNTAX.comment
       };
-      return /* @__PURE__ */ jsx_runtime18.jsxs("div", {
+      return /* @__PURE__ */ jsx_runtime16.jsxs("div", {
         className: "cf-cli-view",
         "data-testid": "codeforest-cli",
         style: syntax,
         children: [
-          (goal || prompts.length > 0) && /* @__PURE__ */ jsx_runtime18.jsxs("details", {
+          (goal || prompts.length > 0) && /* @__PURE__ */ jsx_runtime16.jsxs("details", {
             className: "cf-cli-context",
             children: [
-              /* @__PURE__ */ jsx_runtime18.jsxs("summary", {
+              /* @__PURE__ */ jsx_runtime16.jsxs("summary", {
                 children: [
-                  /* @__PURE__ */ jsx_runtime18.jsx("span", {
+                  /* @__PURE__ */ jsx_runtime16.jsx("span", {
                     children: "Requests"
                   }),
-                  /* @__PURE__ */ jsx_runtime18.jsxs("b", {
+                  /* @__PURE__ */ jsx_runtime16.jsxs("b", {
                     children: [
                       prompts.length,
                       " input",
@@ -35325,18 +34679,18 @@ window.__ModuleLoader__.load({
                   })
                 ]
               }),
-              /* @__PURE__ */ jsx_runtime18.jsxs("div", {
+              /* @__PURE__ */ jsx_runtime16.jsxs("div", {
                 role: "tablist",
                 "aria-label": "Activity request",
                 children: [
-                  /* @__PURE__ */ jsx_runtime18.jsx("button", {
+                  /* @__PURE__ */ jsx_runtime16.jsx("button", {
                     type: "button",
                     role: "tab",
                     "aria-selected": shownRequestTab === "input",
                     onClick: () => setRequestTab("input"),
                     children: "Input"
                   }),
-                  goal && /* @__PURE__ */ jsx_runtime18.jsx("button", {
+                  goal && /* @__PURE__ */ jsx_runtime16.jsx("button", {
                     type: "button",
                     role: "tab",
                     "aria-selected": shownRequestTab === "goal",
@@ -35345,45 +34699,45 @@ window.__ModuleLoader__.load({
                   })
                 ]
               }),
-              /* @__PURE__ */ jsx_runtime18.jsx("div", {
+              /* @__PURE__ */ jsx_runtime16.jsx("div", {
                 role: "tabpanel",
                 "aria-label": "Input",
                 hidden: shownRequestTab !== "input",
-                children: prompts.length ? prompts.map((message) => /* @__PURE__ */ jsx_runtime18.jsxs("article", {
+                children: prompts.length ? prompts.map((message, index) => /* @__PURE__ */ jsx_runtime16.jsxs("article", {
                   className: "cf-cli-message is-" + message.kind,
                   children: [
-                    /* @__PURE__ */ jsx_runtime18.jsxs("header", {
+                    /* @__PURE__ */ jsx_runtime16.jsxs("header", {
                       children: [
-                        message.kind !== "reasoning" && /* @__PURE__ */ jsx_runtime18.jsx("span", {
-                          children: message.source || MESSAGE_LABEL[message.kind]
+                        promptLabels[index] && /* @__PURE__ */ jsx_runtime16.jsx("span", {
+                          children: promptLabels[index]
                         }),
-                        message.at && /* @__PURE__ */ jsx_runtime18.jsx("small", {
+                        message.at && /* @__PURE__ */ jsx_runtime16.jsx("small", {
                           children: time(message.at)
                         })
                       ]
                     }),
-                    message.title && /* @__PURE__ */ jsx_runtime18.jsx("h4", {
+                    message.title && /* @__PURE__ */ jsx_runtime16.jsx("h4", {
                       children: message.title
                     }),
-                    message.text && /* @__PURE__ */ jsx_runtime18.jsx(MessageBody, {
+                    message.text && /* @__PURE__ */ jsx_runtime16.jsx(MessageBody, {
                       text: message.text
                     })
                   ]
-                }, message.id)) : /* @__PURE__ */ jsx_runtime18.jsx("p", {
+                }, message.id)) : /* @__PURE__ */ jsx_runtime16.jsx("p", {
                   className: "cf-cli-empty",
                   children: "No user or agent input is attached to this view."
                 })
               }),
-              goal && /* @__PURE__ */ jsx_runtime18.jsx("div", {
+              goal && /* @__PURE__ */ jsx_runtime16.jsx("div", {
                 role: "tabpanel",
                 "aria-label": "Goal",
                 hidden: shownRequestTab !== "goal",
-                children: goalDetail || /* @__PURE__ */ jsx_runtime18.jsxs("p", {
+                children: goalDetail || /* @__PURE__ */ jsx_runtime16.jsxs("p", {
                   className: "cf-cli-goal",
                   children: [
                     goal.objective,
                     " ",
-                    /* @__PURE__ */ jsx_runtime18.jsx("small", {
+                    /* @__PURE__ */ jsx_runtime16.jsx("small", {
                       children: goal.phase
                     })
                   ]
@@ -35391,7 +34745,7 @@ window.__ModuleLoader__.load({
               })
             ]
           }),
-          /* @__PURE__ */ jsx_runtime18.jsxs("div", {
+          /* @__PURE__ */ jsx_runtime16.jsxs("div", {
             ref: scroller,
             className: "cf-cli-trajectory",
             "aria-label": "Coder activity",
@@ -35400,33 +34754,33 @@ window.__ModuleLoader__.load({
               follow.current = node.scrollHeight - node.scrollTop - node.clientHeight < 40;
             },
             children: [
-              !activity.length && /* @__PURE__ */ jsx_runtime18.jsx("p", {
+              !activity.length && /* @__PURE__ */ jsx_runtime16.jsx("p", {
                 className: "cf-cli-empty",
                 children: live?.available ? "No command has run in this session yet." : "No coder activity is connected to this view."
               }),
               activity.map((row) => {
                 if (row.message) {
                   const message = row.message;
-                  return /* @__PURE__ */ jsx_runtime18.jsxs("article", {
+                  return /* @__PURE__ */ jsx_runtime16.jsxs("article", {
                     className: "cf-cli-message is-" + message.kind,
                     children: [
-                      (message.at || message.streaming || message.source) && /* @__PURE__ */ jsx_runtime18.jsxs("header", {
+                      (message.at || message.streaming || row.showSource) && /* @__PURE__ */ jsx_runtime16.jsxs("header", {
                         children: [
-                          message.source && /* @__PURE__ */ jsx_runtime18.jsx("span", {
+                          row.showSource && /* @__PURE__ */ jsx_runtime16.jsx("span", {
                             children: message.source
                           }),
-                          message.at && /* @__PURE__ */ jsx_runtime18.jsx("small", {
+                          message.at && /* @__PURE__ */ jsx_runtime16.jsx("small", {
                             children: time(message.at)
                           }),
-                          message.streaming && /* @__PURE__ */ jsx_runtime18.jsx("small", {
+                          message.streaming && /* @__PURE__ */ jsx_runtime16.jsx("small", {
                             children: "streaming"
                           })
                         ]
                       }),
-                      message.title && /* @__PURE__ */ jsx_runtime18.jsx("h4", {
+                      message.title && /* @__PURE__ */ jsx_runtime16.jsx("h4", {
                         children: message.title
                       }),
-                      message.text && /* @__PURE__ */ jsx_runtime18.jsx(MessageBody, {
+                      message.text && /* @__PURE__ */ jsx_runtime16.jsx(MessageBody, {
                         text: message.text
                       })
                     ]
@@ -35440,60 +34794,64 @@ window.__ModuleLoader__.load({
                 const duration = elapsed === null ? null : elapsed < 1000 ? elapsed + " ms" : (elapsed / 1000).toFixed(1) + " s";
                 const status = command.state === "running" ? "Running" : command.state === "failed" ? "Failed" : "Complete";
                 const ended = time(command.endedAt);
-                return /* @__PURE__ */ jsx_runtime18.jsxs("details", {
-                  className: "cf-cli-command is-" + command.state + " tool-" + toolActivityKind(command.name),
-                  open: command.state === "failed",
+                return /* @__PURE__ */ jsx_runtime16.jsxs(import_react18.Fragment, {
                   children: [
-                    /* @__PURE__ */ jsx_runtime18.jsxs("summary", {
+                    row.showSource && /* @__PURE__ */ jsx_runtime16.jsx("div", {
+                      className: "cf-cli-source",
+                      children: command.source
+                    }),
+                    /* @__PURE__ */ jsx_runtime16.jsxs("details", {
+                      className: "cf-cli-command is-" + command.state + " tool-" + toolActivityKind(command.name),
+                      open: command.state === "failed",
                       children: [
-                        /* @__PURE__ */ jsx_runtime18.jsx("span", {
-                          className: "cf-cli-command-name",
-                          children: toolTitle(command.name)
-                        }),
-                        openFile ? /* @__PURE__ */ jsx_runtime18.jsx("button", {
-                          type: "button",
-                          className: "cf-cli-command-summary cf-cli-file",
-                          title: file || undefined,
-                          onClick: (event) => {
-                            event.preventDefault();
-                            openFile();
-                          },
-                          children: description
-                        }) : /* @__PURE__ */ jsx_runtime18.jsx("span", {
-                          className: "cf-cli-command-summary",
-                          title: file || description,
-                          children: description
-                        }),
-                        command.source && /* @__PURE__ */ jsx_runtime18.jsx("small", {
-                          className: "cf-cli-source",
-                          children: command.source
-                        }),
-                        /* @__PURE__ */ jsx_runtime18.jsxs("small", {
-                          title: [status, ended, duration].filter(Boolean).join(" · "),
+                        /* @__PURE__ */ jsx_runtime16.jsxs("summary", {
                           children: [
-                            command.state === "failed" && duration ? "Failed · " : "",
-                            duration || status
+                            /* @__PURE__ */ jsx_runtime16.jsx("span", {
+                              className: "cf-cli-command-name",
+                              children: toolTitle(command.name)
+                            }),
+                            openFile ? /* @__PURE__ */ jsx_runtime16.jsx("button", {
+                              type: "button",
+                              className: "cf-cli-command-summary cf-cli-file",
+                              title: file || undefined,
+                              onClick: (event) => {
+                                event.preventDefault();
+                                openFile();
+                              },
+                              children: description
+                            }) : /* @__PURE__ */ jsx_runtime16.jsx("span", {
+                              className: "cf-cli-command-summary",
+                              title: file || description,
+                              children: description
+                            }),
+                            /* @__PURE__ */ jsx_runtime16.jsxs("small", {
+                              title: [status, ended, duration].filter(Boolean).join(" · "),
+                              children: [
+                                command.state === "failed" && duration ? "Failed · " : "",
+                                duration || status
+                              ]
+                            })
                           ]
+                        }),
+                        command.command && /* @__PURE__ */ jsx_runtime16.jsx("pre", {
+                          className: "cf-cli-command-input",
+                          "aria-label": "Tool arguments",
+                          children: /* @__PURE__ */ jsx_runtime16.jsx(CommandText, {
+                            command: command.command
+                          })
+                        }),
+                        !command.command && command.files?.length === 1 && /* @__PURE__ */ jsx_runtime16.jsx("p", {
+                          className: "cf-cli-command-detail",
+                          children: command.files[0]
+                        }),
+                        command.detail && /* @__PURE__ */ jsx_runtime16.jsx("p", {
+                          className: "cf-cli-command-detail",
+                          children: command.detail
+                        }),
+                        command.output && /* @__PURE__ */ jsx_runtime16.jsx("pre", {
+                          children: command.output
                         })
                       ]
-                    }),
-                    command.command && /* @__PURE__ */ jsx_runtime18.jsx("pre", {
-                      className: "cf-cli-command-input",
-                      "aria-label": "Tool arguments",
-                      children: /* @__PURE__ */ jsx_runtime18.jsx(CommandText, {
-                        command: command.command
-                      })
-                    }),
-                    !command.command && command.files?.length === 1 && /* @__PURE__ */ jsx_runtime18.jsx("p", {
-                      className: "cf-cli-command-detail",
-                      children: command.files[0]
-                    }),
-                    command.detail && /* @__PURE__ */ jsx_runtime18.jsx("p", {
-                      className: "cf-cli-command-detail",
-                      children: command.detail
-                    }),
-                    command.output && /* @__PURE__ */ jsx_runtime18.jsx("pre", {
-                      children: command.output
                     })
                   ]
                 }, row.key);
@@ -35505,7 +34863,7 @@ window.__ModuleLoader__.load({
     }
     
     // src/codeforest/FileContext.tsx
-    var jsx_runtime19 = require("react/jsx-runtime");
+    var jsx_runtime17 = require("react/jsx-runtime");
     function FileContext({ node, graph, bundle, rail, onSelectNode, onSelectEntity }) {
       const entities = node.entities || [];
       const relations = node.relationships || [];
@@ -35515,96 +34873,96 @@ window.__ModuleLoader__.load({
       const tests = bundle.tests.filter((test) => test.file === node.file || test.linkedFiles?.includes(node.file || ""));
       const methods = [...new Set(facts.flatMap((file) => file.tests.map((test) => test.name)))];
       const nameOf = (id) => graph.nodes.find((item) => item.id === id)?.name || id.replace(/^file:/, "");
-      return /* @__PURE__ */ jsx_runtime19.jsxs("section", {
+      return /* @__PURE__ */ jsx_runtime17.jsxs("section", {
         className: "cf-file-context",
         "aria-label": "Selected file context",
         "data-testid": "codeforest-file-context",
         children: [
-          /* @__PURE__ */ jsx_runtime19.jsxs("div", {
+          /* @__PURE__ */ jsx_runtime17.jsxs("div", {
             className: "cf-context-group",
             children: [
-              /* @__PURE__ */ jsx_runtime19.jsx("h3", {
+              /* @__PURE__ */ jsx_runtime17.jsx("h3", {
                 children: "Entity / Category membership"
               }),
-              entities.length ? entities.map((name, index) => /* @__PURE__ */ jsx_runtime19.jsxs("div", {
+              entities.length ? entities.map((name, index) => /* @__PURE__ */ jsx_runtime17.jsxs("div", {
                 className: "cf-context-row",
                 children: [
-                  /* @__PURE__ */ jsx_runtime19.jsx("button", {
+                  /* @__PURE__ */ jsx_runtime17.jsx("button", {
                     type: "button",
                     className: "cf-context-chip",
                     onClick: () => onSelectEntity(name),
                     children: name
                   }),
-                  /* @__PURE__ */ jsx_runtime19.jsx("span", {
+                  /* @__PURE__ */ jsx_runtime17.jsx("span", {
                     children: relations.find((item) => item.entity === name)?.relationship || relations[index]?.relationship || node.relationship || ""
                   })
                 ]
-              }, name)) : /* @__PURE__ */ jsx_runtime19.jsx("small", {
+              }, name)) : /* @__PURE__ */ jsx_runtime17.jsx("small", {
                 children: "No authored Entity membership."
               })
             ]
           }),
-          /* @__PURE__ */ jsx_runtime19.jsxs("div", {
+          /* @__PURE__ */ jsx_runtime17.jsxs("div", {
             className: "cf-context-group",
             children: [
-              /* @__PURE__ */ jsx_runtime19.jsx("h3", {
+              /* @__PURE__ */ jsx_runtime17.jsx("h3", {
                 children: "Imports & exports"
               }),
               imports.length ? imports.map((link) => {
                 const outgoing = link.source === node.id;
                 const other = outgoing ? link.target : link.source;
-                return /* @__PURE__ */ jsx_runtime19.jsxs("button", {
+                return /* @__PURE__ */ jsx_runtime17.jsxs("button", {
                   type: "button",
                   className: "cf-context-arrow",
                   onClick: () => onSelectNode(other),
                   children: [
-                    /* @__PURE__ */ jsx_runtime19.jsx("b", {
+                    /* @__PURE__ */ jsx_runtime17.jsx("b", {
                       children: outgoing ? "imports →" : "imported by ←"
                     }),
                     " ",
                     nameOf(other),
-                    /* @__PURE__ */ jsx_runtime19.jsx("small", {
+                    /* @__PURE__ */ jsx_runtime17.jsx("small", {
                       children: link.evidence?.[0] || link.hover_label
                     })
                   ]
                 }, link.id);
-              }) : /* @__PURE__ */ jsx_runtime19.jsx("small", {
+              }) : /* @__PURE__ */ jsx_runtime17.jsx("small", {
                 children: "No verified source import is recorded for this file yet."
               }),
-              exports2.length > 0 && /* @__PURE__ */ jsx_runtime19.jsxs("div", {
+              exports2.length > 0 && /* @__PURE__ */ jsx_runtime17.jsxs("div", {
                 className: "cf-context-exports",
                 children: [
-                  /* @__PURE__ */ jsx_runtime19.jsx("b", {
+                  /* @__PURE__ */ jsx_runtime17.jsx("b", {
                     children: "exports:"
                   }),
                   " ",
-                  exports2.map((name) => /* @__PURE__ */ jsx_runtime19.jsx("code", {
+                  exports2.map((name) => /* @__PURE__ */ jsx_runtime17.jsx("code", {
                     children: name
                   }, name))
                 ]
               })
             ]
           }),
-          /* @__PURE__ */ jsx_runtime19.jsxs("div", {
+          /* @__PURE__ */ jsx_runtime17.jsxs("div", {
             className: "cf-context-group",
             children: [
-              /* @__PURE__ */ jsx_runtime19.jsx("h3", {
+              /* @__PURE__ */ jsx_runtime17.jsx("h3", {
                 children: "Related tests"
               }),
-              tests.length ? tests.map((test) => /* @__PURE__ */ jsx_runtime19.jsxs("div", {
+              tests.length ? tests.map((test) => /* @__PURE__ */ jsx_runtime17.jsxs("div", {
                 className: "cf-context-test",
                 children: [
-                  /* @__PURE__ */ jsx_runtime19.jsx("button", {
+                  /* @__PURE__ */ jsx_runtime17.jsx("button", {
                     type: "button",
                     className: "cf-context-chip",
                     onClick: () => onSelectNode(testNodeId(test.file)),
                     children: test.file.split("/").at(-1)
                   }),
-                  test.file === node.file && methods.length > 0 && /* @__PURE__ */ jsx_runtime19.jsx("small", {
+                  test.file === node.file && methods.length > 0 && /* @__PURE__ */ jsx_runtime17.jsx("small", {
                     children: methods.join(" · ")
                   })
                 ]
-              }, test.file)) : /* @__PURE__ */ jsx_runtime19.jsx("small", {
+              }, test.file)) : /* @__PURE__ */ jsx_runtime17.jsx("small", {
                 children: "No test file is associated with this file yet."
               })
             ]
@@ -35614,7 +34972,7 @@ window.__ModuleLoader__.load({
     }
     
     // src/codeforest/CodeForestApp.tsx
-    var jsx_runtime20 = require("react/jsx-runtime");
+    var jsx_runtime18 = require("react/jsx-runtime");
     var empty3 = new Set;
     function changed(current, values, action) {
       const next = new Set(action === "replace" ? [] : current);
@@ -35653,7 +35011,7 @@ window.__ModuleLoader__.load({
       return { available: true, commands: activeCommands, messages: [...messages.values()], active: activeCommands.filter((command) => command.state === "running").length };
     }
     function CodeForestApp(context = {}) {
-      const [folder, setFolder] = import_react21.useState("");
+      const [folder, setFolder] = import_react19.useState("");
       function switchFolder(root) {
         if (context.onRepositoryChange) {
           context.onRepositoryChange(root);
@@ -35668,39 +35026,38 @@ window.__ModuleLoader__.load({
         bindWorkspace(root);
         setFolder(root);
       }
-      return /* @__PURE__ */ jsx_runtime20.jsx(Repository, {
+      return /* @__PURE__ */ jsx_runtime18.jsx(Repository, {
         switchFolder,
         ...context
       }, folder);
     }
-    function Repository({ switchFolder, sessionId, sessionTitle, nativeGoal, nativeTodos, liveWork, film, hostRevision }) {
+    function Repository({ switchFolder, sessionId, sessionTitle, liveWork, film, hostRevision }) {
       const host = workspaceHost();
-      const initialized = import_react21.useRef(false);
-      const [repo, setRepo] = import_react21.useState(null);
-      const [inventory, setInventory] = import_react21.useState(null);
-      const [native, setNative] = import_react21.useState(null);
-      const nativeFilterDefaults = import_react21.useRef({ types: false, relations: false });
-      const [index, setIndex] = import_react21.useState(null);
-      const [problem, setProblem] = import_react21.useState(""), [indexError, setIndexError] = import_react21.useState("");
-      const [busy, setBusy] = import_react21.useState(false);
-      const [loading, setLoading] = import_react21.useState("Checking index…");
-      const [request, setRequest] = import_react21.useState({ revision: 0, full: false });
-      const [open, setOpen] = import_react21.useState(() => {
+      const initialized = import_react19.useRef(false);
+      const [repo, setRepo] = import_react19.useState(null);
+      const [inventory, setInventory] = import_react19.useState(null);
+      const [native, setNative] = import_react19.useState(null);
+      const nativeFilterDefaults = import_react19.useRef({ types: false, relations: false });
+      const [problem, setProblem] = import_react19.useState(""), [indexError, setIndexError] = import_react19.useState("");
+      const [busy, setBusy] = import_react19.useState(false);
+      const [loading, setLoading] = import_react19.useState("Checking index…");
+      const [revision, setRevision] = import_react19.useState(0);
+      const [open, setOpen] = import_react19.useState(() => {
         try {
           return localStorage.getItem("codeforest.inspector.open.v1") !== "false";
         } catch {
           return true;
         }
       });
-      const buffers = import_react21.useRef(new Map).current;
-      const [drafts, setDrafts] = import_react21.useState([]);
-      const [wide, setWide] = import_react21.useState(false);
-      const [reading, read] = import_react21.useState("");
-      const [fileView, setFileView] = import_react21.useState("node");
-      const [editing, edit] = import_react21.useState("");
+      const buffers = import_react19.useRef(new Map).current;
+      const [drafts, setDrafts] = import_react19.useState([]);
+      const [wide, setWide] = import_react19.useState(false);
+      const [reading, read] = import_react19.useState("");
+      const [fileView, setFileView] = import_react19.useState("node");
+      const [editing, edit] = import_react19.useState("");
       const sortBy = "Entity";
       const colorBy = "Language";
-      const savedEye = import_react21.useRef(null);
+      const savedEye = import_react19.useRef(null);
       const beginEdit = (file) => {
         savedEye.current = pose.current;
         setFileView("source");
@@ -35716,8 +35073,8 @@ window.__ModuleLoader__.load({
         if (savedEye.current)
           setCamera({ id: ++seq.current, kind: "restore", frame: savedEye.current });
       };
-      const [definition, setDefinition] = import_react21.useState(null);
-      import_react21.useEffect(() => {
+      const [definition, setDefinition] = import_react19.useState(null);
+      import_react19.useEffect(() => {
         const leave = (event) => {
           if ([...buffers.values()].some((b) => b.dirty)) {
             event.preventDefault();
@@ -35732,56 +35089,54 @@ window.__ModuleLoader__.load({
           buffers.clear();
         };
       }, [buffers]);
-      import_react21.useEffect(() => {
+      import_react19.useEffect(() => {
         if (!open)
           setWide(false);
       }, [open]);
-      const [tab, setTab] = import_react21.useState("Context");
-      const [reviewMode, setReviewMode] = import_react21.useState("changes");
+      const [tab, setTab] = import_react19.useState("Context");
+      const [reviewMode, setReviewMode] = import_react19.useState("changes");
       const [appearance, change] = useCodeForestPrefs();
-      const [curated, setCurated] = import_react21.useState(true), [remaining, setRemaining] = import_react21.useState(false);
-      const [showEntities, setShowEntities] = import_react21.useState(true), [showEdges, setShowEdges] = import_react21.useState(true);
-      const [filterEntities, setFilterEntities] = import_react21.useState(false);
-      const [selected, setSelected] = import_react21.useState(new Set);
-      const [hideTypes, setHideTypes] = import_react21.useState(new Set);
-      const [hideExtensions, setHideExtensions] = import_react21.useState(new Set);
-      const [hideLinks, setHideLinks] = import_react21.useState(new Set(["Text overlap"]));
-      const [reviewId, setReviewId] = import_react21.useState(0);
-      const [plan, setPlan] = import_react21.useState(null);
-      const [baseline, setBaseline] = import_react21.useState("HEAD");
-      const manualBaseline = import_react21.useRef("");
-      const appliedFrozenBaseline = import_react21.useRef("");
-      const [checked, setChecked] = import_react21.useState(new Set);
-      const [tests, setTests] = import_react21.useState({});
-      const [reviewFlags, setReviewFlags] = import_react21.useState(new Set);
-      const [nodeId, setNodeId] = import_react21.useState(null), [linkId, setLinkId] = import_react21.useState(null);
-      const [symbol, setSymbol] = import_react21.useState(null);
-      const [camera, setCamera] = import_react21.useState(null);
-      const [pan, setPan] = import_react21.useState(false);
-      const [removed, setRemoved] = import_react21.useState([]);
-      const [freeze, setFreeze] = import_react21.useState(false), [follow, setFollow] = import_react21.useState(true);
-      const [mode, setMode] = import_react21.useState("All");
-      const [structure, setStructure] = import_react21.useState(false);
-      const [detailScope, setDetailScope] = import_react21.useState("Selected file");
-      const [types, setTypes] = import_react21.useState(new Set);
-      const [relationTypes, setRelationTypes] = import_react21.useState(new Set);
-      const [selectionHydrated, setSelectionHydrated] = import_react21.useState(false);
-      const pendingSharedScope = import_react21.useRef(null);
-      const [density, setDensity] = import_react21.useState(12);
-      const [proposalLabels, setProposalLabels] = import_react21.useState(true);
-      const [lastFocus, setLastFocus] = import_react21.useState(null);
-      const [extra, setExtra] = import_react21.useState(empty3);
-      const [structuralEdge, setStructuralEdge] = import_react21.useState("");
-      const [trail, setTrail] = import_react21.useState([]);
-      const [ahead, setAhead] = import_react21.useState([]);
-      const [filters, setFilters] = import_react21.useState(initialFilters);
-      const [group, setGroup] = import_react21.useState("selected");
-      const [anchors, setAnchors] = import_react21.useState([]);
-      const [scanScope, setScanScope] = import_react21.useState("changed");
-      const [checkImpact, setCheckImpact] = import_react21.useState(false);
-      const [autoFailure, setAutoFailure] = import_react21.useState(false);
-      const centerFile = import_react21.useRef(null);
-      const compass = import_react21.useRef(null), pose = import_react21.useRef(null);
+      const [curated, setCurated] = import_react19.useState(true), [remaining, setRemaining] = import_react19.useState(false);
+      const [showEntities, setShowEntities] = import_react19.useState(true), [showEdges, setShowEdges] = import_react19.useState(true);
+      const [filterEntities, setFilterEntities] = import_react19.useState(false);
+      const [selected, setSelected] = import_react19.useState(new Set);
+      const [hideTypes, setHideTypes] = import_react19.useState(new Set);
+      const [hideExtensions, setHideExtensions] = import_react19.useState(new Set);
+      const [hideLinks, setHideLinks] = import_react19.useState(new Set(["Text overlap"]));
+      const [reviewId, setReviewId] = import_react19.useState(0);
+      const [plan, setPlan] = import_react19.useState(null);
+      const [baseline, setBaseline] = import_react19.useState("HEAD");
+      const [checked, setChecked] = import_react19.useState(new Set);
+      const [tests, setTests] = import_react19.useState({});
+      const [reviewFlags, setReviewFlags] = import_react19.useState(new Set);
+      const [nodeId, setNodeId] = import_react19.useState(null), [linkId, setLinkId] = import_react19.useState(null);
+      const [symbol, setSymbol] = import_react19.useState(null);
+      const [camera, setCamera] = import_react19.useState(null);
+      const [pan, setPan] = import_react19.useState(false);
+      const [removed, setRemoved] = import_react19.useState([]);
+      const [freeze, setFreeze] = import_react19.useState(false), [follow, setFollow] = import_react19.useState(true);
+      const [mode, setMode] = import_react19.useState("All");
+      const [structure, setStructure] = import_react19.useState(false);
+      const [detailScope, setDetailScope] = import_react19.useState("Selected file");
+      const [types, setTypes] = import_react19.useState(new Set);
+      const [relationTypes, setRelationTypes] = import_react19.useState(new Set);
+      const [selectionHydrated, setSelectionHydrated] = import_react19.useState(false);
+      const pendingSharedScope = import_react19.useRef(null);
+      const [density, setDensity] = import_react19.useState(12);
+      const [proposalLabels, setProposalLabels] = import_react19.useState(true);
+      const [lastFocus, setLastFocus] = import_react19.useState(null);
+      const [extra, setExtra] = import_react19.useState(empty3);
+      const [structuralEdge, setStructuralEdge] = import_react19.useState("");
+      const [trail, setTrail] = import_react19.useState([]);
+      const [ahead, setAhead] = import_react19.useState([]);
+      const [filters, setFilters] = import_react19.useState(initialFilters);
+      const [group, setGroup] = import_react19.useState("selected");
+      const [anchors, setAnchors] = import_react19.useState([]);
+      const [scanScope, setScanScope] = import_react19.useState("changed");
+      const [checkImpact, setCheckImpact] = import_react19.useState(false);
+      const [autoFailure, setAutoFailure] = import_react19.useState(false);
+      const centerFile = import_react19.useRef(null);
+      const compass = import_react19.useRef(null), pose = import_react19.useRef(null);
       const snapshot = (eye = pose.current) => ({
         pose: eye,
         nodeId,
@@ -35806,7 +35161,7 @@ window.__ModuleLoader__.load({
         setTrail((v) => [...v.slice(-39), entry]);
         setAhead([]);
       }
-      const seq = import_react21.useRef(0);
+      const seq = import_react19.useRef(0);
       const focus = (kind, file) => setCamera({ kind, id: ++seq.current, file });
       const root = repo?.root;
       const selectionKey = root ? `codeforest.selection.v1:${root}` : "";
@@ -35821,7 +35176,7 @@ window.__ModuleLoader__.load({
         setTypes(new Set(scope.types));
         setRelationTypes(new Set(scope.relations));
       }
-      import_react21.useEffect(() => {
+      import_react19.useEffect(() => {
         if (selectionHydrated || !root || !inventory)
           return;
         const availableTypes = [...new Set((native?.nodes || []).map((node) => node.label).filter((label) => label !== "File"))];
@@ -35857,14 +35212,14 @@ window.__ModuleLoader__.load({
         setRelationTypes(new Set(savedRelations));
         setSelectionHydrated(true);
       }, [root, inventory, native, selectionKey, selectionHydrated]);
-      import_react21.useEffect(() => {
+      import_react19.useEffect(() => {
         if (!root || !selectionHydrated)
           return;
         try {
           localStorage.setItem(selectionKey, JSON.stringify({ entities: [...selected], hiddenExtensions: [...hideExtensions], types: [...types], relations: [...relationTypes] }));
         } catch {}
       }, [root, selectionKey, selectionHydrated, selected, hideExtensions, types, relationTypes]);
-      import_react21.useEffect(() => {
+      import_react19.useEffect(() => {
         let live = true;
         resolveStartupRepository().then((info) => {
           if (!live)
@@ -35880,16 +35235,16 @@ window.__ModuleLoader__.load({
           live = false;
         };
       }, []);
-      import_react21.useEffect(() => {
+      import_react19.useEffect(() => {
         try {
           localStorage.setItem("codeforest.inspector.open.v1", String(open));
         } catch {}
       }, [open]);
-      import_react21.useEffect(() => {
+      import_react19.useEffect(() => {
         if (!root)
           return;
         let live = true;
-        const refresh = request.revision ? "?refresh=1" : "";
+        const refresh = revision ? "?refresh=1" : "";
         const inventoryRead = () => apiGet("/api/codeforest/graph" + refresh).then((data) => {
           if (!live || data.repo !== root)
             return;
@@ -35903,68 +35258,47 @@ window.__ModuleLoader__.load({
           }
           setInventory(data);
           setProblem("");
-          if (!request.revision)
-            setIndexError(data.indexAvailable === false ? "No Code Based Memory index for this folder. Use Index repository in Settings." : "Code Based Memory structure not loaded. Use Refresh repository in Settings.");
+          setIndexError(data.indexAvailable === false ? "No CBM index for this folder. Initialize it with CBM." : "");
         }).catch((e) => {
           if (live)
             setProblem(e.message);
         });
         inventoryRead();
-        if (!request.revision)
-          return () => {
-            live = false;
-          };
-        async function readIndex() {
-          setBusy(true);
+        setBusy(true);
+        setLoading("Loading graph relationships…");
+        const query = new URLSearchParams;
+        if (revision)
+          query.set("refresh", "1");
+        if (appearance.nodeBudget)
+          query.set("maxNodes", String(appearance.nodeBudget));
+        apiGet("/api/codeforest/codegraph-layout" + (query.size ? "?" + query.toString() : "")).then((data) => {
+          if (!live || data.repo !== root)
+            return;
+          if (nativeFilterDefaults.current.types)
+            setTypes(new Set(data.nodes.map((node) => node.label).filter((label) => label !== "File")));
+          if (nativeFilterDefaults.current.relations)
+            setRelationTypes(new Set(data.edges.map((edge) => edge.type)));
+          nativeFilterDefaults.current = { types: false, relations: false };
+          setNative(data);
           setIndexError("");
-          setLoading(request.full ? "Rebuilding index…" : "Checking index…");
-          try {
-            if (!host && request.full) {
-              const r = await fetch(apiUrl("/api/codeforest/index"), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ full: request.full }) });
-              const info = await r.json();
-              if (!live)
-                return;
-              if (!r.ok || info.status !== "ready")
-                throw new Error(info.error || "Index " + info.status);
-              setIndex(info);
-              await inventoryRead();
-            }
-            setLoading("Loading graph relationships…");
-            const layoutQuery = new URLSearchParams;
-            if (request.full)
-              layoutQuery.set("refresh", "1");
-            if (appearance.nodeBudget)
-              layoutQuery.set("maxNodes", String(appearance.nodeBudget));
-            const data = await apiGet("/api/codeforest/codegraph-layout" + (layoutQuery.size ? "?" + layoutQuery.toString() : ""));
-            if (!live || data.repo !== root)
-              return;
-            if (nativeFilterDefaults.current.types)
-              setTypes(new Set(data.nodes.map((node) => node.label).filter((label) => label !== "File")));
-            if (nativeFilterDefaults.current.relations)
-              setRelationTypes(new Set(data.edges.map((edge) => edge.type)));
-            nativeFilterDefaults.current = { types: false, relations: false };
-            setNative(data);
-            setIndexError("");
-          } catch (e) {
-            if (live)
-              setIndexError(e.message);
-          } finally {
-            if (live)
-              setBusy(false);
-          }
-        }
-        readIndex();
+        }).catch((error) => {
+          if (live)
+            setIndexError(error.message);
+        }).finally(() => {
+          if (live)
+            setBusy(false);
+        });
         return () => {
           live = false;
         };
-      }, [root, request, appearance.nodeBudget, host]);
-      const projection = import_react21.useMemo(() => inventory ? projectFiles(inventory, native, removed) : null, [inventory, native, removed]);
+      }, [root, revision, appearance.nodeBudget]);
+      const projection = import_react19.useMemo(() => inventory ? projectFiles(inventory, native, removed) : null, [inventory, native, removed]);
       const graph = projection?.graph || null;
       const node = projection?.byId.get(nodeId || "") || null;
       const link = graph?.links.find((l) => l.id === linkId) || null;
       const activeFile = node?.file;
-      const activeCodegraphNodes = import_react21.useMemo(() => activeFile && projection ? new Set((projection.byFile.get(activeFile) || []).map((n) => n.id)) : new Set, [activeFile, projection]);
-      const activeCodegraphEdgeStats = import_react21.useMemo(() => {
+      const activeCodegraphNodes = import_react19.useMemo(() => activeFile && projection ? new Set((projection.byFile.get(activeFile) || []).map((n) => n.id)) : new Set, [activeFile, projection]);
+      const activeCodegraphEdgeStats = import_react19.useMemo(() => {
         const types = new Map;
         let total = 0;
         if (native) {
@@ -35976,8 +35310,8 @@ window.__ModuleLoader__.load({
         }
         return { total, types: [...types].sort((left, right) => right[1] - left[1]) };
       }, [native, activeCodegraphNodes]);
-      const activeCodeGraphLinks = import_react21.useMemo(() => node && graph ? graph.links.filter((link) => link.source === node.id || link.target === node.id) : [], [node, graph]);
-      const activeCodegraphSymbols = import_react21.useMemo(() => activeFile && projection ? (projection.byFile.get(activeFile) || []).filter((item) => item.label !== "File") : [], [activeFile, projection]);
+      const activeCodeGraphLinks = import_react19.useMemo(() => node && graph ? graph.links.filter((link) => link.source === node.id || link.target === node.id) : [], [node, graph]);
+      const activeCodegraphSymbols = import_react19.useMemo(() => activeFile && projection ? (projection.byFile.get(activeFile) || []).filter((item) => item.label !== "File") : [], [activeFile, projection]);
       const activeFileBasename = activeFile?.split("/").at(-1) || "";
       const activeFileExtension = activeFileBasename.includes(".") ? "." + activeFileBasename.split(".").at(-1) : "";
       const proposedTests = Object.keys(tests).filter((f) => tests[f]);
@@ -35999,24 +35333,9 @@ window.__ModuleLoader__.load({
         ...types.size !== [...new Set(native?.nodes.map((item) => item.label).filter((label) => label !== "File") || [])].length ? { cbmNodeTypes: [...types] } : {},
         ...relationTypes.size !== [...new Set(native?.edges.map((edge) => edge.type) || [])].length ? { cbmRelations: [...relationTypes] } : {}
       };
-      const goalStorageKey = nativeGoal ? goalSelectionKey(sessionId || "local", nativeGoal.goal.id) : "";
-      const savedGoalScope = goalStorageKey ? readGoalSelection(goalStorageKey) : null;
-      const savedOrdinaryScope = !nativeGoal && root ? readGoalSelection(planSelectionKey(sessionId || "local", root)) : null;
-      const reviewPlan = import_react21.useMemo(() => savedGoalScope ? {
-        files: [...savedGoalScope.files],
-        tests: [...savedGoalScope.tests],
-        entities: [...savedGoalScope.entities],
-        startCommit: savedGoalScope.head || plan?.startCommit || "",
-        preexisting: plan?.preexisting ?? null
-      } : plan ?? (savedOrdinaryScope ? {
-        files: [...savedOrdinaryScope.files],
-        tests: [...savedOrdinaryScope.tests],
-        entities: [...savedOrdinaryScope.entities],
-        startCommit: savedOrdinaryScope.head || "HEAD",
-        preexisting: null
-      } : null), [savedGoalScope, savedOrdinaryScope, plan]);
-      const reviewFlagKey = root ? `codeforest.goal-flags.v1:${root}:${nativeGoal?.goal.id || "no-goal"}` : "";
-      import_react21.useEffect(() => {
+      const reviewPlan = plan;
+      const reviewFlagKey = root ? `codeforest.review-flags.v1:${root}` : "";
+      import_react19.useEffect(() => {
         const next = new Set;
         try {
           const raw = reviewFlagKey ? localStorage.getItem(reviewFlagKey) : null;
@@ -36266,7 +35585,7 @@ window.__ModuleLoader__.load({
           setOpen(true);
         }
       }
-      import_react21.useEffect(() => {
+      import_react19.useEffect(() => {
         if (!native || !follow || !lastFocus?.symbol)
           return;
         const match = native.nodes.find((n) => n.qualified_name === lastFocus.symbol);
@@ -36295,7 +35614,7 @@ window.__ModuleLoader__.load({
           setExtra((old) => new Set([...old, ...added.map((entry) => entry.file)]));
         setInventory((old) => old && { ...old, inventory: [...old.inventory.filter((entry) => !changed.has(entry.file)), ...entries] });
       }, hostRevision, applySharedScope);
-      import_react21.useEffect(() => {
+      import_react19.useEffect(() => {
         if (!root || !signals.connected || !liveWork?.available)
           return;
         const source = {
@@ -36312,80 +35631,7 @@ window.__ModuleLoader__.load({
         }, 120);
         return () => window.clearTimeout(timer);
       }, [root, signals.connected, signals.view, sessionId, sessionTitle, liveWork]);
-      const scopeCaptureGuard = import_react21.useRef("");
-      function captureScope() {
-        if (!root)
-          return;
-        const capturedAt = Date.now();
-        const scope = normalizeGoalSelection(selectionContext);
-        const head = signals.git?.head || "HEAD";
-        setPlan({ ...scope, startCommit: head, preexisting: signals.git?.entries?.map((entry) => entry.path) ?? null });
-        setBaseline(head);
-        try {
-          localStorage.setItem(planSelectionKey(sessionId || "local", root), JSON.stringify({
-            ...scope,
-            capturedAt,
-            repo: root,
-            ...signals.git?.branch ? { branch: signals.git.branch } : {},
-            head
-          }));
-        } catch {}
-      }
-      const workStarted = signals.observedActivity.size > 0 || signals.railEvents.length > 0 || signals.inspected.size > 0 || Object.keys(signals.states).length > 0;
-      import_react21.useEffect(() => {
-        if (!workStarted || !root || reviewPlan)
-          return;
-        const key = (sessionId || "local") + ":" + root;
-        if (scopeCaptureGuard.current === key)
-          return;
-        scopeCaptureGuard.current = key;
-        captureScope();
-      }, [workStarted, reviewPlan, root, sessionId]);
-      const railEdited = import_react21.useMemo(() => new Set(signals.railEvents.flatMap((event) => event.paths || [])), [signals.railEvents]);
-      const latestRail = signals.railEvents[0];
-      import_react21.useEffect(() => {
-        if (!latestRail || latestRail.phase === "error" || !latestRail.paths.length)
-          return;
-        setExtra((old) => {
-          const next = new Set(old);
-          let changed = false;
-          for (const file of latestRail.paths)
-            if (!next.has(file)) {
-              next.add(file);
-              changed = true;
-            }
-          return changed ? next : old;
-        });
-        setRemaining(true);
-        setCurated(true);
-        setShowEntities(true);
-        if (mode !== "All" && mode !== "Investigation")
-          setMode("All");
-      }, [latestRail?.id, latestRail?.phase]);
-      const connection = useCoder(signals.view, !host && signals.connected && !window.__CODEFOREST_API_BASE__ && tab === "Project");
-      const reviewAssignment = useReviewAssignment(root, tab === "Review" && !nodeId && !linkId && !structuralEdge);
-      const frozenReview = reviewAssignment && reviewAssignment.goal?.phase === "complete" && (!nativeGoal || nativeGoal.goal.id === reviewAssignment.goal.id && nativeGoal.goal.revision === reviewAssignment.goal.revision) ? reviewAssignment : null;
-      const frozenReviewKey = frozenReview ? `${frozenReview.id}:${frozenReview.goal?.revision || ""}` : "";
-      import_react21.useEffect(() => {
-        if (!frozenReviewKey) {
-          appliedFrozenBaseline.current = "";
-          return;
-        }
-        const baselineHead = frozenReview?.baseline?.head;
-        if (!frozenReviewKey || !baselineHead)
-          return;
-        if (manualBaseline.current === "pending") {
-          manualBaseline.current = frozenReviewKey;
-          appliedFrozenBaseline.current = frozenReviewKey;
-          return;
-        }
-        if (manualBaseline.current === frozenReviewKey || appliedFrozenBaseline.current === frozenReviewKey)
-          return;
-        appliedFrozenBaseline.current = frozenReviewKey;
-        setBaseline(baselineHead);
-      }, [frozenReviewKey, frozenReview?.baseline?.head]);
       function selectBaseline(value) {
-        manualBaseline.current = frozenReviewKey || "pending";
         setBaseline(value);
       }
       function resetSelection() {
@@ -36395,15 +35641,14 @@ window.__ModuleLoader__.load({
         setTypes(new Set(native?.nodes.map((node) => node.label).filter((label) => label !== "File") || []));
         setRelationTypes(new Set(native?.edges.map((edge) => edge.type) || []));
       }
-      const recordedStates = import_react21.useMemo(() => recordedTestStatuses(frozenReview?.verification), [frozenReview?.verification]);
-      const reviewStates = import_react21.useMemo(() => ({ ...recordedStates, ...signals.states }), [recordedStates, signals.states]);
-      import_react21.useEffect(() => {
-        if (reviewPlan?.startCommit && !frozenReviewKey && manualBaseline.current !== "pending")
+      const reviewStates = signals.states;
+      import_react19.useEffect(() => {
+        if (reviewPlan?.startCommit)
           setBaseline(reviewPlan.startCommit);
-      }, [reviewPlan?.startCommit, frozenReviewKey]);
-      const hostWork = import_react21.useMemo(() => combineWork(liveWork, signals.activity), [liveWork, signals.activity]);
+      }, [reviewPlan?.startCommit]);
+      const hostWork = import_react19.useMemo(() => combineWork(liveWork, signals.activity), [liveWork, signals.activity]);
       const observedRequest = (hostWork?.messages || []).find((message) => message.kind === "user");
-      const originalRequestText = nativeGoal?.goal.objective || observedRequest?.text || "";
+      const originalRequestText = observedRequest?.text || "";
       function workFile(value) {
         const prefix = (root || "").replaceAll("\\", "/") + "/";
         const path = value.replaceAll("\\", "/");
@@ -36422,7 +35667,7 @@ window.__ModuleLoader__.load({
           return value ? [value] : [];
         }), ...safeObserved.edits])]
       };
-      const activeWork = import_react21.useMemo(() => {
+      const activeWork = import_react19.useMemo(() => {
         if (!hostWork?.available || !root)
           return [];
         const now = Date.now();
@@ -36436,8 +35681,8 @@ window.__ModuleLoader__.load({
           return files.length ? [{ ...entry, files }] : [];
         });
       }, [hostWork, projection, root]);
-      const [workClock, setWorkClock] = import_react21.useState(0);
-      import_react21.useEffect(() => {
+      const [workClock, setWorkClock] = import_react19.useState(0);
+      import_react19.useEffect(() => {
         const next = Math.min(...activeWork.flatMap((entry) => entry.endedAt && entry.endedAt + 5000 > workClock ? [entry.endedAt + 5000] : []));
         if (!Number.isFinite(next))
           return;
@@ -36461,16 +35706,16 @@ window.__ModuleLoader__.load({
       const activityEdits = new Set(currentWork.filter((entry) => entry.fileEffect === "edit" && entry.state === "running").flatMap((entry) => entry.files));
       const activityReads = new Set(currentWork.filter((entry) => entry.fileEffect === "read" && entry.state === "running").flatMap((entry) => entry.files));
       const activityWritten = new Set(currentWork.filter((entry) => entry.fileEffect === "edit" && entry.state === "complete").flatMap((entry) => entry.files));
-      const newFiles = import_react21.useMemo(() => new Set((signals.git?.entries || []).filter((entry) => entry.untracked && !entry.deleted).map((entry) => entry.path)), [signals.git]);
+      const newFiles = import_react19.useMemo(() => new Set((signals.git?.entries || []).filter((entry) => entry.untracked && !entry.deleted).map((entry) => entry.path)), [signals.git]);
       const comparison = useComparison(signals.git, baseline);
-      const result = import_react21.useMemo(() => compareFiles(reviewPlan, comparison.status?.entries || []), [reviewPlan, comparison.status]);
-      import_react21.useEffect(() => {
+      const result = import_react19.useMemo(() => compareFiles(reviewPlan, comparison.status?.entries || []), [reviewPlan, comparison.status]);
+      import_react19.useEffect(() => {
         if (!comparison.status)
           return;
         const missing = comparison.status.entries.filter((e) => e.deleted || !inventory?.inventory.some((n) => n.file === e.path));
         setRemoved((old) => old.length === missing.length && old.every((e, j) => e.path === missing[j].path) ? old : missing);
       }, [comparison.status, inventory]);
-      import_react21.useEffect(() => {
+      import_react19.useEffect(() => {
         if (!root || signals.inventoryRevision === 0)
           return;
         let current = true;
@@ -36490,9 +35735,9 @@ window.__ModuleLoader__.load({
           clearTimeout(timer);
         };
       }, [root, signals.inventoryRevision]);
-      const edits = import_react21.useMemo(() => new Set(result.changed), [result]);
-      const outOfScope = import_react21.useMemo(() => [...result.unexpected], [result]);
-      const tabLens = import_react21.useMemo(() => {
+      const edits = import_react19.useMemo(() => new Set(result.changed), [result]);
+      const outOfScope = import_react19.useMemo(() => [...result.unexpected], [result]);
+      const tabLens = import_react19.useMemo(() => {
         if (!graph || nodeId || linkId || structuralEdge)
           return null;
         const files = new Set;
@@ -36529,8 +35774,8 @@ window.__ModuleLoader__.load({
         }
         return null;
       }, [graph, tab, nodeId, linkId, structuralEdge, activeWork, signals.observedActivity, signals.fresh, edits, result, signals.states]);
-      const verification = import_react21.useMemo(() => graph ? buildVerificationProjection(graph, signals.states, signals.items) : null, [graph, signals.states, signals.items]);
-      const eligible = import_react21.useMemo(() => {
+      const verification = import_react19.useMemo(() => graph ? buildVerificationProjection(graph, signals.states, signals.items) : null, [graph, signals.states, signals.items]);
+      const eligible = import_react19.useMemo(() => {
         if (!graph)
           return { nodes: [], links: [] };
         const nodes = graph.nodes.filter((n) => {
@@ -36555,8 +35800,6 @@ window.__ModuleLoader__.load({
           }
           if (hideTypes.has(n.fileType))
             return false;
-          if (n.file && railEdited.has(n.file))
-            return true;
           if (mode === "Investigation")
             return extra.has(file);
           if (mode === "Checked")
@@ -36590,14 +35833,13 @@ window.__ModuleLoader__.load({
         showEntities,
         hideLinks,
         mode,
-        railEdited,
         mode === "Checked" || mode === "Unchanged" || mode === "Unchecked changes" ? checked : null,
         ["Changed", "Unchecked changes", "Unchanged"].includes(mode) ? edits : null,
         mode === "Failed" ? verification : null
       ]);
-      const failures = import_react21.useMemo(() => new Set(Object.keys(signals.states).filter((f) => signals.states[f] === "failed")), [signals.states]);
+      const failures = import_react19.useMemo(() => new Set(Object.keys(signals.states).filter((f) => signals.states[f] === "failed")), [signals.states]);
       const impact = filters.mode === "impact";
-      const anchorIds = import_react21.useMemo(() => {
+      const anchorIds = import_react19.useMemo(() => {
         const ids = new Set;
         const selectedIds = new Set(group === "checked" ? [...checked].map(fileNodeId) : group === "modified" ? [...edits].map(fileNodeId) : group === "failures" ? [...failures].map(fileNodeId) : anchors.length ? anchors : nodeId ? [nodeId] : []);
         const names = new Set([...selectedIds].map((id) => projection?.byId.get(id)).filter((n) => n?.kind === "entity").map((n) => n.name));
@@ -36621,14 +35863,14 @@ window.__ModuleLoader__.load({
         selected,
         filterEntities
       ]);
-      const paths = import_react21.useMemo(() => pathways(eligible, filters.direction, filters.architecture || filters.mode === "strength", filters.documents || filters.mode === "strength", relationTypes, impact), [eligible, filters.direction, filters.architecture, filters.documents, filters.mode, relationTypes]);
-      const walk = import_react21.useMemo(() => distances(paths, anchorIds), [paths, anchorIds]);
-      const range = import_react21.useMemo(() => neighborhood(paths, walk, filters), [paths, walk, filters]);
-      const visible = import_react21.useMemo(() => range?.isolate ? {
+      const paths = import_react19.useMemo(() => pathways(eligible, filters.direction, filters.architecture || filters.mode === "strength", filters.documents || filters.mode === "strength", relationTypes, impact), [eligible, filters.direction, filters.architecture, filters.documents, filters.mode, relationTypes]);
+      const walk = import_react19.useMemo(() => distances(paths, anchorIds), [paths, anchorIds]);
+      const range = import_react19.useMemo(() => neighborhood(paths, walk, filters), [paths, walk, filters]);
+      const visible = import_react19.useMemo(() => range?.isolate ? {
         nodes: eligible.nodes.filter((n) => range.nodes.has(n.id) || n.id === nodeId),
         links: eligible.links.filter((e) => range.links.has(e.id))
       } : eligible, [eligible, range?.isolate ? range : null, nodeId]);
-      const affectedTests = import_react21.useMemo(() => {
+      const affectedTests = import_react19.useMemo(() => {
         const direct = new Set, suggested = new Set;
         if (range?.impact) {
           for (const id of range.tests) {
@@ -36645,14 +35887,14 @@ window.__ModuleLoader__.load({
       function selectAffected() {
         setTests(Object.fromEntries(affectedTests.direct.map((f) => [f, true])));
       }
-      import_react21.useEffect(() => {
+      import_react19.useEffect(() => {
         if (checkImpact && native && range?.impact) {
           selectAffected();
           setCheckImpact(false);
         }
       }, [checkImpact, native, range]);
-      const historyFailures = import_react21.useRef(new Set);
-      import_react21.useEffect(() => {
+      const historyFailures = import_react19.useRef(new Set);
+      import_react19.useEffect(() => {
         const fresh = [...failures].find((f) => !historyFailures.current.has(f));
         historyFailures.current = failures;
         if (editing || !fresh || !autoFailure || !follow || !projection)
@@ -36670,8 +35912,8 @@ window.__ModuleLoader__.load({
         setFilters((v) => ({ ...v, mode: "impact", impact: [0, 1], unrestricted: false }));
         focus("focus", id);
       }, [failures]);
-      const path = import_react21.useMemo(() => nodeId && range?.impact ? pathTo(range.impact, nodeId) : [], [nodeId, range]);
-      const stats = import_react21.useMemo(() => {
+      const path = import_react19.useMemo(() => nodeId && range?.impact ? pathTo(range.impact, nodeId) : [], [nodeId, range]);
+      const stats = import_react19.useMemo(() => {
         if (!range)
           return null;
         const files = [...range.nodes].map((id) => paths.byId.get(id)?.file).filter((f) => !!f);
@@ -36684,7 +35926,7 @@ window.__ModuleLoader__.load({
           path: path.map((s) => ({ from: paths.byId.get(s.from)?.file, to: paths.byId.get(s.to)?.file, via: s.via }))
         };
       }, [range, paths, path, affectedTests]);
-      import_react21.useEffect(() => {
+      import_react19.useEffect(() => {
         if (!root || !signals.connected)
           return;
         const timer = window.setTimeout(() => void fetch(apiUrl("/api/codeforest/selection"), {
@@ -36702,20 +35944,19 @@ window.__ModuleLoader__.load({
         }).catch(() => {}), 130);
         return () => clearTimeout(timer);
       }, [root, signals.connected, filters, stats, anchorIds, group, native, walk]);
-      const review = import_react21.useMemo(() => inventory?.inventory.filter((e) => !!e.header && (scanScope === "all" || (scanScope === "selected" ? checked : edits).has(e.file))) || [], [inventory, edits, checked, scanScope]);
-      const missing = import_react21.useMemo(() => inventory?.inventory.filter((e) => e.header === "missing" || e.header === "malformed") || [], [inventory]);
-      const visibleFiles = import_react21.useMemo(() => new Set(visible.nodes.flatMap((n) => n.file ? [n.file] : [])), [visible]);
+      const review = import_react19.useMemo(() => inventory?.inventory.filter((e) => !!e.header && (scanScope === "all" || (scanScope === "selected" ? checked : edits).has(e.file))) || [], [inventory, edits, checked, scanScope]);
+      const visibleFiles = import_react19.useMemo(() => new Set(visible.nodes.flatMap((n) => n.file ? [n.file] : [])), [visible]);
       const fileCount = visibleFiles.size;
-      const lastFollowedWork = import_react21.useRef("");
+      const lastFollowedWork = import_react19.useRef("");
       const target = currentWork.at(-1);
       const targetFile = target?.files.find((file) => visibleFiles.has(file));
-      import_react21.useEffect(() => {
+      import_react19.useEffect(() => {
         if (!follow || editing || freeze || !target || !targetFile || lastFollowedWork.current === target.id)
           return;
         lastFollowedWork.current = target.id;
         setCamera({ kind: "focus", id: ++seq.current, file: fileNodeId(targetFile) });
       }, [follow, editing, freeze, target, targetFile]);
-      const expanded = import_react21.useMemo(() => {
+      const expanded = import_react19.useMemo(() => {
         const files = new Set;
         if (structure && projection)
           for (const file of visibleFiles) {
@@ -36724,7 +35965,7 @@ window.__ModuleLoader__.load({
           }
         return files;
       }, [structure, projection, visibleFiles, detailScope, checked, activeFile, selected]);
-      const lens = import_react21.useMemo(() => projection && expanded.size ? lensDetails(projection, expanded, types, showEdges ? relationTypes : empty3, density, symbol ?? undefined) : { details: [], edges: [], available: 0 }, [projection, expanded, types, relationTypes, density, symbol, showEdges]);
+      const lens = import_react19.useMemo(() => projection && expanded.size ? lensDetails(projection, expanded, types, showEdges ? relationTypes : empty3, density, symbol ?? undefined) : { details: [], edges: [], available: 0 }, [projection, expanded, types, relationTypes, density, symbol, showEdges]);
       const detail = symbol === null ? undefined : projection?.byNative.get(symbol);
       function selectDetail(d) {
         remember();
@@ -36801,8 +36042,6 @@ window.__ModuleLoader__.load({
           }).catch((e) => setProblem(e.message));
         }
       } : null;
-      const goalScope = new Set(reviewPlan ? [...reviewPlan.files, ...reviewPlan.tests] : []);
-      const aiOwnsEditing = !!editing && nativeGoal?.goal.phase === "active" && goalScope.has(editing);
       const currentStatus = node && verification?.statuses[node.id];
       const activeEvidence = node && verification?.evidence[node.id] || [];
       const noData = problem || (!inventory ? "Reading repository…" : "");
@@ -36830,7 +36069,7 @@ window.__ModuleLoader__.load({
         setFilters({ ...initialFilters, mode: impactMode ? "impact" : "depth", depth: [0, 0], impact: [0, 1], unrestricted: false });
         focus("fit");
       }
-      const categories = import_react21.useMemo(() => [...new Set(graph?.links.map((l) => l.category || "") || [])], [graph]);
+      const categories = import_react19.useMemo(() => [...new Set(graph?.links.map((l) => l.category || "") || [])], [graph]);
       function clearSelection() {
         if (editing)
           edit("");
@@ -36880,7 +36119,7 @@ window.__ModuleLoader__.load({
         if (previous.pose)
           setCamera({ id: ++seq.current, kind: "restore", frame: previous.pose });
       }
-      import_react21.useEffect(() => {
+      import_react19.useEffect(() => {
         const escape = (event) => {
           if (open || editing || event.target instanceof Element && event.target.closest(".cf-editor,.cf-wiki") || event.key !== "Escape" || !trail.length || event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement)
             return;
@@ -36941,13 +36180,13 @@ window.__ModuleLoader__.load({
         { id: "Review", label: "Review" },
         { id: "Project", label: "Settings" }
       ];
-      const panel = /* @__PURE__ */ jsx_runtime20.jsxs(jsx_runtime20.Fragment, {
+      const panel = /* @__PURE__ */ jsx_runtime18.jsxs(jsx_runtime18.Fragment, {
         children: [
-          !inspected && /* @__PURE__ */ jsx_runtime20.jsx("div", {
+          !inspected && /* @__PURE__ */ jsx_runtime18.jsx("div", {
             role: "tablist",
             className: "cf-tabs",
             "aria-label": "Inspector",
-            children: projectTabs.map(({ id, label }, i) => /* @__PURE__ */ jsx_runtime20.jsx("button", {
+            children: projectTabs.map(({ id, label }, i) => /* @__PURE__ */ jsx_runtime18.jsx("button", {
               id: "cf-tab-" + id,
               role: "tab",
               "aria-selected": tab === id,
@@ -36967,9 +36206,9 @@ window.__ModuleLoader__.load({
               children: label
             }, id))
           }),
-          drafts.length > 0 && /* @__PURE__ */ jsx_runtime20.jsx("div", {
+          drafts.length > 0 && /* @__PURE__ */ jsx_runtime18.jsx("div", {
             className: "cf-drafts",
-            children: drafts.map((f) => /* @__PURE__ */ jsx_runtime20.jsxs("button", {
+            children: drafts.map((f) => /* @__PURE__ */ jsx_runtime18.jsxs("button", {
               title: "Unsaved · " + f,
               onClick: () => {
                 beginEdit(f);
@@ -36980,58 +36219,40 @@ window.__ModuleLoader__.load({
               ]
             }, f))
           }),
-          /* @__PURE__ */ jsx_runtime20.jsxs("div", {
+          /* @__PURE__ */ jsx_runtime18.jsxs("div", {
             id: "cf-panel",
             role: inspected ? undefined : "tabpanel",
             "aria-labelledby": inspected ? undefined : "cf-tab-" + tab,
             children: [
-              !projection && tab !== "Project" && /* @__PURE__ */ jsx_runtime20.jsx("small", {
+              !projection && tab !== "Project" && /* @__PURE__ */ jsx_runtime18.jsx("small", {
                 children: problem || "Reading repository…"
               }),
-              !inspected && tab === "CLI" && /* @__PURE__ */ jsx_runtime20.jsx(CliView, {
+              !inspected && tab === "CLI" && /* @__PURE__ */ jsx_runtime18.jsx(CliView, {
                 live: hostWork,
-                goal: nativeGoal?.goal || null,
-                goalDetail: nativeGoal ? /* @__PURE__ */ jsx_runtime20.jsx(NativeGoal, {
-                  goal: nativeGoal,
-                  todos: nativeTodos,
-                  sessionId,
-                  root,
-                  branch: signals.git?.branch,
-                  head: signals.git?.head,
-                  hasPlan: !!plan,
-                  selection: selectionContext,
-                  changedFiles: [...edits],
-                  inspectedFiles: [...signals.inspected],
-                  verification: Object.values(signals.states).reduce((counts, status) => {
-                    counts[status] = (counts[status] || 0) + 1;
-                    return counts;
-                  }, {}),
-                  onOpen: openDocument
-                }) : null,
                 fileAction: (value) => {
                   const file = workFile(value);
                   return file ? () => openNode(fileNodeId(file)) : undefined;
                 }
               }),
-              projection && inventory && /* @__PURE__ */ jsx_runtime20.jsxs(jsx_runtime20.Fragment, {
+              projection && inventory && /* @__PURE__ */ jsx_runtime18.jsxs(jsx_runtime18.Fragment, {
                 children: [
-                  tab === "Context" && !inspected && lastFocus?.action === "propose" && /* @__PURE__ */ jsx_runtime20.jsxs("section", {
+                  tab === "Context" && !inspected && lastFocus?.action === "propose" && /* @__PURE__ */ jsx_runtime18.jsxs("section", {
                     "aria-label": "Proposed changes",
                     children: [
-                      /* @__PURE__ */ jsx_runtime20.jsxs("div", {
+                      /* @__PURE__ */ jsx_runtime18.jsxs("div", {
                         className: "cf-line",
                         children: [
-                          /* @__PURE__ */ jsx_runtime20.jsx("strong", {
+                          /* @__PURE__ */ jsx_runtime18.jsx("strong", {
                             children: "Proposed changes"
                           }),
-                          /* @__PURE__ */ jsx_runtime20.jsx("button", {
+                          /* @__PURE__ */ jsx_runtime18.jsx("button", {
                             className: "dg-inline-button",
                             onClick: () => receive(lastFocus, true),
                             children: "Show"
                           })
                         ]
                       }),
-                      /* @__PURE__ */ jsx_runtime20.jsxs("div", {
+                      /* @__PURE__ */ jsx_runtime18.jsxs("div", {
                         className: "cf-counts",
                         children: [
                           checked.size,
@@ -37043,10 +36264,10 @@ window.__ModuleLoader__.load({
                       lastFocus.entities.map((name) => {
                         const members = lastFocus.files.filter((f) => projection.byId.get(fileNodeId(f))?.entities?.includes(name));
                         const chosen = members.filter((f) => checked.has(f));
-                        return /* @__PURE__ */ jsx_runtime20.jsxs("div", {
+                        return /* @__PURE__ */ jsx_runtime18.jsxs("div", {
                           className: "cf-file",
                           children: [
-                            /* @__PURE__ */ jsx_runtime20.jsx("input", {
+                            /* @__PURE__ */ jsx_runtime18.jsx("input", {
                               type: "checkbox",
                               "aria-label": "Propose " + name,
                               disabled: !members.length,
@@ -37060,13 +36281,13 @@ window.__ModuleLoader__.load({
                                 setChecked((prev) => changed(prev, members, add ? "check" : "uncheck"));
                               }
                             }),
-                            /* @__PURE__ */ jsx_runtime20.jsx("button", {
+                            /* @__PURE__ */ jsx_runtime18.jsx("button", {
                               title: "Open " + name + " Wiki",
                               className: "dg-inline-button",
                               onClick: () => choose(entityNodeId(name)),
                               children: name
                             }),
-                            /* @__PURE__ */ jsx_runtime20.jsxs("small", {
+                            /* @__PURE__ */ jsx_runtime18.jsxs("small", {
                               children: [
                                 chosen.length,
                                 "/",
@@ -37078,17 +36299,17 @@ window.__ModuleLoader__.load({
                       })
                     ]
                   }),
-                  tab === "Review" && reviewMode === "tests" && !inspected && impact && /* @__PURE__ */ jsx_runtime20.jsx("button", {
+                  tab === "Review" && reviewMode === "tests" && !inspected && impact && /* @__PURE__ */ jsx_runtime18.jsx("button", {
                     className: "dg-inline-button",
                     onClick: () => setTab("Context"),
                     children: "Adjust impact range"
                   }),
-                  !inspected && range?.impact && (tab === "Context" || tab === "Review") && /* @__PURE__ */ jsx_runtime20.jsxs("details", {
+                  !inspected && range?.impact && (tab === "Context" || tab === "Review") && /* @__PURE__ */ jsx_runtime18.jsxs("details", {
                     children: [
-                      /* @__PURE__ */ jsx_runtime20.jsx("summary", {
+                      /* @__PURE__ */ jsx_runtime18.jsx("summary", {
                         children: "Impact paths"
                       }),
-                      /* @__PURE__ */ jsx_runtime20.jsx(ImpactPanel, {
+                      /* @__PURE__ */ jsx_runtime18.jsx(ImpactPanel, {
                         range,
                         byId: paths.byId,
                         states: verification?.statuses || {},
@@ -37104,13 +36325,13 @@ window.__ModuleLoader__.load({
                       })
                     ]
                   }),
-                  inspected && /* @__PURE__ */ jsx_runtime20.jsxs("section", {
+                  inspected && /* @__PURE__ */ jsx_runtime18.jsxs("section", {
                     className: "cf-object",
                     style: { "--object-color": node ? nodeColor(node, appearance.colors, colorBy) : appearance.colors.entity },
                     children: [
-                      /* @__PURE__ */ jsx_runtime20.jsx("div", {
+                      /* @__PURE__ */ jsx_runtime18.jsx("div", {
                         className: "cf-line",
-                        children: /* @__PURE__ */ jsx_runtime20.jsxs("button", {
+                        children: /* @__PURE__ */ jsx_runtime18.jsxs("button", {
                           className: "dg-inline-button",
                           onClick: () => editing === activeFile ? finishEditing() : clearSelection(),
                           children: [
@@ -37119,12 +36340,12 @@ window.__ModuleLoader__.load({
                           ]
                         })
                       }),
-                      activeFile && !editing && /* @__PURE__ */ jsx_runtime20.jsxs("div", {
+                      activeFile && !editing && /* @__PURE__ */ jsx_runtime18.jsxs("div", {
                         className: "cf-file-tabs",
                         role: "tablist",
                         "aria-label": "File inspector",
                         children: [
-                          /* @__PURE__ */ jsx_runtime20.jsx("button", {
+                          /* @__PURE__ */ jsx_runtime18.jsx("button", {
                             type: "button",
                             role: "tab",
                             id: "cf-file-tab-node",
@@ -37134,7 +36355,7 @@ window.__ModuleLoader__.load({
                             onClick: () => setFileView("node"),
                             children: "Node"
                           }),
-                          /* @__PURE__ */ jsx_runtime20.jsx("button", {
+                          /* @__PURE__ */ jsx_runtime18.jsx("button", {
                             type: "button",
                             role: "tab",
                             id: "cf-file-tab-source",
@@ -37150,7 +36371,7 @@ window.__ModuleLoader__.load({
                           })
                         ]
                       }),
-                      editing && editorContext && editing === activeFile ? /* @__PURE__ */ jsx_runtime20.jsx(RepositoryEditor, {
+                      editing && editorContext && editing === activeFile ? /* @__PURE__ */ jsx_runtime18.jsx(RepositoryEditor, {
                         ctx: { ...editorContext, open: (file, line, end) => {
                           if (buffers.get(editing)?.dirty) {
                             window.alert("Save the current draft before opening another file.");
@@ -37163,9 +36384,8 @@ window.__ModuleLoader__.load({
                         line: definition?.file === editing ? definition.line : detail?.start_line,
                         end: definition?.file === editing ? definition.end : detail?.end_line,
                         treeRevision: signals.treeRevision,
-                        readOnly: aiOwnsEditing,
                         wide,
-                        preview: markdown(editing) ? (text) => /* @__PURE__ */ jsx_runtime20.jsx(Markdown2, {
+                        preview: markdown(editing) ? (text) => /* @__PURE__ */ jsx_runtime18.jsx(Markdown2, {
                           file: editing,
                           text,
                           ctx: { ...editorContext, open: (file) => {
@@ -37176,18 +36396,18 @@ window.__ModuleLoader__.load({
                           } }
                         }) : undefined,
                         onReturn: finishEditing
-                      }, "source:" + editing) : readerFile && editorContext ? markdown(readerFile) ? /* @__PURE__ */ jsx_runtime20.jsx(Wiki, {
+                      }, "source:" + editing) : readerFile && editorContext ? markdown(readerFile) ? /* @__PURE__ */ jsx_runtime18.jsx(Wiki, {
                         ctx: editorContext,
                         file: readerFile,
                         inventory,
                         checked,
                         selected,
                         edit: host ? undefined : beginEdit
-                      }) : host && !host.editorOrigin ? /* @__PURE__ */ jsx_runtime20.jsx(SourceReader, {
+                      }) : host && !host.editorOrigin ? /* @__PURE__ */ jsx_runtime18.jsx(SourceReader, {
                         ctx: editorContext,
                         file: readerFile,
                         line: definition?.line ?? detail?.start_line
-                      }) : /* @__PURE__ */ jsx_runtime20.jsx(RepositoryEditor, {
+                      }) : /* @__PURE__ */ jsx_runtime18.jsx(RepositoryEditor, {
                         ctx: { ...editorContext, open: (file, line, end) => {
                           setDefinition(line ? { file, line, end } : null);
                           read(file);
@@ -37200,21 +36420,21 @@ window.__ModuleLoader__.load({
                         wide,
                         onEdit: host ? undefined : () => beginEdit(readerFile),
                         onReturn: () => setFileView("node")
-                      }, "source:" + readerFile) : /* @__PURE__ */ jsx_runtime20.jsxs(jsx_runtime20.Fragment, {
+                      }, "source:" + readerFile) : /* @__PURE__ */ jsx_runtime18.jsxs(jsx_runtime18.Fragment, {
                         children: [
-                          structuralEdge && /* @__PURE__ */ jsx_runtime20.jsx("div", {
+                          structuralEdge && /* @__PURE__ */ jsx_runtime18.jsx("div", {
                             className: "cf-path",
                             children: structuralEdge
                           }),
-                          activeFile ? /* @__PURE__ */ jsx_runtime20.jsxs(jsx_runtime20.Fragment, {
+                          activeFile ? /* @__PURE__ */ jsx_runtime18.jsxs(jsx_runtime18.Fragment, {
                             children: [
-                              /* @__PURE__ */ jsx_runtime20.jsxs("div", {
+                              /* @__PURE__ */ jsx_runtime18.jsxs("div", {
                                 className: "cf-node-heading",
                                 children: [
-                                  /* @__PURE__ */ jsx_runtime20.jsx("strong", {
+                                  /* @__PURE__ */ jsx_runtime18.jsx("strong", {
                                     children: activeFileBasename
                                   }),
-                                  /* @__PURE__ */ jsx_runtime20.jsxs("small", {
+                                  /* @__PURE__ */ jsx_runtime18.jsxs("small", {
                                     children: [
                                       activeFileExtension,
                                       activeFileExtension ? " · " : "",
@@ -37223,37 +36443,37 @@ window.__ModuleLoader__.load({
                                   })
                                 ]
                               }),
-                              /* @__PURE__ */ jsx_runtime20.jsx("div", {
+                              /* @__PURE__ */ jsx_runtime18.jsx("div", {
                                 className: "cf-file-address",
                                 children: activeFile
                               }),
-                              /* @__PURE__ */ jsx_runtime20.jsxs("p", {
+                              /* @__PURE__ */ jsx_runtime18.jsxs("p", {
                                 className: "cf-node-counts",
                                 children: [
-                                  /* @__PURE__ */ jsx_runtime20.jsx("b", {
+                                  /* @__PURE__ */ jsx_runtime18.jsx("b", {
                                     children: "CodeGraph nodes"
                                   }),
                                   " ",
                                   activeCodegraphNodes.size.toLocaleString(),
                                   " ",
-                                  /* @__PURE__ */ jsx_runtime20.jsx("span", {
+                                  /* @__PURE__ */ jsx_runtime18.jsx("span", {
                                     children: "·"
                                   }),
                                   " ",
-                                  /* @__PURE__ */ jsx_runtime20.jsx("b", {
+                                  /* @__PURE__ */ jsx_runtime18.jsx("b", {
                                     children: "CodeGraph edges"
                                   }),
                                   " ",
                                   activeCodegraphEdgeStats.total.toLocaleString(),
                                   " ",
-                                  /* @__PURE__ */ jsx_runtime20.jsx("span", {
+                                  /* @__PURE__ */ jsx_runtime18.jsx("span", {
                                     children: "·"
                                   }),
                                   " ",
                                   node?.fileType || "Other"
                                 ]
                               }),
-                              node?.file && graph && /* @__PURE__ */ jsx_runtime20.jsx(FileContext, {
+                              node?.file && graph && /* @__PURE__ */ jsx_runtime18.jsx(FileContext, {
                                 node,
                                 graph,
                                 bundle: projection.bundle,
@@ -37273,37 +36493,37 @@ window.__ModuleLoader__.load({
                                     choose(entityNodeId(name));
                                 }
                               }),
-                              /* @__PURE__ */ jsx_runtime20.jsxs("p", {
+                              /* @__PURE__ */ jsx_runtime18.jsxs("p", {
                                 className: "cf-node-git",
                                 children: [
-                                  /* @__PURE__ */ jsx_runtime20.jsx("b", {
+                                  /* @__PURE__ */ jsx_runtime18.jsx("b", {
                                     children: "Git"
                                   }),
                                   " ",
                                   activeGitLabel
                                 ]
                               }),
-                              /* @__PURE__ */ jsx_runtime20.jsxs("details", {
+                              /* @__PURE__ */ jsx_runtime18.jsxs("details", {
                                 className: "cf-node-detail",
                                 children: [
-                                  /* @__PURE__ */ jsx_runtime20.jsxs("summary", {
+                                  /* @__PURE__ */ jsx_runtime18.jsxs("summary", {
                                     children: [
                                       "CodeGraph relationships · ",
                                       activeCodeGraphLinks.length
                                     ]
                                   }),
-                                  activeCodeGraphLinks.length ? /* @__PURE__ */ jsx_runtime20.jsx("ul", {
+                                  activeCodeGraphLinks.length ? /* @__PURE__ */ jsx_runtime18.jsx("ul", {
                                     children: activeCodeGraphLinks.slice(0, 24).map((link) => {
                                       const other = node && link.source === node.id ? link.target : link.source;
-                                      return /* @__PURE__ */ jsx_runtime20.jsxs("li", {
+                                      return /* @__PURE__ */ jsx_runtime18.jsxs("li", {
                                         children: [
-                                          /* @__PURE__ */ jsx_runtime20.jsx("button", {
+                                          /* @__PURE__ */ jsx_runtime18.jsx("button", {
                                             type: "button",
                                             className: "dg-inline-button",
                                             onClick: () => openNode(other),
                                             children: link.label || link.predicate || link.kind
                                           }),
-                                          /* @__PURE__ */ jsx_runtime20.jsxs("small", {
+                                          /* @__PURE__ */ jsx_runtime18.jsxs("small", {
                                             children: [
                                               link.category || link.kind,
                                               " · ",
@@ -37313,10 +36533,10 @@ window.__ModuleLoader__.load({
                                         ]
                                       }, link.id);
                                     })
-                                  }) : /* @__PURE__ */ jsx_runtime20.jsx("small", {
+                                  }) : /* @__PURE__ */ jsx_runtime18.jsx("small", {
                                     children: "No additional CodeGraph relationships."
                                   }),
-                                  activeCodeGraphLinks.length > 24 && /* @__PURE__ */ jsx_runtime20.jsxs("small", {
+                                  activeCodeGraphLinks.length > 24 && /* @__PURE__ */ jsx_runtime18.jsxs("small", {
                                     children: [
                                       activeCodeGraphLinks.length - 24,
                                       " more in the graph"
@@ -37324,31 +36544,31 @@ window.__ModuleLoader__.load({
                                   })
                                 ]
                               }),
-                              /* @__PURE__ */ jsx_runtime20.jsxs("details", {
+                              /* @__PURE__ */ jsx_runtime18.jsxs("details", {
                                 className: "cf-node-detail",
                                 children: [
-                                  /* @__PURE__ */ jsx_runtime20.jsxs("summary", {
+                                  /* @__PURE__ */ jsx_runtime18.jsxs("summary", {
                                     children: [
                                       "CodeGraph nodes · ",
                                       activeCodegraphSymbols.length
                                     ]
                                   }),
-                                  activeCodegraphSymbols.length ? /* @__PURE__ */ jsx_runtime20.jsx("ul", {
-                                    children: activeCodegraphSymbols.slice(0, 24).map((item) => /* @__PURE__ */ jsx_runtime20.jsxs("li", {
+                                  activeCodegraphSymbols.length ? /* @__PURE__ */ jsx_runtime18.jsx("ul", {
+                                    children: activeCodegraphSymbols.slice(0, 24).map((item) => /* @__PURE__ */ jsx_runtime18.jsxs("li", {
                                       children: [
-                                        /* @__PURE__ */ jsx_runtime20.jsx("small", {
+                                        /* @__PURE__ */ jsx_runtime18.jsx("small", {
                                           children: item.label
                                         }),
                                         " ",
-                                        /* @__PURE__ */ jsx_runtime20.jsx("code", {
+                                        /* @__PURE__ */ jsx_runtime18.jsx("code", {
                                           children: item.name
                                         })
                                       ]
                                     }, item.id))
-                                  }) : /* @__PURE__ */ jsx_runtime20.jsx("small", {
+                                  }) : /* @__PURE__ */ jsx_runtime18.jsx("small", {
                                     children: "No CodeGraph symbol nodes for this file in the loaded index."
                                   }),
-                                  activeCodegraphSymbols.length > 24 && /* @__PURE__ */ jsx_runtime20.jsxs("small", {
+                                  activeCodegraphSymbols.length > 24 && /* @__PURE__ */ jsx_runtime18.jsxs("small", {
                                     children: [
                                       activeCodegraphSymbols.length - 24,
                                       " more CodeGraph nodes"
@@ -37356,14 +36576,14 @@ window.__ModuleLoader__.load({
                                   })
                                 ]
                               }),
-                              activeCodegraphEdgeStats.types.length > 0 && /* @__PURE__ */ jsx_runtime20.jsxs("p", {
+                              activeCodegraphEdgeStats.types.length > 0 && /* @__PURE__ */ jsx_runtime18.jsxs("p", {
                                 className: "cf-node-edges",
                                 children: [
-                                  /* @__PURE__ */ jsx_runtime20.jsx("b", {
+                                  /* @__PURE__ */ jsx_runtime18.jsx("b", {
                                     children: "CodeGraph edges"
                                   }),
                                   " ",
-                                  activeCodegraphEdgeStats.types.slice(0, 8).map(([type, count], index) => /* @__PURE__ */ jsx_runtime20.jsxs("span", {
+                                  activeCodegraphEdgeStats.types.slice(0, 8).map(([type, count], index) => /* @__PURE__ */ jsx_runtime18.jsxs("span", {
                                     children: [
                                       index > 0 ? " · " : "",
                                       type,
@@ -37373,12 +36593,12 @@ window.__ModuleLoader__.load({
                                   }, type))
                                 ]
                               }),
-                              /* @__PURE__ */ jsx_runtime20.jsxs("div", {
+                              /* @__PURE__ */ jsx_runtime18.jsxs("div", {
                                 className: "cf-line",
                                 children: [
-                                  /* @__PURE__ */ jsx_runtime20.jsxs("label", {
+                                  /* @__PURE__ */ jsx_runtime18.jsxs("label", {
                                     children: [
-                                      /* @__PURE__ */ jsx_runtime20.jsx("input", {
+                                      /* @__PURE__ */ jsx_runtime18.jsx("input", {
                                         type: "checkbox",
                                         checked: checked.has(activeFile),
                                         onChange: () => checkedFile(activeFile)
@@ -37386,12 +36606,12 @@ window.__ModuleLoader__.load({
                                       " Checked"
                                     ]
                                   }),
-                                  node?.kind === "file" && /* @__PURE__ */ jsx_runtime20.jsx("button", {
+                                  node?.kind === "file" && /* @__PURE__ */ jsx_runtime18.jsx("button", {
                                     className: "dg-inline-button",
                                     onClick: () => startImpact(node.id),
                                     children: "Impact"
                                   }),
-                                  node && /* @__PURE__ */ jsx_runtime20.jsx("button", {
+                                  node && /* @__PURE__ */ jsx_runtime18.jsx("button", {
                                     className: "dg-inline-button",
                                     onClick: () => {
                                       remember();
@@ -37402,10 +36622,10 @@ window.__ModuleLoader__.load({
                                   })
                                 ]
                               }),
-                              signals.coverage[activeFile] && /* @__PURE__ */ jsx_runtime20.jsx("small", {
+                              signals.coverage[activeFile] && /* @__PURE__ */ jsx_runtime18.jsx("small", {
                                 children: signals.coverage[activeFile]
                               }),
-                              detail && /* @__PURE__ */ jsx_runtime20.jsxs("strong", {
+                              detail && /* @__PURE__ */ jsx_runtime18.jsxs("strong", {
                                 className: "cf-path",
                                 children: [
                                   detail.label,
@@ -37413,7 +36633,7 @@ window.__ModuleLoader__.load({
                                   detail.name
                                 ]
                               }),
-                              native && /* @__PURE__ */ jsx_runtime20.jsxs("select", {
+                              native && /* @__PURE__ */ jsx_runtime18.jsxs("select", {
                                 "aria-label": "File symbols",
                                 value: symbol ?? "",
                                 onChange: (event) => {
@@ -37422,11 +36642,11 @@ window.__ModuleLoader__.load({
                                     selectDetail({ file: activeFile, id: n.id, node: n });
                                 },
                                 children: [
-                                  /* @__PURE__ */ jsx_runtime20.jsx("option", {
+                                  /* @__PURE__ */ jsx_runtime18.jsx("option", {
                                     value: "",
                                     children: "Symbols in this file"
                                   }),
-                                  projection.byFile.get(activeFile)?.filter((n) => n.label !== "File").map((n) => /* @__PURE__ */ jsx_runtime20.jsxs("option", {
+                                  projection.byFile.get(activeFile)?.filter((n) => n.label !== "File").map((n) => /* @__PURE__ */ jsx_runtime18.jsxs("option", {
                                     value: n.id,
                                     children: [
                                       n.name,
@@ -37436,14 +36656,14 @@ window.__ModuleLoader__.load({
                                   }, n.id))
                                 ]
                               }),
-                              indexError && /* @__PURE__ */ jsx_runtime20.jsx("small", {
+                              indexError && /* @__PURE__ */ jsx_runtime18.jsx("small", {
                                 className: "cf-amber",
                                 children: indexError
                               })
                             ]
-                          }) : /* @__PURE__ */ jsx_runtime20.jsxs(jsx_runtime20.Fragment, {
+                          }) : /* @__PURE__ */ jsx_runtime18.jsxs(jsx_runtime18.Fragment, {
                             children: [
-                              detail && /* @__PURE__ */ jsx_runtime20.jsxs("strong", {
+                              detail && /* @__PURE__ */ jsx_runtime18.jsxs("strong", {
                                 className: "cf-path",
                                 children: [
                                   detail.label,
@@ -37451,7 +36671,7 @@ window.__ModuleLoader__.load({
                                   detail.name
                                 ]
                               }),
-                              (node || link) && /* @__PURE__ */ jsx_runtime20.jsx(Inspector, {
+                              (node || link) && /* @__PURE__ */ jsx_runtime18.jsx(Inspector, {
                                 indexPending: !native && busy,
                                 node,
                                 link,
@@ -37480,18 +36700,18 @@ window.__ModuleLoader__.load({
                       })
                     ]
                   }),
-                  tab === "Context" && !inspected && /* @__PURE__ */ jsx_runtime20.jsxs("section", {
+                  tab === "Context" && !inspected && /* @__PURE__ */ jsx_runtime18.jsxs("section", {
                     className: "cf-graph-dock",
                     "aria-label": "Graph controls",
                     children: [
-                      /* @__PURE__ */ jsx_runtime20.jsx(GraphPanel, {
+                      /* @__PURE__ */ jsx_runtime18.jsx(GraphPanel, {
                         projection,
                         visible: visibleFiles,
                         summaries: inventory.summaries,
-                        summary: /* @__PURE__ */ jsx_runtime20.jsxs("div", {
+                        summary: /* @__PURE__ */ jsx_runtime18.jsxs("div", {
                           className: "cf-context-counts",
                           children: [
-                            /* @__PURE__ */ jsx_runtime20.jsxs("strong", {
+                            /* @__PURE__ */ jsx_runtime18.jsxs("strong", {
                               children: [
                                 fileCount.toLocaleString(),
                                 " files · ",
@@ -37499,7 +36719,7 @@ window.__ModuleLoader__.load({
                                 " relationships"
                               ]
                             }),
-                            range && stats && /* @__PURE__ */ jsx_runtime20.jsxs("small", {
+                            range && stats && /* @__PURE__ */ jsx_runtime18.jsxs("small", {
                               children: [
                                 stats.files.length.toLocaleString(),
                                 " in range · ",
@@ -37508,16 +36728,8 @@ window.__ModuleLoader__.load({
                                 impact ? " · " + stats.entities.length + " entities" : ""
                               ]
                             }),
-                            index ? /* @__PURE__ */ jsx_runtime20.jsxs("small", {
-                              children: [
-                                "Code Based Memory: ",
-                                index.nodes.toLocaleString(),
-                                " nodes · ",
-                                index.edges.toLocaleString(),
-                                " edges"
-                              ]
-                            }) : /* @__PURE__ */ jsx_runtime20.jsx("small", {
-                              children: "Code Based Memory: unavailable"
+                            indexError && /* @__PURE__ */ jsx_runtime18.jsx("small", {
+                              children: indexError
                             })
                           ]
                         }),
@@ -37579,7 +36791,7 @@ window.__ModuleLoader__.load({
                         toggleLabels: () => presenting ? setProposalLabels(!proposalLabels) : change({ showLabels: !appearance.showLabels }),
                         colors: appearance.colors,
                         choose,
-                        range: /* @__PURE__ */ jsx_runtime20.jsx(InspectorRange, {
+                        range: /* @__PURE__ */ jsx_runtime18.jsx(InspectorRange, {
                           value: filters,
                           update: adjust,
                           maximum: walk.max
@@ -37602,71 +36814,71 @@ window.__ModuleLoader__.load({
                         ready: !!native,
                         error: indexError,
                         loading,
-                        retry: () => setRequest((r) => ({ revision: r.revision + 1, full: false }))
+                        retry: () => setRevision((r) => r + 1)
                       }),
-                      /* @__PURE__ */ jsx_runtime20.jsxs(jsx_runtime20.Fragment, {
+                      /* @__PURE__ */ jsx_runtime18.jsxs(jsx_runtime18.Fragment, {
                         children: [
-                          /* @__PURE__ */ jsx_runtime20.jsxs("div", {
+                          /* @__PURE__ */ jsx_runtime18.jsxs("div", {
                             className: "cf-edit-tools",
                             children: [
-                              /* @__PURE__ */ jsx_runtime20.jsx("button", {
+                              /* @__PURE__ */ jsx_runtime18.jsx("button", {
                                 disabled: !trail.length,
                                 "aria-label": "Previous view",
                                 onClick: () => travel(true),
                                 children: "←"
                               }),
-                              /* @__PURE__ */ jsx_runtime20.jsx("button", {
+                              /* @__PURE__ */ jsx_runtime18.jsx("button", {
                                 disabled: !ahead.length,
                                 "aria-label": "Next view",
                                 onClick: () => travel(false),
                                 children: "→"
                               }),
-                              /* @__PURE__ */ jsx_runtime20.jsx("button", {
+                              /* @__PURE__ */ jsx_runtime18.jsx("button", {
                                 disabled: !nodeId,
                                 onClick: () => navigate("focus"),
                                 children: "Focus"
                               }),
-                              /* @__PURE__ */ jsx_runtime20.jsx("button", {
+                              /* @__PURE__ */ jsx_runtime18.jsx("button", {
                                 onClick: () => navigate("close"),
                                 children: "Close-up"
                               }),
-                              /* @__PURE__ */ jsx_runtime20.jsx("button", {
+                              /* @__PURE__ */ jsx_runtime18.jsx("button", {
                                 onClick: () => navigate("front"),
                                 children: "Front"
                               }),
-                              /* @__PURE__ */ jsx_runtime20.jsx("button", {
+                              /* @__PURE__ */ jsx_runtime18.jsx("button", {
                                 onClick: () => navigate("perspective"),
                                 children: "Perspective"
                               })
                             ]
                           }),
-                          /* @__PURE__ */ jsx_runtime20.jsxs("div", {
+                          /* @__PURE__ */ jsx_runtime18.jsxs("div", {
                             className: "cf-traversal",
                             children: [
-                              filters.mode === "depth" && /* @__PURE__ */ jsx_runtime20.jsxs("select", {
+                              filters.mode === "depth" && /* @__PURE__ */ jsx_runtime18.jsxs("select", {
                                 "aria-label": "Relationship direction",
                                 value: filters.direction,
                                 onChange: (e) => adjust({ direction: e.target.value, unrestricted: false }),
                                 children: [
-                                  /* @__PURE__ */ jsx_runtime20.jsx("option", {
+                                  /* @__PURE__ */ jsx_runtime18.jsx("option", {
                                     value: "both",
                                     children: "Callers and dependencies"
                                   }),
-                                  /* @__PURE__ */ jsx_runtime20.jsx("option", {
+                                  /* @__PURE__ */ jsx_runtime18.jsx("option", {
                                     value: "incoming",
                                     children: "Files that use this"
                                   }),
-                                  /* @__PURE__ */ jsx_runtime20.jsx("option", {
+                                  /* @__PURE__ */ jsx_runtime18.jsx("option", {
                                     value: "outgoing",
                                     children: "Files this uses"
                                   })
                                 ]
                               }),
-                              /* @__PURE__ */ jsx_runtime20.jsx("div", {
+                              /* @__PURE__ */ jsx_runtime18.jsx("div", {
                                 className: "cf-line",
-                                children: /* @__PURE__ */ jsx_runtime20.jsxs("label", {
+                                children: /* @__PURE__ */ jsx_runtime18.jsxs("label", {
                                   children: [
-                                    /* @__PURE__ */ jsx_runtime20.jsx("input", {
+                                    /* @__PURE__ */ jsx_runtime18.jsx("input", {
                                       type: "checkbox",
                                       checked: filters.isolate,
                                       onChange: () => adjust({ isolate: !filters.isolate, unrestricted: false })
@@ -37675,49 +36887,49 @@ window.__ModuleLoader__.load({
                                   ]
                                 })
                               }),
-                              /* @__PURE__ */ jsx_runtime20.jsxs("div", {
+                              /* @__PURE__ */ jsx_runtime18.jsxs("div", {
                                 className: "cf-line",
                                 children: [
-                                  /* @__PURE__ */ jsx_runtime20.jsx("button", {
+                                  /* @__PURE__ */ jsx_runtime18.jsx("button", {
                                     className: "dg-inline-button",
                                     onClick: () => adjust({ ...initialFilters }),
                                     children: "Show everything"
                                   }),
-                                  /* @__PURE__ */ jsx_runtime20.jsx("button", {
+                                  /* @__PURE__ */ jsx_runtime18.jsx("button", {
                                     className: "dg-inline-button",
                                     onClick: () => adjust({ [filters.mode]: initialFilters[filters.mode], unrestricted: false }),
                                     children: "Reset range"
                                   })
                                 ]
                               }),
-                              /* @__PURE__ */ jsx_runtime20.jsxs("div", {
+                              /* @__PURE__ */ jsx_runtime18.jsxs("div", {
                                 className: "cf-line",
                                 children: [
-                                  /* @__PURE__ */ jsx_runtime20.jsxs("label", {
+                                  /* @__PURE__ */ jsx_runtime18.jsxs("label", {
                                     children: [
                                       "From ",
-                                      /* @__PURE__ */ jsx_runtime20.jsxs("select", {
+                                      /* @__PURE__ */ jsx_runtime18.jsxs("select", {
                                         "aria-label": "Relationship anchors",
                                         value: group,
                                         onChange: (e) => anchorSource(e.target.value),
                                         children: [
-                                          /* @__PURE__ */ jsx_runtime20.jsx("option", {
+                                          /* @__PURE__ */ jsx_runtime18.jsx("option", {
                                             value: "selected",
                                             children: "Selection"
                                           }),
-                                          /* @__PURE__ */ jsx_runtime20.jsx("option", {
+                                          /* @__PURE__ */ jsx_runtime18.jsx("option", {
                                             value: "checked",
                                             children: "Checked files"
                                           }),
-                                          /* @__PURE__ */ jsx_runtime20.jsx("option", {
+                                          /* @__PURE__ */ jsx_runtime18.jsx("option", {
                                             value: "modified",
                                             children: "Modified files"
                                           }),
-                                          /* @__PURE__ */ jsx_runtime20.jsx("option", {
+                                          /* @__PURE__ */ jsx_runtime18.jsx("option", {
                                             value: "failures",
                                             children: "Failed tests"
                                           }),
-                                          group === "files" && /* @__PURE__ */ jsx_runtime20.jsx("option", {
+                                          group === "files" && /* @__PURE__ */ jsx_runtime18.jsx("option", {
                                             value: "files",
                                             children: "Agent files"
                                           })
@@ -37725,9 +36937,9 @@ window.__ModuleLoader__.load({
                                       })
                                     ]
                                   }),
-                                  impact && /* @__PURE__ */ jsx_runtime20.jsxs("label", {
+                                  impact && /* @__PURE__ */ jsx_runtime18.jsxs("label", {
                                     children: [
-                                      /* @__PURE__ */ jsx_runtime20.jsx("input", {
+                                      /* @__PURE__ */ jsx_runtime18.jsx("input", {
                                         type: "checkbox",
                                         checked: filters.showTests,
                                         onChange: () => adjust({ showTests: !filters.showTests })
@@ -37743,50 +36955,30 @@ window.__ModuleLoader__.load({
                       })
                     ]
                   }),
-                  !inspected && tab === "Review" && frozenReview && /* @__PURE__ */ jsx_runtime20.jsxs("div", {
-                    className: "cf-line cf-frozen-review",
-                    role: "status",
-                    "aria-label": "Frozen review evidence",
-                    children: [
-                      /* @__PURE__ */ jsx_runtime20.jsx("strong", {
-                        children: "Frozen review"
-                      }),
-                      /* @__PURE__ */ jsx_runtime20.jsxs("small", {
-                        children: [
-                          frozenReview.baseline?.head ? frozenReview.baseline.head.slice(0, 8) : "baseline missing",
-                          " → ",
-                          frozenReview.final?.head ? frozenReview.final.head.slice(0, 8) : "final missing"
-                        ]
-                      }),
-                      /* @__PURE__ */ jsx_runtime20.jsx("small", {
-                        children: frozenReview.verification?.state === "recorded" ? frozenReview.verification.summary ? `${frozenReview.verification.summary.passed} passed · ${frozenReview.verification.summary.failed} failed` : "tests recorded" : "No recorded test evidence"
-                      })
-                    ]
-                  }),
-                  !inspected && tab === "Review" && originalRequestText && /* @__PURE__ */ jsx_runtime20.jsxs("details", {
+                  !inspected && tab === "Review" && originalRequestText && /* @__PURE__ */ jsx_runtime18.jsxs("details", {
                     className: "cf-review-request",
                     children: [
-                      /* @__PURE__ */ jsx_runtime20.jsx("summary", {
-                        children: nativeGoal ? "Original request" : "Observed request"
+                      /* @__PURE__ */ jsx_runtime18.jsx("summary", {
+                        children: "Observed request"
                       }),
-                      /* @__PURE__ */ jsx_runtime20.jsx("p", {
+                      /* @__PURE__ */ jsx_runtime18.jsx("p", {
                         children: originalRequestText
                       })
                     ]
                   }),
-                  !inspected && tab === "Review" && /* @__PURE__ */ jsx_runtime20.jsxs("div", {
+                  !inspected && tab === "Review" && /* @__PURE__ */ jsx_runtime18.jsxs("div", {
                     className: "dg-layer-filter cf-review-switch",
                     role: "group",
                     "aria-label": "Review options",
                     children: [
-                      /* @__PURE__ */ jsx_runtime20.jsx("button", {
+                      /* @__PURE__ */ jsx_runtime18.jsx("button", {
                         type: "button",
                         className: reviewMode === "changes" ? "is-active" : "",
                         "aria-pressed": reviewMode === "changes",
                         onClick: () => setReviewMode("changes"),
                         children: "Changes"
                       }),
-                      /* @__PURE__ */ jsx_runtime20.jsx("button", {
+                      /* @__PURE__ */ jsx_runtime18.jsx("button", {
                         type: "button",
                         className: reviewMode === "tests" ? "is-active" : "",
                         "aria-pressed": reviewMode === "tests",
@@ -37795,9 +36987,9 @@ window.__ModuleLoader__.load({
                       })
                     ]
                   }),
-                  !inspected && tab === "Review" && reviewMode === "tests" && /* @__PURE__ */ jsx_runtime20.jsxs(jsx_runtime20.Fragment, {
+                  !inspected && tab === "Review" && reviewMode === "tests" && /* @__PURE__ */ jsx_runtime18.jsxs(jsx_runtime18.Fragment, {
                     children: [
-                      /* @__PURE__ */ jsx_runtime20.jsx(TestsPanel, {
+                      /* @__PURE__ */ jsx_runtime18.jsx(TestsPanel, {
                         showSelected: () => {
                           highlight(selectionContext.tests);
                           setTab("Context");
@@ -37807,7 +36999,7 @@ window.__ModuleLoader__.load({
                         checked: tests,
                         setChecked: setTests,
                         statuses: reviewStates,
-                        recordedEvidence: frozenReview?.verification || null,
+                        recordedEvidence: null,
                         running: signals.running,
                         result: signals.lastRun,
                         error: signals.error,
@@ -37818,11 +37010,11 @@ window.__ModuleLoader__.load({
                           setTab("Context");
                         }
                       }),
-                      /* @__PURE__ */ jsx_runtime20.jsx("div", {
+                      /* @__PURE__ */ jsx_runtime18.jsx("div", {
                         className: "cf-line",
-                        children: /* @__PURE__ */ jsx_runtime20.jsxs("label", {
+                        children: /* @__PURE__ */ jsx_runtime18.jsxs("label", {
                           children: [
-                            /* @__PURE__ */ jsx_runtime20.jsx("input", {
+                            /* @__PURE__ */ jsx_runtime18.jsx("input", {
                               type: "checkbox",
                               checked: autoFailure,
                               onChange: () => setAutoFailure(!autoFailure)
@@ -37831,9 +37023,9 @@ window.__ModuleLoader__.load({
                           ]
                         })
                       }),
-                      range?.impact && /* @__PURE__ */ jsx_runtime20.jsxs(jsx_runtime20.Fragment, {
+                      range?.impact && /* @__PURE__ */ jsx_runtime18.jsxs(jsx_runtime18.Fragment, {
                         children: [
-                          /* @__PURE__ */ jsx_runtime20.jsxs("button", {
+                          /* @__PURE__ */ jsx_runtime18.jsxs("button", {
                             className: "dg-inline-button",
                             onClick: selectAffected,
                             children: [
@@ -37841,21 +37033,21 @@ window.__ModuleLoader__.load({
                               affectedTests.direct.length
                             ]
                           }),
-                          !!affectedTests.suggested.length && /* @__PURE__ */ jsx_runtime20.jsxs("details", {
+                          !!affectedTests.suggested.length && /* @__PURE__ */ jsx_runtime18.jsxs("details", {
                             children: [
-                              /* @__PURE__ */ jsx_runtime20.jsxs("summary", {
+                              /* @__PURE__ */ jsx_runtime18.jsxs("summary", {
                                 children: [
                                   "Same Entity only · ",
                                   affectedTests.suggested.length
                                 ]
                               }),
-                              /* @__PURE__ */ jsx_runtime20.jsx("small", {
+                              /* @__PURE__ */ jsx_runtime18.jsx("small", {
                                 children: "Additional candidates without a verified file association"
                               }),
-                              affectedTests.suggested.map((f) => /* @__PURE__ */ jsx_runtime20.jsxs("label", {
+                              affectedTests.suggested.map((f) => /* @__PURE__ */ jsx_runtime18.jsxs("label", {
                                 className: "cf-file",
                                 children: [
-                                  /* @__PURE__ */ jsx_runtime20.jsx("input", {
+                                  /* @__PURE__ */ jsx_runtime18.jsx("input", {
                                     type: "checkbox",
                                     checked: !!tests[f],
                                     onChange: () => setTests((v) => ({ ...v, [f]: !v[f] }))
@@ -37867,9 +37059,9 @@ window.__ModuleLoader__.load({
                           })
                         ]
                       }),
-                      /* @__PURE__ */ jsx_runtime20.jsx("div", {
+                      /* @__PURE__ */ jsx_runtime18.jsx("div", {
                         className: "cf-line",
-                        children: /* @__PURE__ */ jsx_runtime20.jsx("button", {
+                        children: /* @__PURE__ */ jsx_runtime18.jsx("button", {
                           className: "dg-inline-button",
                           onClick: () => {
                             const files = projection.bundle.tests.filter((t) => t.linkedFiles?.some((f) => checked.has(f) || f === activeFile) || t.entities?.some((e) => selectionContext.entities.includes(e)));
@@ -37880,9 +37072,9 @@ window.__ModuleLoader__.load({
                       })
                     ]
                   }),
-                  !inspected && tab === "Review" && reviewMode === "changes" && /* @__PURE__ */ jsx_runtime20.jsxs(jsx_runtime20.Fragment, {
+                  !inspected && tab === "Review" && reviewMode === "changes" && /* @__PURE__ */ jsx_runtime18.jsxs(jsx_runtime18.Fragment, {
                     children: [
-                      /* @__PURE__ */ jsx_runtime20.jsxs("small", {
+                      /* @__PURE__ */ jsx_runtime18.jsxs("small", {
                         children: [
                           observed.reads.length,
                           " reported reads · ",
@@ -37890,29 +37082,28 @@ window.__ModuleLoader__.load({
                           " reported edits"
                         ]
                       }),
-                      /* @__PURE__ */ jsx_runtime20.jsxs("details", {
+                      /* @__PURE__ */ jsx_runtime18.jsxs("details", {
                         open: true,
                         children: [
-                          /* @__PURE__ */ jsx_runtime20.jsx("summary", {
+                          /* @__PURE__ */ jsx_runtime18.jsx("summary", {
                             children: "Observed activity"
                           }),
-                          /* @__PURE__ */ jsx_runtime20.jsx("small", {
+                          /* @__PURE__ */ jsx_runtime18.jsx("small", {
                             children: "Reported events may be incomplete. Before and after content is unavailable unless captured by the host."
                           }),
-                          /* @__PURE__ */ jsx_runtime20.jsxs("div", {
+                          /* @__PURE__ */ jsx_runtime18.jsxs("div", {
                             children: [
-                              savedOrdinaryScope && !plan ? "Scope captured after activity began" : "Scope",
-                              ": ",
+                              "Scope: ",
                               reviewPlan?.files.length ? reviewPlan.files.join(", ") : "Not recorded"
                             ]
                           }),
-                          /* @__PURE__ */ jsx_runtime20.jsxs("div", {
+                          /* @__PURE__ */ jsx_runtime18.jsxs("div", {
                             children: [
                               "Investigated: ",
                               observed.reads.length ? observed.reads.join(", ") : "No reads reported"
                             ]
                           }),
-                          /* @__PURE__ */ jsx_runtime20.jsxs("div", {
+                          /* @__PURE__ */ jsx_runtime18.jsxs("div", {
                             children: [
                               "Edits: ",
                               observed.edits.length ? observed.edits.join(", ") : "No edits reported"
@@ -37920,22 +37111,22 @@ window.__ModuleLoader__.load({
                           })
                         ]
                       }),
-                      reviewPlan && outOfScope.length > 0 && /* @__PURE__ */ jsx_runtime20.jsxs("div", {
+                      reviewPlan && outOfScope.length > 0 && /* @__PURE__ */ jsx_runtime18.jsxs("div", {
                         className: "cf-review-scope",
                         role: "status",
                         children: [
-                          /* @__PURE__ */ jsx_runtime20.jsxs("strong", {
+                          /* @__PURE__ */ jsx_runtime18.jsxs("strong", {
                             children: [
                               outOfScope.length,
                               " changed outside the recorded scope"
                             ]
                           }),
-                          /* @__PURE__ */ jsx_runtime20.jsx("small", {
+                          /* @__PURE__ */ jsx_runtime18.jsx("small", {
                             children: "Flagged for attention, never automatically rejected."
                           }),
-                          /* @__PURE__ */ jsx_runtime20.jsx("div", {
+                          /* @__PURE__ */ jsx_runtime18.jsx("div", {
                             className: "cf-line",
-                            children: outOfScope.map((file) => /* @__PURE__ */ jsx_runtime20.jsxs("button", {
+                            children: outOfScope.map((file) => /* @__PURE__ */ jsx_runtime18.jsxs("button", {
                               type: "button",
                               className: "dg-inline-button cf-scope-file",
                               "aria-pressed": reviewFlags.has(file),
@@ -37949,12 +37140,12 @@ window.__ModuleLoader__.load({
                           })
                         ]
                       }),
-                      /* @__PURE__ */ jsx_runtime20.jsxs("details", {
+                      /* @__PURE__ */ jsx_runtime18.jsxs("details", {
                         children: [
-                          /* @__PURE__ */ jsx_runtime20.jsx("summary", {
+                          /* @__PURE__ */ jsx_runtime18.jsx("summary", {
                             children: "Git comparison (optional)"
                           }),
-                          /* @__PURE__ */ jsx_runtime20.jsx(ChangesPanel, {
+                          /* @__PURE__ */ jsx_runtime18.jsx(ChangesPanel, {
                             plan: reviewPlan,
                             baseline,
                             setBaseline: selectBaseline,
@@ -37979,9 +37170,9 @@ window.__ModuleLoader__.load({
                           }, reviewId)
                         ]
                       }),
-                      /* @__PURE__ */ jsx_runtime20.jsxs("details", {
+                      /* @__PURE__ */ jsx_runtime18.jsxs("details", {
                         children: [
-                          /* @__PURE__ */ jsx_runtime20.jsxs("summary", {
+                          /* @__PURE__ */ jsx_runtime18.jsxs("summary", {
                             children: [
                               "CodeGraph · ",
                               review.length,
@@ -37990,32 +37181,32 @@ window.__ModuleLoader__.load({
                               " need pairs"
                             ]
                           }),
-                          /* @__PURE__ */ jsx_runtime20.jsx("div", {
+                          /* @__PURE__ */ jsx_runtime18.jsx("div", {
                             className: "cf-line",
-                            children: /* @__PURE__ */ jsx_runtime20.jsxs("select", {
+                            children: /* @__PURE__ */ jsx_runtime18.jsxs("select", {
                               "aria-label": "CodeGraph scan",
                               value: scanScope,
                               onChange: (e) => setScanScope(e.target.value),
                               children: [
-                                /* @__PURE__ */ jsx_runtime20.jsx("option", {
+                                /* @__PURE__ */ jsx_runtime18.jsx("option", {
                                   value: "changed",
                                   children: "Git changes"
                                 }),
-                                /* @__PURE__ */ jsx_runtime20.jsx("option", {
+                                /* @__PURE__ */ jsx_runtime18.jsx("option", {
                                   value: "selected",
                                   children: "Checked files"
                                 }),
-                                /* @__PURE__ */ jsx_runtime20.jsx("option", {
+                                /* @__PURE__ */ jsx_runtime18.jsx("option", {
                                   value: "all",
                                   children: "Repository"
                                 })
                               ]
                             })
                           }),
-                          /* @__PURE__ */ jsx_runtime20.jsx("small", {
+                          /* @__PURE__ */ jsx_runtime18.jsx("small", {
                             children: "Check the feature and its file-specific Relationship. Imported files may need no tags."
                           }),
-                          review.map((e) => /* @__PURE__ */ jsx_runtime20.jsxs("button", {
+                          review.map((e) => /* @__PURE__ */ jsx_runtime18.jsxs("button", {
                             className: "dg-inline-button cf-path",
                             onClick: () => openDocument(e.file),
                             children: [
@@ -38030,107 +37221,35 @@ window.__ModuleLoader__.load({
                   })
                 ]
               }),
-              !inspected && tab === "Project" && /* @__PURE__ */ jsx_runtime20.jsxs(jsx_runtime20.Fragment, {
-                children: [
-                  !host && /* @__PURE__ */ jsx_runtime20.jsx(CoderReview, {
-                    connection,
-                    children: /* @__PURE__ */ jsx_runtime20.jsx(ServiceStatus, {})
-                  }),
-                  /* @__PURE__ */ jsx_runtime20.jsxs(SettingsView, {
-                    switchFolder: (folder) => {
-                      if (!drafts.length || window.confirm("Discard " + drafts.length + " unsaved drafts and switch repository?"))
-                        switchFolder(folder);
-                    },
-                    repo,
-                    indexInfo: index,
-                    indexError,
-                    busy,
-                    loading,
-                    refresh: (full) => {
-                      setRequest((r) => ({ revision: r.revision + 1, full }));
-                      if (host)
-                        signals.retryGit();
-                    },
-                    sessionId,
-                    sessionTitle,
-                    children: [
-                      inventory && /* @__PURE__ */ jsx_runtime20.jsxs("details", {
-                        children: [
-                          /* @__PURE__ */ jsx_runtime20.jsxs("summary", {
-                            children: [
-                              "CodeGraph · ",
-                              missing.length,
-                              " missing or malformed"
-                            ]
-                          }),
-                          /* @__PURE__ */ jsx_runtime20.jsx("small", {
-                            children: "Optional. Ask the coding agent to review a file, Git changes, or the whole repository. Put each feature's Entity and Relationship together before imports."
-                          }),
-                          missing.map((e) => /* @__PURE__ */ jsx_runtime20.jsx("button", {
-                            className: "dg-inline-button cf-path",
-                            onClick: () => reveal(e.file),
-                            children: e.file
-                          }, e.file))
-                        ]
-                      }),
-                      inventory && /* @__PURE__ */ jsx_runtime20.jsxs("details", {
-                        children: [
-                          /* @__PURE__ */ jsx_runtime20.jsxs("summary", {
-                            children: [
-                              "File coverage · ",
-                              inventory.inventory.length
-                            ]
-                          }),
-                          /* @__PURE__ */ jsx_runtime20.jsxs("p", {
-                            children: [
-                              inventory.summaries.length,
-                              " Entities · ",
-                              inventory.summaries.filter((e) => e.page).length,
-                              " pages"
-                            ]
-                          }),
-                          /* @__PURE__ */ jsx_runtime20.jsx("p", {
-                            children: native ? projection?.byFile.size + " indexed · " + (inventory.inventory.length - (projection?.byFile.size || 0)) + " unmatched" : indexError ? "Structure unavailable" : "Waiting for structural records"
-                          }),
-                          Object.entries(inventory.excluded).map(([k, v]) => /* @__PURE__ */ jsx_runtime20.jsxs("div", {
-                            children: [
-                              k,
-                              " · ",
-                              v
-                            ]
-                          }, k)),
-                          /* @__PURE__ */ jsx_runtime20.jsxs("p", {
-                            children: [
-                              inventory.unresolved,
-                              " unresolved references or missing annotations"
-                            ]
-                          }),
-                          projection?.unmatched.map((f) => /* @__PURE__ */ jsx_runtime20.jsx("div", {
-                            children: f
-                          }, f))
-                        ]
-                      })
-                    ]
-                  })
-                ]
+              !inspected && tab === "Project" && /* @__PURE__ */ jsx_runtime18.jsx(jsx_runtime18.Fragment, {
+                children: /* @__PURE__ */ jsx_runtime18.jsx(SettingsView, {
+                  switchFolder: (folder) => {
+                    if (!drafts.length || window.confirm("Discard " + drafts.length + " unsaved drafts and switch repository?"))
+                      switchFolder(folder);
+                  },
+                  repo,
+                  view: signals.view,
+                  busy,
+                  refresh: () => setRevision((r) => r + 1)
+                })
               })
             ]
           }, inspected ? "file:" + (nodeId || linkId || structuralEdge) + readerFile : tab)
         ]
       });
-      return /* @__PURE__ */ jsx_runtime20.jsx(WorkspaceFilm, {
+      return /* @__PURE__ */ jsx_runtime18.jsx(WorkspaceFilm, {
         projectId: root || "codeforest",
         hostFilm: film,
         className: "dg-root",
         "data-testid": "codeforest-root",
         "data-dg-motion": appearance.transitions ? "on" : "off",
-        children: /* @__PURE__ */ jsx_runtime20.jsxs(InspectorPanelContext.Provider, {
+        children: /* @__PURE__ */ jsx_runtime18.jsxs(InspectorPanelContext.Provider, {
           value: { open, wide, toggleWide: () => setWide((v) => !v), onOpen: () => setOpen(true), onClose: () => setOpen(false) },
           children: [
-            /* @__PURE__ */ jsx_runtime20.jsx("nav", {
+            /* @__PURE__ */ jsx_runtime18.jsx("nav", {
               className: "dg-rail",
               "aria-label": "CodeForest navigation",
-              children: /* @__PURE__ */ jsx_runtime20.jsx("button", {
+              children: /* @__PURE__ */ jsx_runtime18.jsx("button", {
                 className: "dg-rail-repo" + (open ? " is-active" : ""),
                 "data-wall-grip": "",
                 "aria-label": "CodeForest Inspector",
@@ -38143,7 +37262,7 @@ window.__ModuleLoader__.load({
                     setOpen((v) => !v);
                 },
                 title: "CodeForest Inspector",
-                children: /* @__PURE__ */ jsx_runtime20.jsxs("svg", {
+                children: /* @__PURE__ */ jsx_runtime18.jsxs("svg", {
                   viewBox: "0 0 64 64",
                   width: "22",
                   height: "22",
@@ -38153,11 +37272,11 @@ window.__ModuleLoader__.load({
                   strokeLinecap: "round",
                   strokeLinejoin: "round",
                   children: [
-                    /* @__PURE__ */ jsx_runtime20.jsx("path", {
+                    /* @__PURE__ */ jsx_runtime18.jsx("path", {
                       d: "M32 4.5L55.5 18V46L32 59.5L8.5 46V18Z",
                       strokeWidth: "4.75"
                     }),
-                    /* @__PURE__ */ jsx_runtime20.jsx("path", {
+                    /* @__PURE__ */ jsx_runtime18.jsx("path", {
                       d: "M29 20L25 44 M39 20L35 44 M21 27H44 M20 37H43",
                       strokeWidth: "4.1"
                     })
@@ -38165,9 +37284,9 @@ window.__ModuleLoader__.load({
                 })
               })
             }),
-            /* @__PURE__ */ jsx_runtime20.jsx("main", {
+            /* @__PURE__ */ jsx_runtime18.jsx("main", {
               className: "dg-main",
-              children: /* @__PURE__ */ jsx_runtime20.jsxs(WorkspaceLayout, {
+              children: /* @__PURE__ */ jsx_runtime18.jsxs(WorkspaceLayout, {
                 inspector: true,
                 className: "dg-graph-view",
                 contentClassName: "dg-stage",
@@ -38175,11 +37294,11 @@ window.__ModuleLoader__.load({
                 sideLabel: "Inspector",
                 side: panel,
                 children: [
-                  /* @__PURE__ */ jsx_runtime20.jsx(GraphPaperBackground, {
+                  /* @__PURE__ */ jsx_runtime18.jsx(GraphPaperBackground, {
                     background: appearance.background,
                     intensity: appearance.paperIntensity
                   }),
-                  projection && /* @__PURE__ */ jsx_runtime20.jsx(GraphCanvas, {
+                  projection && /* @__PURE__ */ jsx_runtime18.jsx(GraphCanvas, {
                     sortBy,
                     colorBy,
                     root,
@@ -38228,7 +37347,7 @@ window.__ModuleLoader__.load({
                     },
                     onManual: () => setFollow(false)
                   }),
-                  projection && /* @__PURE__ */ jsx_runtime20.jsx(GraphNavigation, {
+                  projection && /* @__PURE__ */ jsx_runtime18.jsx(GraphNavigation, {
                     compass,
                     go: navigate,
                     value: filters,
@@ -38236,9 +37355,9 @@ window.__ModuleLoader__.load({
                     maximum: walk.max,
                     ticks: filters.mode === "strength" ? new Map : walk.levels
                   }),
-                  noData && /* @__PURE__ */ jsx_runtime20.jsx("div", {
+                  noData && /* @__PURE__ */ jsx_runtime18.jsx("div", {
                     className: "dg-empty",
-                    children: /* @__PURE__ */ jsx_runtime20.jsx("span", {
+                    children: /* @__PURE__ */ jsx_runtime18.jsx("span", {
                       children: noData
                     })
                   })
@@ -38435,12 +37554,12 @@ window.__ModuleLoader__.load({
     }
     
     // integrations/dsh/src/client/surface-root.tsx
-    var jsx_runtime21 = require("react/jsx-runtime");
+    var jsx_runtime19 = require("react/jsx-runtime");
     var SURFACE_ID = "codeforest.split";
     window.__CODEFOREST_API_BASE__ = "http://127.0.0.1:5288";
     function SurfaceRoot({ useTabInfo, useSessions, useTrajectory, sessionId }) {
-      const hostRef = import_react22.useRef(null);
-      const [shadowRoot, setShadowRoot] = import_react22.useState(null);
+      const hostRef = import_react20.useRef(null);
+      const [shadowRoot, setShadowRoot] = import_react20.useState(null);
       const tabInfo = useTabInfo?.();
       const directory = useSessions?.((state) => {
         if (sessionId === undefined)
@@ -38450,12 +37569,10 @@ window.__ModuleLoader__.load({
           return projected;
         return state.byId[sessionId]?.cwd;
       });
-      const nativeGoal = useSessions?.((state) => sessionId === undefined ? null : state.projectionsBySession?.[sessionId]?.values?.goal ?? null);
-      const nativeTodos = useSessions?.((state) => sessionId === undefined ? null : state.projectionsBySession?.[sessionId]?.values?.todos ?? null);
       const sessionTitle = useSessions?.((state) => sessionId === undefined ? undefined : state.projectionsBySession?.[sessionId]?.values?.title);
       const trajectory = useTrajectory?.((state) => state) ?? null;
-      const liveWork = import_react22.useMemo(() => readTrajectoryWork(trajectory), [trajectory]);
-      const boundDirectory = import_react22.useRef(undefined);
+      const liveWork = import_react20.useMemo(() => readTrajectoryWork(trajectory), [trajectory]);
+      const boundDirectory = import_react20.useRef(undefined);
       const sessionDirectory = typeof directory === "string" ? directory : "";
       if (boundDirectory.current !== sessionDirectory) {
         bindWorkspace(sessionDirectory);
@@ -38464,13 +37581,13 @@ window.__ModuleLoader__.load({
       const workspaceKey = JSON.stringify([sessionId ?? null, sessionDirectory]);
       const expanded = tabInfo?.sidebar.expanded !== false;
       const tabVisible = tabInfo?.tab.visible === true;
-      import_react22.useEffect(() => {
+      import_react20.useEffect(() => {
         notifyCodeForestWorkspace();
         return () => {
           notifyCodeForestWorkspace();
         };
       }, [expanded, tabVisible]);
-      import_react22.useEffect(() => {
+      import_react20.useEffect(() => {
         if (!expanded || !tabVisible || !sessionId || !sessionDirectory)
           return;
         const url = apiUrl("/api/codeforest/dsh-surface");
@@ -38490,31 +37607,29 @@ window.__ModuleLoader__.load({
           write(null);
         };
       }, [expanded, tabVisible, sessionId, sessionDirectory]);
-      import_react22.useLayoutEffect(() => {
+      import_react20.useLayoutEffect(() => {
         const host = hostRef.current;
         if (!host)
           return;
         setShadowRoot(host.shadowRoot ?? host.attachShadow({ mode: "open" }));
       }, []);
       const styles = window.__DSH_REACT_SURFACE_STYLES__?.[SURFACE_ID] ?? "";
-      return /* @__PURE__ */ jsx_runtime21.jsx("div", {
+      return /* @__PURE__ */ jsx_runtime19.jsx("div", {
         ref: hostRef,
         className: "codeforest-surface-host",
         style: { width: "100%", height: "100%", minWidth: 0, minHeight: 0, overflow: "hidden" },
-        children: shadowRoot && expanded ? import_react_dom.createPortal(/* @__PURE__ */ jsx_runtime21.jsxs(jsx_runtime21.Fragment, {
+        children: shadowRoot && expanded ? import_react_dom.createPortal(/* @__PURE__ */ jsx_runtime19.jsxs(jsx_runtime19.Fragment, {
           children: [
-            /* @__PURE__ */ jsx_runtime21.jsx("style", {
+            /* @__PURE__ */ jsx_runtime19.jsx("style", {
               children: styles
             }),
-            /* @__PURE__ */ jsx_runtime21.jsx("div", {
+            /* @__PURE__ */ jsx_runtime19.jsx("div", {
               id: "dsh-react-surface-root",
-              children: /* @__PURE__ */ jsx_runtime21.jsx("div", {
+              children: /* @__PURE__ */ jsx_runtime19.jsx("div", {
                 className: "codeforest-surface",
-                children: /* @__PURE__ */ jsx_runtime21.jsx(CodeForestApp, {
+                children: /* @__PURE__ */ jsx_runtime19.jsx(CodeForestApp, {
                   sessionId,
                   sessionTitle: typeof sessionTitle === "string" ? sessionTitle : undefined,
-                  nativeGoal,
-                  nativeTodos,
                   liveWork
                 }, workspaceKey)
               })
@@ -38525,7 +37640,7 @@ window.__ModuleLoader__.load({
     }
     
     // integrations/dsh/src/client/index.tsx
-    var jsx_runtime22 = require("react/jsx-runtime");
+    var jsx_runtime20 = require("react/jsx-runtime");
     var CODEFOREST_TAB_ID = "@codeforest/react-surface/codeforest";
     var CODEFOREST_KIND = "codeforest";
     var inject = ["slots", "sidebarRightTabs", "sidebarRight"];
@@ -38543,14 +37658,14 @@ window.__ModuleLoader__.load({
       }));
       ctx.effect(() => ctx.slots.inject("sidebar.right.pane.tab", () => ctx.slots.register({ name: "sidebar.right.pane.tab", key: CODEFOREST_TAB_ID }, SurfaceRoot)));
       function CodeForestRestoreGrip() {
-        import_react23.useSyncExternalStore(subscribeCodeForestWorkspace, getCodeForestWorkspaceRevision);
-        const [pull, setPull] = import_react23.useState(0);
+        import_react21.useSyncExternalStore(subscribeCodeForestWorkspace, getCodeForestWorkspaceRevision);
+        const [pull, setPull] = import_react21.useState(0);
         const sidebar = ctx.sidebarRight;
         if (sidebar.isExpanded() || sidebar.active()?.kind !== CODEFOREST_KIND)
           return null;
-        return /* @__PURE__ */ jsx_runtime22.jsx("div", {
+        return /* @__PURE__ */ jsx_runtime20.jsx("div", {
           style: { position: "fixed", inset: 0, zIndex: 80, pointerEvents: "none" },
-          children: /* @__PURE__ */ jsx_runtime22.jsx(WallGrip, {
+          children: /* @__PURE__ */ jsx_runtime20.jsx(WallGrip, {
             side: "right",
             label: "Open CodeForest",
             onToggle: () => sidebar.toggleExpanded(),

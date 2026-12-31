@@ -129,6 +129,29 @@ describe('Inspector CLI surface',()=>{
     expect(tokenizeCode('n = 1;').map(token=>token.kind)).toEqual(['plain','operator','plain','number','delimiter']);
   });
 
+  it('shows a repeated source title once instead of on every activity block',()=>{
+    const source='Build into Joomla and stop';
+    const html=renderToStaticMarkup(<CliView live={{available:true,active:0,commands:[
+      {id:'c1',name:'pwsh',command:'npm test',summary:'Run tests',state:'complete',startedAt:1000,endedAt:1200,output:'green',source},
+      {id:'c2',name:'pwsh',command:'npm run build',summary:'Build',state:'complete',startedAt:1300,endedAt:1400,output:'ok',source},
+    ],messages:[
+      {id:'m1',kind:'reasoning',title:'Thinking',text:'I will inspect.',at:900,source},
+      {id:'m2',kind:'reasoning',title:'More',text:'More prose.',at:1500,source},
+    ]}}/>);
+    expect(html.split(source).length-1).toBe(1);
+    expect(html).toContain('I will inspect.');
+    expect(html).toContain('More prose.');
+  });
+
+  it('labels a repeated request source once',()=>{
+    const source='Build into Joomla and stop';
+    const html=renderToStaticMarkup(<CliView live={{available:true,active:0,commands:[],messages:[
+      {id:'u1',kind:'user',title:'First',text:'',at:900,source},
+      {id:'u2',kind:'user',title:'Second',text:'',at:1000,source},
+    ]}}/>);
+    expect(html.split(source).length-1).toBe(1);
+  });
+
   it('wraps un-fenced JSON-like progress blocks so they are colored too',()=>{
     const source='Handoff:\n{\n  "version": 1,\n  "coderId": "deepseek"\n}\nThen continue.';
     const html=renderToStaticMarkup(<CliView live={{available:true,active:0,commands:[],messages:[

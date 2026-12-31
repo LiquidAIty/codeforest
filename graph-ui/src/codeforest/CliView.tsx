@@ -1,6 +1,6 @@
 // Entity: Agent Integration
 // Relationship: Renders public host progress and command activity with shared syntax colors.
-import {useEffect,useMemo,useRef,useState,type CSSProperties,type ReactNode} from 'react';
+import {Fragment,useEffect,useMemo,useRef,useState,type CSSProperties,type ReactNode} from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import {MONACO_SYNTAX as C} from './editorPalette';
@@ -140,11 +140,29 @@ export default function CliView({live,goal,goalDetail,fileAction}:{live?:LiveWor
   const [requestTab,setRequestTab]=useState<'input'|'goal'|null>(null);
   const shownRequestTab=requestTab||(goal&&!prompts.length?'goal':'input');
   const activity=useMemo(()=>{
-    const rows:Array<{key:string;at:number|null;order:number;message?:LiveWorkMessage;command?:LiveWorkEntry}>= [];
+    const rows:Array<{key:string;at:number|null;order:number;message?:LiveWorkMessage;command?:LiveWorkEntry;showSource?:boolean}>= [];
     progress.forEach((message,index)=>rows.push({key:'message:'+message.id,at:message.at,order:index,message}));
     commands.forEach((command,index)=>rows.push({key:'command:'+command.id,at:command.startedAt,order:progress.length+index,command}));
-    return rows.sort((left,right)=>(left.at??Number.POSITIVE_INFINITY)-(right.at??Number.POSITIVE_INFINITY)||left.order-right.order);
+    rows.sort((left,right)=>(left.at??Number.POSITIVE_INFINITY)-(right.at??Number.POSITIVE_INFINITY)||left.order-right.order);
+    // One source caption per run of blocks. Repeating the same session title on
+    // every message and command is noise, not information.
+    let previousSource='';
+    for(const row of rows){
+      const source=row.message?.source||row.command?.source||'';
+      row.showSource=!!source&&source!==previousSource;
+      previousSource=source;
+    }
+    return rows;
   },[commands,progress]);
+  const promptLabels=useMemo(()=>{
+    let previous='';
+    return prompts.map(message=>{
+      const label=message.source||MESSAGE_LABEL[message.kind]||'';
+      const show=!!label&&label!==previous;
+      previous=label;
+      return show?label:'';
+    });
+  },[prompts]);
   useEffect(()=>{const node=scroller.current;if(node&&follow.current)node.scrollTop=node.scrollHeight;},[activity]);
   const syntax={
     '--cf-code':'#'+C.variable,'--cf-keyword':'#'+C.keyword,'--cf-string':'#'+C.string,
@@ -161,8 +179,8 @@ export default function CliView({live,goal,goalDetail,fileAction}:{live?:LiveWor
         {goal&&<button type="button" role="tab" aria-selected={shownRequestTab==='goal'} onClick={()=>setRequestTab('goal')}>Goal</button>}
       </div>
       <div role="tabpanel" aria-label="Input" hidden={shownRequestTab!=='input'}>
-        {prompts.length?prompts.map(message=><article key={message.id} className={'cf-cli-message is-'+message.kind}>
-          <header>{message.kind!=='reasoning'&&<span>{message.source||MESSAGE_LABEL[message.kind]}</span>}{message.at&&<small>{time(message.at)}</small>}</header>
+        {prompts.length?prompts.map((message,index)=><article key={message.id} className={'cf-cli-message is-'+message.kind}>
+          <header>{promptLabels[index]&&<span>{promptLabels[index]}</span>}{message.at&&<small>{time(message.at)}</small>}</header>
           {message.title&&<h4>{message.title}</h4>}{message.text&&<MessageBody text={message.text}/>}
         </article>):<p className="cf-cli-empty">No user or agent input is attached to this view.</p>}
       </div>
@@ -178,8 +196,8 @@ export default function CliView({live,goal,goalDetail,fileAction}:{live?:LiveWor
         if(row.message){
           const message=row.message;
           return <article key={row.key} className={'cf-cli-message is-'+message.kind}>
-            {(message.at||message.streaming||message.source)&&<header>
-              {message.source&&<span>{message.source}</span>}
+            {(message.at||message.streaming||row.showSource)&&<header>
+              {row.showSource&&<span>{message.source}</span>}
               {message.at&&<small>{time(message.at)}</small>}
               {message.streaming&&<small>streaming</small>}
             </header>}
@@ -195,20 +213,22 @@ export default function CliView({live,goal,goalDetail,fileAction}:{live?:LiveWor
           const duration=elapsed===null?null:elapsed<1000?elapsed+' ms':(elapsed/1000).toFixed(1)+' s';
           const status=command.state==='running'?'Running':command.state==='failed'?'Failed':'Complete';
           const ended=time(command.endedAt);
-          return <details key={row.key} className={'cf-cli-command is-'+command.state+' tool-'+toolActivityKind(command.name)} open={command.state==='failed'}>
-            <summary>
-              <span className="cf-cli-command-name">{toolTitle(command.name)}</span>
-              {openFile?<button type="button" className="cf-cli-command-summary cf-cli-file" title={file||undefined}
-                onClick={event=>{event.preventDefault();openFile();}}>{description}</button>:
-                <span className="cf-cli-command-summary" title={file||description}>{description}</span>}
-              {command.source&&<small className="cf-cli-source">{command.source}</small>}
-              <small title={[status,ended,duration].filter(Boolean).join(' · ')}>{command.state==='failed'&&duration?'Failed · ':''}{duration||status}</small>
-            </summary>
-            {command.command&&<pre className="cf-cli-command-input" aria-label="Tool arguments"><CommandText command={command.command}/></pre>}
-            {!command.command&&command.files?.length===1&&<p className="cf-cli-command-detail">{command.files[0]}</p>}
-            {command.detail&&<p className="cf-cli-command-detail">{command.detail}</p>}
-            {command.output&&<pre>{command.output}</pre>}
-          </details>;
+          return <Fragment key={row.key}>
+            {row.showSource&&<div className="cf-cli-source">{command.source}</div>}
+            <details className={'cf-cli-command is-'+command.state+' tool-'+toolActivityKind(command.name)} open={command.state==='failed'}>
+              <summary>
+                <span className="cf-cli-command-name">{toolTitle(command.name)}</span>
+                {openFile?<button type="button" className="cf-cli-command-summary cf-cli-file" title={file||undefined}
+                  onClick={event=>{event.preventDefault();openFile();}}>{description}</button>:
+                  <span className="cf-cli-command-summary" title={file||description}>{description}</span>}
+                <small title={[status,ended,duration].filter(Boolean).join(' · ')}>{command.state==='failed'&&duration?'Failed · ':''}{duration||status}</small>
+              </summary>
+              {command.command&&<pre className="cf-cli-command-input" aria-label="Tool arguments"><CommandText command={command.command}/></pre>}
+              {!command.command&&command.files?.length===1&&<p className="cf-cli-command-detail">{command.files[0]}</p>}
+              {command.detail&&<p className="cf-cli-command-detail">{command.detail}</p>}
+              {command.output&&<pre>{command.output}</pre>}
+            </details>
+          </Fragment>;
       })}
     </div>
   </div>;
