@@ -19,6 +19,8 @@ An adapter can associate a tool event with exact worktree file paths. Those path
 
 Other coders can use the portable MCP manifest if their host supports MCP. Automatic Activity and camera following also require a host adapter that supplies its own public events. MCP registration alone provides the repository tools.
 
+CodeForest keeps one coder session per repository. When a session goes stale, the new coder can call the repository MCP tool `start_codeforest_session` to drop all CodeForest session data for that repository — requests, verification receipts, review handoffs, recorded test evidence and activity — and start over. The code graph and repository files are untouched, and other repositories keep their data.
+
 ## Goal and PromptSpec
 
 The host's native Goal is the single authoritative specification. A looping Goal carries its complete right-sized PromptSpec in the native Goal objective: objective, scope, requirements, tests, acceptance criteria and stop conditions. Simple questions and one-shot tasks do not create a Goal. CodeForest reads the existing native Goal/TODO projection and shows it in the Goal tab; it does not maintain a second specification file or Goal store. MCP callers read `connected_coder.coders[].goal`; `coder_goal` creates or revises that native Goal through the authorized connection, and `coder_message` executes it. `recent_requests` lists the thread's receipts and `work_status` returns the completed `finalResponse`.

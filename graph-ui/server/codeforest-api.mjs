@@ -26,7 +26,8 @@ import { runTests, testRunnerInfo } from './test-runner.mjs';
 import { featureMiniSpec, listSourceFiles } from './features.mjs';
 import { startAssessment, getAssessment, cancelAssessment } from './assessment.mjs';
 import { loadOrBuildIndex, semanticIndexStatus, selectEntities, getFileStructuralConnections, getFileGitStatus, getAssociatedTests, getEntityAtFile } from './semantic-index.mjs';
-import { getWorkspaceActivity, publishWorkspaceActivity } from './workspace-activity.mjs';
+import { getWorkspaceActivity, publishWorkspaceActivity, clearWorkspaceActivity } from './workspace-activity.mjs';
+import { clearCodeForestSession } from './session-reset.mjs';
 import { rememberOpenDshSurface } from './deepseek-coder.mjs';
 import { ReviewHandoffs } from './review-handoffs.mjs';
 import { recordTestEvidence, listTestEvidence } from './test-evidence.mjs';
@@ -90,6 +91,7 @@ const tools = [
     summary: { type: 'string', description: 'Optional reviewer summary.' },
     reviewer: { type: 'string', description: 'Optional reviewer name or harness label.' },
   }],
+  ['start_codeforest_session', 'Drop all CodeForest session data for this repository and start a new session: clears requests, verification receipts, review handoffs, recorded test evidence and activity. Destructive; call only when the user asks to reset CodeForest or start a new CodeForest session.', { repo: repoProperty }],
 ];
 
 const readOnlyTools = new Set([
@@ -214,6 +216,16 @@ function auditRepository(root) {
 
 async function callTool(name, args = {}) {
   let root = rootOf(args);
+  if (name === 'start_codeforest_session') {
+    const binding=connectionFor(root);
+    if(!binding)throw Error('repository_not_connected');
+    let cleared;
+    try{cleared=(await localConnection(root,{action:'reset'})).cleared;}
+    catch{cleared=clearCodeForestSession(root,binding.repositoryId);}
+    const activitySources=clearWorkspaceActivity(root);
+    emit(root,{kind:'activity',work:null});
+    return {repositoryId:binding.repositoryId,started:true,cleared:{...cleared,activitySources}};
+  }
   if (visualTools.some(([tool]) => tool === name)) {
     if(name==='focus_files'&&args.action!=='review')await prepareInventory(root);
     return visualTool(root,name,args);

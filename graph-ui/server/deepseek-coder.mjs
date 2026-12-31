@@ -117,6 +117,8 @@ export class DeepSeekCoder{
     this.current=null;
     this.reviews=new ReviewHandoffs(binding.root,binding.repositoryId);
   }
+  /** Forget in-memory session state after the repository's CodeForest data was dropped. */
+  reset(){this.sessionId=null;this.current=null;}
   async reviewHandoff(job){
     if(job.state!=='completed')return null;
     const existing=this.reviews.get(job.requestId);

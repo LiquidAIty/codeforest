@@ -97,6 +97,14 @@ export function getWorkspaceActivity(root){
     active:mergedCommands.filter(command=>command.state==='running').length};
 }
 
+/** Drop every activity source published for this repository. Returns how many sources were removed. */
+export function clearWorkspaceActivity(root){
+  const id=workspaceKey(root);
+  const count=wildcard.get(id)?.size||0;
+  wildcard.delete(id);
+  return count;
+}
+
 export function listWorkspaceActivitySources(root){
   return [...sources(root).values()].map(row=>({...row.source,updatedAt:row.updatedAt}));
 }

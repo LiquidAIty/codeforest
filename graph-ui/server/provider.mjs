@@ -11,6 +11,7 @@ import {randomUUID,randomBytes,timingSafeEqual,createHmac,createHash} from 'node
 import {repositoryIdentity,stateRoot,verifyRoot} from './coding.mjs';
 import {Receipts} from './receipts.mjs';
 import {ReviewHandoffs} from './review-handoffs.mjs';
+import {clearSessionFiles} from './session-reset.mjs';
 import {prepareInventory,privatePath,getFileContext,listEntities} from './knowledge.mjs';
 import {Worker} from 'node:worker_threads';
 import {execFile} from 'node:child_process';
@@ -174,9 +175,18 @@ export class Destination {
     return {repositoryId:this.b.repositoryId,label:this.b.label,...deepseek,
       completedResponse:lastCompleted(this.store,deepseek.sessionId),review:this.review(handoff)};
   }
+  /** Drop every request, review handoff, test record and in-memory session for this repository. */
+  resetSession(){
+    const cleared=this.store.clear();
+    const files=clearSessionFiles(this.directory);
+    this.tests.clear();
+    this.deepseek.reset();
+    return {repositoryId:this.b.repositoryId,cleared:{...cleared,...files}};
+  }
   async local(action){
     if(action==='status')return this.localState();
     if(action==='session-status')return {deepseek:await this.refreshDeepseek()};
+    if(action==='reset')return this.resetSession();
     throw Error('unsupported_action');
   }
   close(){this.store.close();}

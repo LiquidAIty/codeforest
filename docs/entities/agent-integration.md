@@ -40,6 +40,8 @@ Open Settings, then Connections, to see the live DSH session and the latest comp
 
 ## Important interfaces
 
+CodeForest keeps one coder session per repository. Call the repository MCP tool `start_codeforest_session` (with the repository root) when the user asks to reset CodeForest or start a new CodeForest session: it drops that repository's requests, verification receipts, review handoffs, recorded test evidence and activity, then leaves the code graph and repository files untouched. Other repositories keep their data.
+
 Send the proposed feature names, source files and tests to focus_files with action propose. The graph frames those files with the matching Wiki pages. Review the choices together and confirm them in chat. Use get_selection with compare enabled to see where Git and the checked paths differ. run_tests uses the chosen repository’s installed test runners.
 
 ## Verification

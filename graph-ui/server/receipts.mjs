@@ -67,6 +67,13 @@ export class Receipts {
       return {requestId,turnId,state,created,updated,head,branch,coderId:JSON.parse(row.receipt).coderId||'deepseek',approval,parentRequestId,completedAt,failure,commandIssues,mode:mode||'task',preview:prompt?.slice(0,180)};
     });
   }
+  /** Drop every request and verification receipt for this repository. */
+  clear(){
+    const requests=this.db.prepare('SELECT COUNT(*) AS count FROM requests').get().count;
+    const verification=this.db.prepare('SELECT COUNT(*) AS count FROM verification').get().count;
+    this.db.exec('DELETE FROM requests; DELETE FROM verification;');
+    return {requests,verification};
+  }
   recordTest(id,report,create=false){
     const sql=create?'INSERT INTO verification (result,id) VALUES(?,?)':'UPDATE verification SET result=? WHERE id=?';
     this.db.prepare(sql).run(JSON.stringify(report),id);
