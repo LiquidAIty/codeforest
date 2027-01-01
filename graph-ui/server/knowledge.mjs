@@ -20,7 +20,7 @@ const DOCUMENT_EXT = new Set(['.md','.mdx','.markdown','.rst','.adoc','.wiki']);
 const PRIVATE = /(?:^|\/)(?:\.env[^/]*|env|[^/]+\.env\.[^/]+|\.?credentials?|secrets?|\.netrc|\.npmrc|\.pypirc|id_rsa|id_ed25519|auth\.json|\.?credentials?[._-][^/]+|\.?secrets?[._-][^/]+)(?:\/|$)|\.(?:env|pem|key|crt|kdbx|pfx|p12|jks|keystore)$/i;
 export function privatePath(p){
   const file=p.replaceAll('\\','/');
-  return PRIVATE.test(file)||file.split('/').some(part=>IGNORED.has(part))||
+  return PRIVATE.test(file)||
     /(?:^|\/)(?:conversations|sessions|runtime-cache|tool-outputs)(?:\/|$)|(?:^|\/)(?:conversation|transcript|tool[-_]output|spillover)(?:[-_.][^/]*)?\.(?:txt|jsonl?|md)$/i.test(file)||
     /\.(?:sqlite3?|db)(?:-wal|-shm|-journal)?$|\.dump$|(?:^|\/)db\/full_backup\.sql$|\.sqlite\.migration\.lock$/i.test(file);
 }
@@ -123,6 +123,28 @@ function parseMentions(text) {
   return mentions;
 }
 
+/** One exact Entity name occurrence, bounded so `Team` does not match `Teams`. */
+function countLiteralName(text, name) {
+  if (!name) return { count: 0, lines: [] };
+  let count = 0;
+  const lines = [];
+  let pos = 0;
+  while ((pos = text.indexOf(name, pos)) !== -1) {
+    const before = pos === 0 ? '' : text[pos - 1];
+    const after = text[pos + name.length] || '';
+    if (!/[A-Za-z0-9_]/.test(before) && !/[A-Za-z0-9_]/.test(after)) {
+      if (count === 0 || lines.length < 5) {
+        let line = 1;
+        for (let i = 0; i < pos; i += 1) if (text.charCodeAt(i) === 10) line += 1;
+        lines.push(line);
+      }
+      count += 1;
+    }
+    pos += name.length;
+  }
+  return { count, lines };
+}
+
 function isSkillDoc(file) {
   return /(^|\/)(skills|\.agents\/skills)\//.test(file);
 }
@@ -150,6 +172,7 @@ function build(root = activeRepository().root, snapshot) {
   const docs = new Map();
   const tests = new Map();
   const unresolved = [];
+  const entityNames = () => [...entities.keys()];
 
   const entityOf = (name) => {
     if (!entities.has(name)) entities.set(name, { name, code: [], tests: [], docs: [] });
@@ -201,13 +224,24 @@ function build(root = activeRepository().root, snapshot) {
       }
       missing.push(mention);
     }
+    const literalMentions = [];
+    for (const name of entityNames()) {
+      const hit = countLiteralName(text, name);
+      if (hit.count) literalMentions.push({ entity: name, count: hit.count, lines: hit.lines });
+    }
     if(page&&!resolvedEntities.includes(title))resolvedEntities.push(title);
+    const authored = new Set(resolvedEntities);
+    for (const hit of literalMentions) {
+      if (!page && !file.startsWith('docs/entities/') && !resolvedEntities.includes(hit.entity)) resolvedEntities.push(hit.entity);
+    }
     for (const name of resolvedEntities) {
+      const evidence = literalMentions.find(item => item.entity === name);
       entityOf(name).docs.push({
-        file, kind, source: page?.name===name?'entity-page':'authored-mention',
+        file, kind, source: page?.name===name?'entity-page':authored.has(name) ? 'authored-mention' : 'name-mention',
+        ...(evidence ? { count: evidence.count, lines: evidence.lines } : {}),
       });
     }
-    docs.set(file, { file, title, kind, links, mentions, entities: resolvedEntities, files: fileRefs, missing, literalMentions:[] });
+    docs.set(file, { file, title, kind, links, mentions, entities: resolvedEntities, files: fileRefs, missing, literalMentions });
     for (const m of missing) unresolved.push({ kind: 'markdown-mention', file, value: m });
   }
 
@@ -244,10 +278,14 @@ function build(root = activeRepository().root, snapshot) {
         }
       }
     }
-    const linkedEntities = new Set(record.entities);
+    const inferredEntities = new Set();
+    for (const dep of linkedFiles) for (const ent of files.get(dep)?.entities || []) {
+      if (!record.entities.includes(ent)) inferredEntities.add(ent);
+    }
+    record.inferredEntities = [...inferredEntities];
+    const linkedEntities = new Set([...record.entities, ...inferredEntities]);
     record.linkedFiles = [...linkedFiles];
     for (const ent of linkedEntities) {
-      if (!record.entities.includes(ent)) record.entities.push(ent);
       const e = entityOf(ent);
       const existing = e.tests.find(t => t.file === file);
       if (existing) existing.linkedFiles = [...linkedFiles];
@@ -315,22 +353,34 @@ export async function changedInventory(root,paths){
 export async function prepareInventory(root,refresh=false){
   const key=path.resolve(root),previous=cache.get(key),policy=policyVersion(key);
   if(!refresh&&previous&&previous.policy===policy&&Date.now()-previous.at<120000){
-    const old=previous.value.inventory.map(item=>item.file),allowed=allowedIndexedPaths(root,previous.listed||old);
-    if(allowed.length===old.length&&allowed.every((item,i)=>item===old[i]))return previous.value;
-    const value=build(root,{listed:allowed,texts:previous.value._texts});cache.set(key,{...previous,policy,value});return value;
+    // The persisted graph already proves these paths were admitted. Keep the
+    // warm read to an in-memory lookup; an explicit refresh re-applies ignores.
+    return previous.value;
   }
   if(listing.has(key)){if(!refresh)return listing.get(key);await listing.get(key);}
   const task=(async()=>{
     let listed,indexAvailable=true;
-    try{listed=await indexedFiles(root);}catch(error){
-      if(!String(error?.message||error).includes('No Code Based Memory index exists'))throw error;
+    if(refresh){
+      try{listed=await indexedFiles(root);}catch(error){
+        if(!String(error?.message||error).includes('No Code Based Memory index exists'))throw error;
+        listed=[];indexAvailable=false;
+      }
+    }else{
+      // CodeForest owns this inventory. CBM is optional enrichment, not the source
+      // of truth for opening, selecting or navigating an existing graph.
+      const {graphStoreKnowledge}=await import('./graph-store.mjs');
+      const stored=graphStoreKnowledge(root);
+      if(stored){
+        cache.set(key,{at:Date.now(),policy,value:stored,listed:stored.inventory.map(item=>item.file),saved:previous?.saved||[]});
+        return stored;
+      }
       listed=[];indexAvailable=false;
     }
     if(policy!==policyVersion(key))throw Error('Ignore policy changed while reading repository. Reload to apply it.');
     const current=cache.get(key);
     if(!refresh&&current&&current!==previous&&current.policy===policy)return current.value;
     listed=[...new Set([...listed,...(previous?.saved||[])])];
-    const value=build(root,{listed:allowedIndexedPaths(root,listed)});
+    const value=build(root,{listed:refresh?allowedIndexedPaths(root,listed):listed});
     value.indexAvailable=indexAvailable;
     cache.set(key,{at:Date.now(),policy,value,listed,saved:previous?.saved||[]});
     return value;
@@ -407,7 +457,7 @@ export function getFileContext(root, filePath) {
   const docs = [...k.docs.values()].filter(d => d.entities.some(e => record.entities.includes(e)));
   const skills = [...k.docs.keys()].filter(p => /(^|\/)(skills|\.agents\/skills)\//.test(p) && docs.some(d => d.file === p));
   return { file, found: true, kind: record.kind, entities: record.entities, relationships: record.relationships,
-    linkedFiles: record.linkedFiles || [], docs: docs.map(d => d.file), skills, tests: record.kind === 'test' ? [file] :
+    inferredEntities: record.inferredEntities || [], linkedFiles: record.linkedFiles || [], docs: docs.map(d => d.file), skills, tests: record.kind === 'test' ? [file] :
       [...k.tests.values()].filter(t => (t.linkedFiles || []).includes(file)).map(t => t.file) };
 }
 

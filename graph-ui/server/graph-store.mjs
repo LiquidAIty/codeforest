@@ -203,6 +203,118 @@ export function graphStoreSummary(root){
   }finally{db.close();}
 }
 
+/** Read the paths CodeForest already owns without consulting CBM. */
+export function graphStoreSourcePaths(root){
+  const file=findGraphStore(root);
+  if(!file||!fs.existsSync(file))return [];
+  let db;
+  try{db=open(file);}catch{return [];}
+  try{
+    return db.prepare("SELECT path FROM graph_sources WHERE sync_status<>'deleted' ORDER BY path").all().map(row=>row.path);
+  }catch{
+    return [];
+  }finally{db.close();}
+}
+
+/**
+ * Rebuild the knowledge view directly from CodeForest's persistent graph.
+ * This deliberately reads no source bytes and asks no CBM question: those are
+ * explicit refresh/enrichment paths, not the price of opening the graph.
+ */
+export function graphStoreKnowledge(root){
+  const file=findGraphStore(root);
+  if(!file||!fs.existsSync(file))return null;
+  let db;
+  try{db=open(file);}catch{return null;}
+  try{
+    const sourceRows=db.prepare("SELECT path,kind FROM graph_sources WHERE sync_status<>'deleted' ORDER BY path").all();
+    const relations=db.prepare('SELECT source_type,source_id,target_id,target_type,kind,label FROM graph_relationships').all();
+    const entityRows=db.prepare('SELECT name,description,page FROM graph_entities ORDER BY name').all();
+    if(!sourceRows.length)return null;
+    const facts=new Map();
+    for(const row of db.prepare('SELECT path,facts_json FROM graph_effects').all()){
+      try{facts.set(row.path,JSON.parse(row.facts_json));}catch{/* one stale fact must not close the graph */}
+    }
+
+    const entities=new Map(entityRows.map(row=>[row.name,{
+      name:row.name,description:row.description||'',page:row.page||undefined,code:[],tests:[],docs:[],
+    }]));
+    const entityOf=name=>{
+      if(!entities.has(name))entities.set(name,{name,description:'',code:[],tests:[],docs:[]});
+      return entities.get(name);
+    };
+    const inventory=[],files=new Map(),docs=new Map(),tests=new Map();
+    const sourceByFile=new Map(sourceRows.map(row=>[row.path,row.kind]));
+    const factOf=file=>facts.get(file)||{};
+    const linkedAt=new Map();
+    for(const rel of relations)if(rel.kind==='file_import'){
+      if(!linkedAt.has(rel.source_id))linkedAt.set(rel.source_id,[]);
+      linkedAt.get(rel.source_id).push(rel.target_id);
+    }
+    for(const row of sourceRows){
+      const file=row.path,kind=row.kind,fact=factOf(file);
+      inventory.push({file,kind,lines:fact.lines,header:undefined});
+      if(kind==='file'||kind==='test'){
+        const record={file,issues:fact.issues||[],header:undefined,filePath:file,kind:kind==='test'?'test':'source',
+          entities:[],relationships:[],linkedFiles:linkedAt.get(file)||[]};
+        files.set(file,record);
+        if(kind==='test')tests.set(file,record);
+      }else if(kind==='doc'||kind==='wiki'||kind==='skill'){
+        const rawLinks=Array.isArray(fact.doc?.links)?fact.doc.links:[];
+        const known=new Set(sourceRows.map(item=>item.path));
+        const links=[];
+        for(const raw of rawLinks){
+          if(typeof raw!=='string'||!raw||/^(?:[a-z]+:|#|\/\/)/i.test(raw))continue;
+          const clean=raw.replace(/[?#].*$/,'').replaceAll('\\','/').trim();
+          if(!clean)continue;
+          const relative=path.posix.normalize(path.posix.join(path.posix.dirname(file),clean)).replace(/^\.\//,'');
+          const direct=clean.replace(/^\.\//,'');
+          const target=[relative,direct].find(candidate=>known.has(candidate));
+          if(target&&target!==file&&!links.some(link=>link.target===target))links.push({target,kind:'markdown',lines:[]});
+        }
+        docs.set(file,{file,title:fact.doc?.title||path.basename(file,path.extname(file)),
+          kind:kind==='skill'?'skill':'doc',links,mentions:[],entities:[],files:[],missing:[],literalMentions:[]});
+      }
+    }
+    const entityByName=name=>entityOf(name);
+    for(const rel of relations){
+      if(rel.source_type!=='file')continue;
+      const source=rel.source_id;
+      if(rel.kind==='entity_source'){
+        const record=files.get(source); if(!record)continue;
+        const entity=entityByName(rel.target_id);
+        if(!record.entities.includes(rel.target_id))record.entities.push(rel.target_id);
+        record.relationships.push({entity:rel.target_id,relationship:rel.label||''});
+        entity.code.push({file:source,relationship:rel.label||''});
+      }else if(rel.kind==='entity_test'){
+        const record=files.get(source); if(!record)continue;
+        const entity=entityByName(rel.target_id);
+        if(!record.entities.includes(rel.target_id))record.entities.push(rel.target_id);
+        record.relationships.push({entity:rel.target_id,relationship:rel.label||''});
+        if(!entity.tests.some(item=>item.file===source))entity.tests.push({file:source,linkedFiles:record.linkedFiles||[]});
+      }else if(rel.kind==='entity_document'){
+        const record=docs.get(source); if(!record)continue;
+        if(!record.entities.includes(rel.target_id))record.entities.push(rel.target_id);
+        const entity=entityByName(rel.target_id);
+        if(!entity.docs.some(item=>item.file===source))entity.docs.push({file:source,kind:record.kind});
+      }
+    }
+    const list=[...entities.values()].sort((a,b)=>a.name.localeCompare(b.name));
+    const sourceFiles=[...files.values()].filter(record=>record.kind==='source');
+    const result={repo:root,generatedAt:new Date().toISOString(),sourceCount:sourceFiles.length,testFileCount:tests.size,
+      docCount:docs.size,entities:list,files,docs,tests,inventory,excluded:{},unresolved:[],counts:{
+        entities:list.length,annotatedSourceFiles:sourceFiles.filter(record=>record.entities.length).length,
+        testFiles:tests.size,associatedTestFiles:[...tests.values()].filter(record=>record.entities.length).length,
+        markdownFiles:docs.size,
+      }};
+    Object.defineProperty(result,'_texts',{value:new Map(),enumerable:false});
+    result.indexAvailable=true;
+    return result;
+  }catch{
+    return null;
+  }finally{db.close();}
+}
+
 /** Persist the Python rail's typed, hash-bound facts and current file imports/test methods. */
 export function persistGraphEffects(root,effects){
   const file=findGraphStore(root);

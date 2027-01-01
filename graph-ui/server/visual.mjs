@@ -2,7 +2,7 @@
 // Relationship: Validates proposals, synchronizes visual scope and compares an explicit proposal with Git on request.
 import path from 'node:path';
 import {gitStatus,compareGit,resolveCommit} from './git-tools.mjs';
-import { knowledge } from './knowledge.mjs';
+import { allowedIndexedPaths, knowledge, recordSavedPath } from './knowledge.mjs';
 import { workspaceKey as key } from './workspace-activity.mjs';
 
 const clients = new Set();
@@ -115,9 +115,25 @@ export function visualTool(root,name,args) {
   const k=knowledge(root);
   const files=new Map(k.inventory.map(f=>[key(path.resolve(root,f.file)),f]));
   const resolve=(v,test=false)=>{
-    const found=files.get(key(path.resolve(root,String(v).replaceAll('\\','/'))));
-    if(!found || (test&&found.kind!=='test'))throw new Error('Unknown '+(test?'test':'file')+': '+v);
-    return found.file;
+    const wanted=String(v).replaceAll('\\','/');
+    const found=files.get(key(path.resolve(root,wanted)));
+    if(found && (!test||found.kind==='test'))return found.file;
+    // A file discovered by an agent's CBM search may be newer than the saved
+    // graph. Validate it locally and add it through CodeForest's own saved-file
+    // path; never rediscover the whole repository through CBM to do this.
+    {
+      const candidate=allowedIndexedPaths(root,[wanted])[0];
+      if(candidate){
+        const updated=recordSavedPath(root,candidate);
+        const added=updated.inventory.find(entry=>entry.file===candidate);
+        if(added && (test?added.kind==='test':added.kind!=='test')){
+          files.set(key(path.resolve(root,added.file)),added);
+          void import('./graph-store.mjs').then(({syncGraphPaths})=>syncGraphPaths(root,[added.file],updated)).catch(()=>{});
+          return added.file;
+        }
+      }
+    }
+    throw new Error('Unknown '+(test?'test':'file')+': '+v);
   };
   const entities=[...new Set(args.entities||[])];
   if(entities.some(n=>!k.entities.some(e=>e.name===n)))throw new Error('Unknown Entity');

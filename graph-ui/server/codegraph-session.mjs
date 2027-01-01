@@ -79,7 +79,7 @@ export async function indexedFiles(root){
   if(!project)throw Error('No Code Based Memory index exists for this folder. Initialize it with CBM.');
   const files=[];let cursor;
   do{
-    const page=await callCbm('query_graph',{project,query:'MATCH (f:File) RETURN f.file_path',format:'json',max_rows:500,...(cursor?{cursor}:{})});
+    const page=await callCbm('query_graph',{project,query:'MATCH (f:File) RETURN f.file_path',format:'json',max_rows:5000,max_output_tokens:100000,...(cursor?{cursor}:{})});
     for(const row of page.rows||[])if(typeof row[0]==='string')files.push(row[0]);
     cursor=page.next_cursor;
     if(page.has_more&&!cursor)throw Error('CBM file inventory is incomplete.');

@@ -241,8 +241,10 @@ async function callTool(name, args = {}) {
     const index = await refreshIndex(root, mode);
     for (const key of [...layoutCache.keys()]) if (key.startsWith(root + '|')) layoutCache.delete(key);
     await prepareInventory(root, true);
+    const {reconcileGraphStore}=await import('./graph-store.mjs');
+    const graphStore=reconcileGraphStore(root);
     emit(root, { kind: 'graph-sync', inventoryReady: true });
-    return { repo: root, refreshed: true, mode, index };
+    return { repo: root, refreshed: true, mode, index, graphStore };
   }
   if (visualTools.some(([tool]) => tool === name)) {
     if(name==='focus_files'&&args.action!=='review')await prepareInventory(root);

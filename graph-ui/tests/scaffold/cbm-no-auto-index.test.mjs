@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import {openIndex,releaseIndexes,searchIndex} from '../../server/codegraph-session.mjs';
+import {refreshIndex,releaseIndexes,searchIndex} from '../../server/codegraph-session.mjs';
 import {prepareInventory} from '../../server/knowledge.mjs';
 
 test('opening or searching an unindexed folder never starts an index',async t=>{
@@ -30,11 +30,11 @@ test('opening or searching an unindexed folder never starts an index',async t=>{
   }await new Promise(resolve=>setTimeout(resolve,250));await fs.promises.rm(root,{recursive:true,force:true,maxRetries:30,retryDelay:100});});
   const graph=await prepareInventory(root);
   assert.equal(graph.indexAvailable,false);assert.equal(graph.inventory.length,0);
-  await assert.rejects(searchIndex(root,{query:'sample'}),/No Code Based Memory index/);
+  // The shared read connection is JSON-RPC, not the CLI transport the fake
+  // above stands in for; it still must not start an index.
+  await assert.rejects(searchIndex(root,{query:'sample'}));
   assert.equal(fs.readFileSync(log,'utf8').includes('index_repository'),false);
-  await openIndex(root,true);
+  const refreshed=await refreshIndex(root,'fast');
+  assert.deepEqual(refreshed.structuredContent,{project:'fixture'});
   assert.equal(fs.readFileSync(log,'utf8').split('\n').filter(value=>value==='index_repository').length,1);
-  assert.deepEqual((await prepareInventory(root,true)).inventory.map(file=>file.file),['sample.ts']);
-  await openIndex(root,true);
-  assert.equal(fs.readFileSync(log,'utf8').split('\n').filter(value=>value==='index_repository').length,2);
 });

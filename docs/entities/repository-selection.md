@@ -19,7 +19,7 @@ Expand Repository in Settings for folder selection and refresh. Advanced Diagnos
 
 ## Important interfaces
 
-repositoryFor resolves the selected folder's real path without walking up to a Git root. The browser remembers deliberately opened folders. A switch resets the current graph and preserves appearance preferences. File discovery uses an existing CBM index; creating or refreshing that index is explicit.
+repositoryFor resolves the selected folder's real path without walking up to a Git root. The browser remembers deliberately opened folders. A switch resets the current graph and preserves appearance preferences. Opening and selecting read the persisted CodeForest graph. CBM is used for agent code-intelligence searches and contextual enrichment; creating or refreshing its index is explicit.
 
 ## Verification
 

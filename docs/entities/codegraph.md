@@ -12,6 +12,10 @@ Entity membership, imports/exports, and CodeGraph context are separate layers. I
 
 The file Node view keeps those layers distinct. It shows Entity/Category membership, imports/exports, tests, Git state and CodeGraph relationships as the architecture. A separate CodeGraph section shows only indexed symbol/node and edge facts for that file, with their identifiers and counts. The Goal tab's graph controller owns two small distribution donuts: extensions come from the actual loaded file names and CodeGraph node types from the loaded index. Clicking a bucket toggles the existing graph node filter in every view, and only selected buckets keep their normal color. Toggling a CodeGraph node type also turns on the CodeGraph node overlay when it is Off, so the choice has an immediate visible effect. Entity membership is overlapping rather than a single partition, so the Entity filter stays a checkbox list and is shown open in the graph controller.
 
+Opening a saved graph reads CodeForest's own `graph.sqlite`: inventory, Entities, files, tests, documentation relationships and the graph model are available without enumerating files or asking CBM. `focus_files` resolves existing graph paths directly and accepts an explicit repository file through the same validated saved-file path, which persists it to `graph.sqlite`. CBM is the agent's code-intelligence search tool, not a prerequisite for opening, selecting or navigating the graph. A repository refresh is the explicit path that reads CBM inventory and persists the refreshed graph.
+
+Explicit Entity membership comes from the authored header pairs. A literal Entity name in Markdown is documented context, and a test may gain an Entity association by importing that Entity's source; its own `entities` list remains its authored membership while `inferredEntities` holds the import-derived context. Restoring the removed name mentions and source-to-test associations is regression-tested without collapsing these two kinds of relationship.
+
 On a saved-file change, the existing watcher queues `graph-rail.py` for the changed paths. That Python worker reads the saved bytes and returns file hashes, authored memberships, resolved imports, exports, and test methods. `graph-rail.mjs` passes the current inventory and CodeGraph semantic-index status; `graph-store.mjs` validates persistence and stores the facts in the existing per-worktree `graph.sqlite`. The rail does not create a second graph or database. An unavailable rail is reported as a failed Graph rail event; stale imports and test methods are removed when the saved file no longer contains them.
 
 ## Source
@@ -31,6 +35,7 @@ On a saved-file change, the existing watcher queues `graph-rail.py` for the chan
 - [graphModel.ts](../../graph-ui/src/codeforest/graphModel.ts) Builds authored membership and preserves structural evidence on directed file links.
 - [graph-rail.py](../../graph-ui/server/graph-rail.py) Reads saved source bytes to derive membership, import/export and test-method facts with content hashes.
 - [graph-rail.mjs](../../graph-ui/server/graph-rail.mjs) Runs the Python worker for changed paths and returns typed effects to the existing service.
+- [graph-store.mjs](../../graph-ui/server/graph-store.mjs) Persists and re-opens the authoritative graph facts and relationships in the existing `graph.sqlite`.
 - [FileContext.tsx](../../graph-ui/src/codeforest/FileContext.tsx) Places Entity membership and directional imports, exports and related tests before the selected file's source in the Inspector.
 - [repositoryGraph.ts](../../graph-ui/src/codeforest/repositoryGraph.ts) Resolves file identities and links the correct Markdown page to each feature.
 
@@ -49,4 +54,6 @@ Open a file with two feature pairs. Verify that the same file opens from both gr
 - [graphModel.test.ts](../../graph-ui/src/codeforest/graphModel.test.ts) Checks file membership, documentation links, tests and structural weights.
 - [graph-rail.test.mjs](../../graph-ui/tests/scaffold/graph-rail.test.mjs) Checks that the Python worker derives a real saved file hash, verified import target, export name and test method, and that re-running it after an edit replaces stale import/test relationships in `graph.sqlite`.
 - [graph-store.test.mjs](../../graph-ui/tests/scaffold/graph-store.test.mjs) Checks Entity/Relationship persistence, deleted-file replacement, document mentions and recovery from a locked or unavailable database.
-- [entity-discovery.test.mjs](../../graph-ui/tests/scaffold/entity-discovery.test.mjs) Checks repository discovery, emitted TypeScript import paths and ignore rules.
+- [entity-discovery.test.mjs](../../graph-ui/tests/scaffold/entity-discovery.test.mjs) Checks repository discovery, emitted TypeScript import paths, explicit versus inferred test membership and ignore rules.
+- [graph-open-without-cbm.test.mjs](../../graph-ui/tests/scaffold/graph-open-without-cbm.test.mjs) Opens a persisted graph and selects a new explicit file in a fresh process with CBM unavailable.
+- [cbm-no-auto-index.test.mjs](../../graph-ui/tests/scaffold/cbm-no-auto-index.test.mjs) Proves an unindexed folder is not indexed by opening or searching; only an explicit refresh runs the index.

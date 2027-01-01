@@ -13,7 +13,7 @@ import test from 'node:test';
 import {inspectHeader,scanCodeGraph} from '../../server/codegraph.mjs';
 import { gitStatus, gitDiff } from '../../server/git-tools.mjs';
 import {openView,reportSelection,visualTool,closeViews} from '../../server/visual.mjs';
-import { prepareInventory, recordSavedPath, getEntity, listEntities, repositoryGraph } from '../../server/knowledge.mjs';
+import { prepareInventory, recordSavedPath, getEntity, listEntities, repositoryGraph, knowledge } from '../../server/knowledge.mjs';
 
 test('discovers nested code, service modules and Python imports without inferring a category from a name',()=> {
   const root = fs.mkdtempSync(path.join(os.tmpdir(),'codeforest-entities-'));
@@ -52,6 +52,21 @@ test('associates TypeScript tests importing emitted extensions with existing sou
     for(const file of ['amount.ts','amount.test.ts','unrelated.test.ts'])recordSavedPath(root,file);
     const bundle=getEntity(root,['Totals']);
     assert.deepEqual(bundle.tests.map(t=>[t.file,t.linkedFiles]),[['amount.test.ts',['amount.ts']]]);
+  } finally { fs.rmSync(root,{recursive:true,force:true}); }
+});
+
+test('a test file keeps its authored Entity membership beside imported source context',()=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'codeforest-membership-'));
+  try{
+    execFileSync('git',['init','-q',root],{windowsHide:true});
+    fs.writeFileSync(path.join(root,'source.ts'),'// Entity: Source\n// Relationship: Supplies the source value.\nexport const source=1;');
+    fs.writeFileSync(path.join(root,'source.test.ts'),'// Entity: Test Suite\n// Relationship: Checks the source value.\nimport {source} from "./source";');
+    for(const file of ['source.ts','source.test.ts'])recordSavedPath(root,file);
+    const record=knowledge(root).files.get('source.test.ts');
+    assert.deepEqual(record.entities,['Test Suite']);
+    assert.deepEqual(record.inferredEntities,['Source']);
+    assert.deepEqual(getEntity(root,['Test Suite']).tests.map(test=>test.file),['source.test.ts']);
+    assert.deepEqual(getEntity(root,['Source']).tests.map(test=>test.file),['source.test.ts']);
   } finally { fs.rmSync(root,{recursive:true,force:true}); }
 });
 

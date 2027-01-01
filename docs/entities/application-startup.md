@@ -4,7 +4,7 @@ Open one local application for the two coding hosts.
 
 ## How it works
 
-The launcher checks the loopback health endpoint. Opening a repository reuses its existing native index or prepares a missing one. Refresh reads current status and files. Reindex repository requests a full rebuild.
+The launcher checks the loopback health endpoint. Opening a repository reads the persisted CodeForest graph without waiting for CBM. Refresh is explicit; reindex repository and CBM enrichment remain explicit operations.
 
 ## Source
 

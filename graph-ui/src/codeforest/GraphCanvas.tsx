@@ -116,10 +116,13 @@ function install(canvas:HTMLCanvasElement,props:()=>CanvasProps) {
   const request=()=>{dirty=true;if(!frame)frame=requestAnimationFrame(draw);};
   const shiftView=()=>camera.setViewOffset(width,height,width*offsetX,height*offsetY,width,height);
   const resize=()=>{
-    width=canvas.clientWidth;height=canvas.clientHeight;
-    if(!width||!height)return;
+    const nextWidth=canvas.clientWidth,nextHeight=canvas.clientHeight;
+    if(!nextWidth||!nextHeight)return;
     const ratio=Math.min(devicePixelRatio||1,1.75);
-    canvas.width=Math.floor(width*ratio);canvas.height=Math.floor(height*ratio);
+    const nextPixelsWidth=Math.floor(nextWidth*ratio),nextPixelsHeight=Math.floor(nextHeight*ratio);
+    if(width===nextWidth&&height===nextHeight&&canvas.width===nextPixelsWidth&&canvas.height===nextPixelsHeight)return;
+    width=nextWidth;height=nextHeight;
+    canvas.width=nextPixelsWidth;canvas.height=nextPixelsHeight;
     ctx.setTransform(ratio,0,0,ratio,0,0);
     rivers?.resize(width,height,ratio);
     if(!first&&props().node&&(offsetX||offsetY))frameSpace();
@@ -673,7 +676,12 @@ export default function GraphCanvas(props:CanvasProps){
     instance.current=install(canvas.current!,()=>latest.current);
     return ()=>{instance.current?.dispose();instance.current=null;};
   },[]);
-  useLayoutEffect(()=>{instance.current?.request();});
+  useLayoutEffect(()=>{instance.current?.request();},[
+    props.projection,props.visible,props.lens,props.prefs,props.root,props.sortBy,props.colorBy,props.pan,
+    props.freeze,props.indexedRivers,props.range,props.node,props.edge,props.symbol,props.camera,props.hasPlan,
+    props.checked,props.inspected,props.changes,props.fresh,props.activity,props.writing,props.reading,
+    props.written,props.newFiles,props.flash,props.verification,
+  ]);
   return <div className="dg-graph-host" data-testid="codeforest-graph-host">
     <canvas ref={canvas} aria-label="CodeForest canvas" style={{width:'100%',height:'100%',touchAction:'none'}}/>
   </div>;
