@@ -650,7 +650,7 @@ button.dg-chip:hover { border-color: var(--dg-line-strong); background: rgba(96,
 .dg-settings .film-range {gap:10px;grid-template-columns:90px minmax(30px,1fr) 44px;min-height:32px;}
 .dg-settings .film-range input {accent-color:var(--dg-mint);}
 .dg-settings .film-options:empty {display:none;}
-.dg-settings .film-range span:last-child {font:10px var(--dg-mono);}
+.dg-settings .film-range output {font:10px var(--dg-mono);}
 .dg-settings .dg-pref-colors {grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));}
 
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {

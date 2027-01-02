@@ -74,6 +74,7 @@ function combineWork(...sources:(LiveWorkSnapshot|null|undefined)[]):LiveWorkSna
 export type NativeContext={
   sessionId?:string;sessionTitle?:string;
   liveWork?:LiveWorkSnapshot|null;film?:Film;
+  filmSaved?:boolean;filmTemporary?:boolean;onFilmChange?:(value:Film|null)=>void;
   hostRevision?:number;
   shareContext?:(text:string)=>Promise<void>;draftPrompt?:(text:string)=>Promise<void>;
   onRepositoryChange?:(root:string)=>void;
@@ -92,7 +93,7 @@ export default function CodeForestApp(context:NativeContext={}){
   return <Repository key={folder} switchFolder={switchFolder} {...context}/>;
 }
 
-function Repository({switchFolder,sessionId,sessionTitle,liveWork,film,hostRevision}:{switchFolder:(f:string)=>void}&NativeContext){
+function Repository({switchFolder,sessionId,sessionTitle,liveWork,film,filmSaved,filmTemporary,onFilmChange,hostRevision}:{switchFolder:(f:string)=>void}&NativeContext){
   const host=workspaceHost();
   const initialized=useRef(false);
   const [repo,setRepo]=useState<RepoInfo|null>(null);
@@ -1010,7 +1011,9 @@ function Repository({switchFolder,sessionId,sessionTitle,liveWork,film,hostRevis
     </>}
     </div>
   </>;
-  return <WorkspaceFilm projectId={root||'codeforest'} hostFilm={film} className="dg-root" data-testid="codeforest-root" data-dg-motion={appearance.transitions?'on':'off'}>
+  return <WorkspaceFilm projectId={root||'codeforest'} hostFilm={film} hostFilmSaved={filmSaved}
+    hostFilmTemporary={filmTemporary} onHostFilmChange={onFilmChange}
+    className="dg-root" data-testid="codeforest-root" data-dg-motion={appearance.transitions?'on':'off'}>
     <InspectorPanelContext.Provider value={{open,wide,toggleWide:()=>setWide(v=>!v),onOpen:()=>setOpen(true),onClose:()=>setOpen(false)}}>
       <main className="dg-main"><WorkspaceLayout inspector className="dg-graph-view" contentClassName="dg-stage" contentLabel="CodeForest graph" sideLabel="Inspector" side={panel}>
         <GraphPaperBackground background={appearance.background} intensity={appearance.paperIntensity}/>

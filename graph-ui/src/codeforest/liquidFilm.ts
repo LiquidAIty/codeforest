@@ -4,7 +4,7 @@ import type { CSSProperties } from 'react';
 
 export const films = {
   smoke: 'Smoke',
-  approved: 'DarkBlue',
+  approved: 'Dark Blue',
   clear: 'Clear Film',
   black: 'Black Film',
   aqua: 'Aqua Film',
@@ -37,6 +37,10 @@ const swatches = {
   approved: '#173a6c', smoke: '#1f1f1f',
   clear: '#858585', black: '#000000', aqua: '#3399af', amethyst: '#9865cd', solar: '#d99535',
 };
+
+export function filmSwatch(film: Pick<Film, 'preset' | 'tint'>): string {
+  return film.preset === 'custom' ? film.tint : swatches[film.preset];
+}
 
 export function validFilm(value: unknown, defaults = approvedGlass): Film {
   const v = value && typeof value === 'object' ? value as Record<string, unknown> : {};
@@ -88,7 +92,7 @@ export async function templateFilm(projectId: string, data: DOMStringMap): Promi
 }
 
 export function filmTokens(film: Film): CSSProperties {
-  const tint = film.preset === 'custom' ? film.tint : swatches[film.preset];
+  const tint = filmSwatch(film);
   const channels = [1, 3, 5].map(offset => parseInt(tint.slice(offset, offset + 2), 16));
   // Bound luminance of a bright custom tint without changing transmission.
   const peak = Math.max(160, ...channels);
@@ -102,21 +106,23 @@ export function filmTokens(film: Film): CSSProperties {
     '--film-edge-shift': '1px',
     '--film-settle': 'cubic-bezier(.2,.68,.18,1)',
   };
-  // Main and the Inspector share one coating. Keep their existing variables
-  // so adjusting the glass never changes the layout of either component.
-  const alpha = (.68 * (1 - film.transmission / 100 * 10 ** (-film.density / 100))).toFixed(4);
-  const tintAt = (factor: number) => `rgb(${pigment.map(c => Math.round(c * factor)).join(' ')} / ${alpha})`;
-  const smoke = `rgb(31 31 31 / ${alpha})`;
-  const fill = film.preset === 'smoke'
-    ? `linear-gradient(${smoke}, ${smoke})`
-    : `linear-gradient(154deg, ${tintAt(0.92)}, ${tintAt(0.51)} 85%)`;
-  for (const role of ['main', 'inspector']) {
-    variables['--film-' + role + '-fill'] = fill;
-    variables['--film-' + role + '-filter'] = 'blur(' + film.blur + 'px)';
-    variables['--film-' + role + '-thickness'] = '1px';
+  let inspectorAlpha = 1;
+  for (const [role, thickness] of [['main', 1.35], ['inspector', 1], ['tool', 0.7]] as const) {
+    const transmitted = film.transmission / 100 * 10 ** (-film.density * thickness / 100);
+    const alpha = (1 - transmitted).toFixed(4);
+    if (role === 'inspector') inspectorAlpha = Number(alpha);
+    // The approved host material deliberately uses the original fallback tokens.
+    if (film.preset === 'approved') continue;
+    const tintAt = (factor: number) => `rgb(${pigment.map(c => Math.round(c * factor)).join(' ')} / ${alpha})`;
+    const smoke = `rgb(31 31 31 / ${alpha})`;
+    variables['--film-' + role + '-fill'] = film.preset === 'smoke'
+      ? `linear-gradient(${smoke}, ${smoke})`
+      : `linear-gradient(154deg, ${tintAt(0.92)}, ${tintAt(0.51)} 85%)`;
+    variables['--film-' + role + '-filter'] = `blur(${(film.blur * thickness).toFixed(2)}px) saturate(112%)`;
+    if (role !== 'tool') variables['--film-' + role + '-thickness'] = thickness + 'px';
   }
   // A lighter tint keeps text and evidence colors readable on the far surface.
-  variables['--film-graph-fill'] = 'rgb(' + pigment.join(' ') + ' / '+(Number(alpha)*.53).toFixed(3)+')';
+  variables['--film-graph-fill'] = 'rgb(' + pigment.join(' ') + ' / '+(inspectorAlpha*.53).toFixed(3)+')';
   variables['--film-graph-softness'] = (film.blur*.075).toFixed(2)+'px';
   variables['--film-graph-glint'] = coating(.065);
   return variables as CSSProperties;

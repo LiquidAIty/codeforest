@@ -220,7 +220,7 @@ export default function RightGlassDrawer({
       left:clamp(start.left+dx,room.left,room.right-start.width),
       top:clamp(start.top+dy,room.top,room.bottom-start.height)};
     const endX=start.left+start.width, endY=start.top+start.height;
-    const next:Partial<Rect>={...placement,left:start.left,top:start.top,width:start.width,height:start.height};
+    const next:Partial<Rect>={...placement,left:start.left,top:start.top};
     if(action.includes('w')){
       next.left=clamp(start.left+dx,Math.max(room.left,endX-maxW),endX-minW);
       next.width=endX-next.left;
