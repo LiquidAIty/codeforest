@@ -1,56 +1,88 @@
 // Entity: Application Shell
-// Relationship: Applies the selected film to the Inspector and optionally the graph surface, using the same validated controls as the host.
-import { createContext, useContext, useEffect, useMemo, useState, type HTMLAttributes } from 'react';
-import { blackGlass, films, filmPreferenceKey, filmSwatch, filmTokens, readFilm, templateFilm, validFilm, type Film } from './liquidFilm';
+// Relationship: Applies the shared host atmosphere and Liquid Film tokens and owns the one Appearance editor in CodeForest Settings.
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type HTMLAttributes } from 'react';
+import ButterflyWheel from './ButterflyWheel';
+import {
+  defaultFilm, defaultTheme, filmPreferenceKey, filmTokens, readFilm, readTheme, templateFilm,
+  themePreferenceKey, themeTokens, validFilm, validTheme, type Film, type Theme,
+} from './liquidFilm';
 
-type Settings = { film: Film; update: (value: Film | null) => void; saved: boolean; temporary: boolean };
+export type AgentActivity = 'idle' | 'running';
+type Settings = {
+  film: Film; update: (value: Film | null) => void; theme: Theme; updateTheme: (value: Theme | null) => void;
+  saved: boolean; themeSaved: boolean; temporary: boolean;
+};
 const Appearance = createContext<Settings | null>(null);
 export function useLiquidFilmAppearance() { return useContext(Appearance); }
 
 export function WorkspaceFilm({
   projectId, hostFilm, hostFilmSaved = false, hostFilmTemporary = false, onHostFilmChange,
-  style, children, ...props
+  hostTheme, hostThemeSaved = false, hostThemeTemporary = false, onHostThemeChange,
+  activity = 'idle', style, children, ...props
 }: HTMLAttributes<HTMLDivElement> & {
   projectId: string;
-  hostFilm?: Film;
-  hostFilmSaved?: boolean;
-  hostFilmTemporary?: boolean;
-  onHostFilmChange?: (value: Film | null) => void;
+  hostFilm?: Film; hostFilmSaved?: boolean; hostFilmTemporary?: boolean; onHostFilmChange?: (value: Film | null) => void;
+  hostTheme?: Theme; hostThemeSaved?: boolean; hostThemeTemporary?: boolean; onHostThemeChange?: (value: Theme | null) => void;
+  activity?: AgentActivity;
 }) {
   const key = filmPreferenceKey(projectId);
+  const themeKey = themePreferenceKey(projectId);
   const [choice, setChoice] = useState(() => ({ key, override: readFilm(key), temporary: false }));
-  const [defaults, setDefaults] = useState({ key: '', film: blackGlass });
+  const [colourChoice, setColourChoice] = useState(() => ({ key: themeKey, override: readTheme(themeKey), temporary: false }));
+  const [defaults, setDefaults] = useState({ key: '', film: defaultFilm });
   useEffect(() => {
     let current = true;
     void templateFilm(projectId, document.body.dataset).then(film => {
       if (current) setDefaults({ key, film });
     });
-    const restore = () => setChoice({ key, override: readFilm(key), temporary: false });
+    const restore = () => {
+      setChoice({ key, override: readFilm(key), temporary: false });
+      setColourChoice({ key: themeKey, override: readTheme(themeKey), temporary: false });
+    };
     restore();
-    const sync = (event: StorageEvent) => { if (event.key === key || event.key === null) restore(); };
+    const sync = (event: StorageEvent) => { if (event.key === key || event.key === themeKey || event.key === null) restore(); };
     window.addEventListener('storage', sync);
     return () => { current = false; window.removeEventListener('storage', sync); };
-  }, [key, projectId]);
-  const override = choice.key === key ? choice.override : null;
-  const localFilm = override ?? (defaults.key === key ? defaults.film : blackGlass);
+  }, [key, themeKey, projectId]);
+  const filmOverride = choice.key === key ? choice.override : null;
+  const localFilm = filmOverride ?? (defaults.key === key ? defaults.film : defaultFilm);
   const film = hostFilm ?? localFilm;
-  const tokens = useMemo(() => filmTokens(film), [film]);
-  const updateLocal = (value: Film | null) => {
+  const themeOverride = colourChoice.key === themeKey ? colourChoice.override : null;
+  const localTheme = themeOverride ?? defaultTheme;
+  const theme = hostTheme ?? localTheme;
+  const tokens = useMemo(() => ({ ...filmTokens(film, theme), ...themeTokens(theme) }), [film, theme]);
+  const updateLocal = useCallback((value: Film | null) => {
     if (!key) return;
     let temporary = false;
+    const next = value ? validFilm(value) : null;
     try {
-      if (value) localStorage.setItem(key, JSON.stringify(value));
+      if (next) localStorage.setItem(key, JSON.stringify(next));
       else localStorage.removeItem(key);
     } catch { temporary = true; }
-    setChoice({ key, override: value, temporary });
-  };
+    setChoice({ key, override: next, temporary });
+  }, [key]);
+  const updateThemeLocal = useCallback((value: Theme | null) => {
+    if (!themeKey) return;
+    let temporary = false;
+    const next = value ? validTheme(value) : null;
+    try {
+      if (next) localStorage.setItem(themeKey, JSON.stringify(next));
+      else localStorage.removeItem(themeKey);
+    } catch { temporary = true; }
+    setColourChoice({ key: themeKey, override: next, temporary });
+  }, [themeKey]);
   const update = hostFilm ? (value: Film | null) => onHostFilmChange?.(value) : updateLocal;
-  const settings = hostFilm
-    ? { film, update, saved: hostFilmSaved, temporary: hostFilmTemporary }
-    : { film, update, saved: !!override, temporary: choice.temporary };
+  const updateTheme = hostTheme ? (value: Theme | null) => onHostThemeChange?.(value) : updateThemeLocal;
+  const settings: Settings = {
+    film, update, theme, updateTheme,
+    saved: hostFilm ? hostFilmSaved : !!filmOverride,
+    themeSaved: hostTheme ? hostThemeSaved : !!themeOverride,
+    temporary: (hostFilm ? hostFilmTemporary : choice.temporary)
+      || (hostTheme ? hostThemeTemporary : colourChoice.temporary),
+  };
   return (
     <Appearance.Provider value={settings}>
-      <div {...props} data-liquid-film={film.preset} data-film-graph={film.graph ? 'on' : 'off'}
+      <div {...props} data-liquid-film="" data-film-edge="application" data-agent-activity={activity}
         data-reduce-transparency={film.reduced || undefined} style={{ ...style, ...tokens }}>
         {children}
       </div>
@@ -61,11 +93,8 @@ export function WorkspaceFilm({
 export function LiquidFilmSettings() {
   const settings = useContext(Appearance);
   if (!settings) return null;
-  const { film, update, saved, temporary } = settings;
+  const { film, update, theme, updateTheme, saved, themeSaved, temporary } = settings;
   const change = (delta: Partial<Film>) => update(validFilm({ ...film, ...delta }));
-  const choose = (preset: Film['preset']) => change(preset === 'custom' && film.preset !== 'custom'
-    ? { preset, tint: filmSwatch(film) }
-    : { preset });
   const range = (key: 'transmission' | 'blur' | 'density' | 'reflection', label: string,
     min: number, max: number, unit: string) => (
       <label className="film-range">
@@ -75,43 +104,25 @@ export function LiquidFilmSettings() {
         <output>{film[key]}{unit}</output>
       </label>
     );
+  const reset = () => {
+    if (saved) update(null);
+    if (themeSaved) updateTheme(null);
+  };
   return (
     <fieldset className="film-settings">
       <legend>Appearance</legend>
-      <div className="film-presets" role="group" aria-label="Liquid Film">
-        {(Object.entries(films) as [Film['preset'], string][]).map(([preset, name]) => (
-          <button key={preset} type="button" className="film-preset" aria-pressed={film.preset === preset}
-            onClick={() => choose(preset)}>
-            <span className="film-swatch" aria-hidden="true"
-              style={{ background: preset === 'approved'
-                ? 'linear-gradient(145deg, #153a54, #2d78a8)'
-                : preset === 'custom' ? film.tint : filmSwatch({ preset, tint: film.tint }) }}/>
-            <span>{name}</span>
-          </button>
-        ))}
-      </div>
-      {film.preset === 'custom' && <label className="film-selector">
-        <span>Custom tint</span>
-        <span className="film-color">{film.tint.toUpperCase()}
-          <input type="color" aria-label="Custom tint" value={film.tint}
-            onChange={event => change({ tint: event.currentTarget.value })} />
-        </span>
-      </label>}
-      {film.preset !== 'approved' && !film.reduced && <>
+      <ButterflyWheel value={theme} onChange={value => updateTheme(validTheme(value))} />
+      {!film.reduced && <>
         {range('transmission', 'Transmission', 30, 90, '%')}
-        <details open>
-          <summary>Optics</summary>
-          {range('density', 'Density', 0, 40, '')}
-          {range('blur', 'Blur', 0, 8, ' px')}
-          {range('reflection', 'Reflection', 0, 100, '%')}
-        </details>
+        {range('density', 'Density', 0, 40, '')}
+        {range('blur', 'Blur', 0, 8, ' px')}
+        {range('reflection', 'Reflection', 0, 100, '%')}
       </>}
-      {film.preset !== 'approved' && film.reduced && <small className="film-note" role="status">Optics off while transparency is reduced.</small>}
+      {film.reduced && <small className="film-note" role="status">Optics off while transparency is reduced.</small>}
       <div className="film-options">
-        <label><input type="checkbox" checked={film.graph} onChange={event => change({ graph: event.target.checked })}/> Apply to graph</label>
         <label><input type="checkbox" checked={film.reduced}
-          onChange={event => change({ reduced: event.target.checked })}/> Reduce transparency</label>
-        {saved && <button type="button" title="Use the Project default" onClick={() => update(null)}>Reset</button>}
+          onChange={event => change({ reduced: event.currentTarget.checked })}/> Reduce transparency</label>
+        {(saved || themeSaved) && <button type="button" title="Use the shared appearance defaults" onClick={reset}>Reset</button>}
       </div>
       {temporary && <small role="status">Browser storage unavailable. Changes last for this session.</small>}
     </fieldset>

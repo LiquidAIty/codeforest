@@ -66,7 +66,7 @@ export default function SettingsView({repo,view,busy,refresh,switchFolder}:{swit
     }catch(error){setProblem(error instanceof Error?error.message:'Folder picker unavailable.');}
     finally{setChoosing(false);}
   }
-  const resetDefaults = (): void => { resetPreferences(); film?.update(null); };
+  const resetDefaults = (): void => { resetPreferences(); film?.update(null); film?.updateTheme(null); };
   return <div className="dg-settings">
     <details><summary>Repository</summary>
       <small>{host?repo?.name:repo?.root}{repo?.branch?' · '+repo.branch:''}</small>
@@ -94,7 +94,6 @@ export default function SettingsView({repo,view,busy,refresh,switchFolder}:{swit
         <RangeRow label="Repulsion" min={5} max={200} value={prefs.repulsion} onChange={repulsion=>updatePrefs({repulsion})}/>
         <RangeRow label="Label density" min={1} max={100} value={prefs.labelDensity} onChange={labelDensity=>updatePrefs({labelDensity})}/>
         <RangeRow label="Paper intensity" value={prefs.paperIntensity} min={0} max={100} display={`${prefs.paperIntensity}%`} onChange={value => updatePrefs({ paperIntensity: value })} />
-        <label className="dg-pref-color"><span>Background</span><input className="cf-hex" aria-label="Background hex" key={prefs.background} defaultValue={prefs.background} onBlur={e=>{if(/^#[0-9a-f]{6}$/i.test(e.target.value))updatePrefs({background:e.target.value});}}/><input type="color" aria-label="Background color" value={prefs.background} onChange={event => updatePrefs({ background: event.target.value })} /></label>
         <RangeRow label="Node size" value={prefs.nodeSize} min={30} max={200} display={prefs.nodeSize+'%'} onChange={nodeSize=>updatePrefs({nodeSize})}/>
         <RangeRow label="Relationship arrows" value={prefs.markers} min={0} max={200} display={prefs.markers?prefs.markers+'%':'Off'} onChange={markers=>updatePrefs({markers})}/>
         <RangeRow label="River thickness" value={prefs.riverThickness} min={50} max={200} display={prefs.riverThickness+'%'} onChange={riverThickness=>updatePrefs({riverThickness})}/>

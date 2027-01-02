@@ -72,11 +72,6 @@ button:focus-visible, input:focus-visible { outline: 1px solid var(--dg-mint); o
 .dg-inspector-resize:hover, .dg-inspector-resize:focus-visible { background: rgba(96, 217, 149, 0.28); outline: none; }
 .dg-graph-inspector-context { flex: 0 0 auto; max-height: 46%; overflow: auto; padding: 2px; }
 .dg-graph-inspector-context .dg-inspector-content { min-height: 0; }
-.dg-workspace.is-inspector-surface {
-  --inspector-material: var(--film-glint), var(--film-inspector-fill);
-  --inspector-filter: var(--film-inspector-filter) brightness(.9) saturate(1.08);
-  --inspector-reflection: inset 0 1px var(--film-highlight),inset 1px 0 var(--film-reflection),0 6px 18px rgb(0 0 0 / .16);
-}
 .dg-inspector-drawer-body { min-height: 0; flex: 1 1 auto; overflow-y: auto; overflow-x: hidden; --dg-faint: #b5c2ca; --dg-muted: #d4dfe4; text-shadow: 0 1px 2px rgba(0,0,0,.75); }
 .dg-inspector-drawer-body .dg-graph-inspector-context,
 .dg-inspector-drawer-body .dg-cats-scroll,
@@ -684,7 +679,7 @@ button.dg-chip:hover { border-color: var(--dg-line-strong); background: rgba(96,
 .dg-inspector-drawer-body .dg-settings .dg-pref-colors {display:block}
 .dg-inspector-drawer-body .dg-inline-button:hover,.cf-tabs button:hover {color:var(--dg-mint)}
 
-[data-film-graph=on] .dg-stage::after {
+.dg-stage::after {
   content:""; position:absolute; inset:0; z-index:2; pointer-events:none;
   background:linear-gradient(125deg,var(--film-graph-glint),transparent 22%,transparent 79%,var(--film-graph-glint)),var(--film-graph-fill);
   backdrop-filter:blur(var(--film-graph-softness));

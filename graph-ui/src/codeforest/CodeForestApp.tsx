@@ -30,7 +30,7 @@ import TestsPanel from './TestsView';
 import SettingsView from './SettingsView';
 import WorkspaceLayout,{InspectorPanelContext} from './WorkspaceLayout';
 import {WorkspaceFilm} from './LiquidFilmSettings';
-import type {Film} from './liquidFilm';
+import type {Film,Theme} from './liquidFilm';
 import {useCodeForestPrefs} from './codeforestPreferences';
 import {GraphPaperBackground} from './GraphPaperBackground';
 import {buildVerificationProjection} from './verification';
@@ -75,6 +75,8 @@ export type NativeContext={
   sessionId?:string;sessionTitle?:string;
   liveWork?:LiveWorkSnapshot|null;film?:Film;
   filmSaved?:boolean;filmTemporary?:boolean;onFilmChange?:(value:Film|null)=>void;
+  theme?:Theme;themeSaved?:boolean;themeTemporary?:boolean;onThemeChange?:(value:Theme|null)=>void;
+  agentActivity?:'idle'|'running';
   hostRevision?:number;
   shareContext?:(text:string)=>Promise<void>;draftPrompt?:(text:string)=>Promise<void>;
   onRepositoryChange?:(root:string)=>void;
@@ -93,7 +95,7 @@ export default function CodeForestApp(context:NativeContext={}){
   return <Repository key={folder} switchFolder={switchFolder} {...context}/>;
 }
 
-function Repository({switchFolder,sessionId,sessionTitle,liveWork,film,filmSaved,filmTemporary,onFilmChange,hostRevision}:{switchFolder:(f:string)=>void}&NativeContext){
+function Repository({switchFolder,sessionId,sessionTitle,liveWork,film,filmSaved,filmTemporary,onFilmChange,theme,themeSaved,themeTemporary,onThemeChange,agentActivity,hostRevision}:{switchFolder:(f:string)=>void}&NativeContext){
   const host=workspaceHost();
   const initialized=useRef(false);
   const [repo,setRepo]=useState<RepoInfo|null>(null);
@@ -1013,10 +1015,12 @@ function Repository({switchFolder,sessionId,sessionTitle,liveWork,film,filmSaved
   </>;
   return <WorkspaceFilm projectId={root||'codeforest'} hostFilm={film} hostFilmSaved={filmSaved}
     hostFilmTemporary={filmTemporary} onHostFilmChange={onFilmChange}
+    hostTheme={theme} hostThemeSaved={themeSaved} hostThemeTemporary={themeTemporary} onHostThemeChange={onThemeChange}
+    activity={agentActivity ?? ((hostWork?.active ?? 0) > 0 ? 'running' : 'idle')}
     className="dg-root" data-testid="codeforest-root" data-dg-motion={appearance.transitions?'on':'off'}>
     <InspectorPanelContext.Provider value={{open,wide,toggleWide:()=>setWide(v=>!v),onOpen:()=>setOpen(true),onClose:()=>setOpen(false)}}>
       <main className="dg-main"><WorkspaceLayout inspector className="dg-graph-view" contentClassName="dg-stage" contentLabel="CodeForest graph" sideLabel="Inspector" side={panel}>
-        <GraphPaperBackground background={appearance.background} intensity={appearance.paperIntensity}/>
+        <GraphPaperBackground intensity={appearance.paperIntensity}/>
         {projection&&<GraphCanvas sortBy={sortBy} colorBy={colorBy} root={root!} projection={projection} visible={visible} pan={pan} lens={lens} prefs={presenting?{...appearance,showLabels:proposalLabels}:appearance} freeze={freeze||!!editing}
           indexedRivers={showEdges&&!hideLinks.has('Imports')&&!hideLinks.has('Code Based Memory context')&&!range?.isolate}
           centerFile={centerFile} compass={compass} pose={pose} range={range} onGesture={remember}
