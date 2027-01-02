@@ -24,25 +24,35 @@
 .film-settings { display:grid; gap:9px; min-width:0; margin:0; padding:0 0 12px; border:0; border-bottom:1px solid var(--app-line); color:var(--app-text); font:12px/1.4 var(--app-font-sans); }
 .film-settings legend { font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--app-text-muted); padding:0 0 8px; }
 .butterfly-wheel { display:grid; justify-items:center; gap:4px; min-width:0; }
-.butterfly-wheel svg { display:block; width:min(172px,100%); max-width:100%; height:auto; overflow:visible; }
+.butterfly-wheel svg { display:block; width:min(204px,100%); max-width:100%; height:auto; overflow:visible; }
 .butterfly-wheel-hub { fill:var(--app-surface-base, #0b0e12); }
 .butterfly-wheel-outline { fill:none; stroke:var(--app-line, rgba(167,176,186,.2)); stroke-width:1; pointer-events:none; }
-.butterfly-wheel-segment { cursor:pointer; stroke:rgb(11 14 18 / .72); stroke-width:1.2; outline:none; transition:opacity var(--app-motion-fast), stroke var(--app-motion-fast); }
-.butterfly-wheel-segment:hover { opacity:.9; }
-.butterfly-wheel-segment[data-state="dominant"] { stroke:var(--app-text, #f5f7fa); stroke-width:2.2; }
-.butterfly-wheel-segment[data-state="secondary"] { stroke:var(--app-accent-secondary, #dda77d); stroke-width:2; }
-.butterfly-wheel-segment:focus-visible { stroke:var(--app-text, #f5f7fa); stroke-width:2.8; }
-.butterfly-wheel-readout { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:6px; color:var(--app-text-muted); font:11px/1.3 var(--app-font-sans); }
-.butterfly-wheel-readout span { display:inline-flex; align-items:center; gap:4px; }
-.butterfly-wheel-readout i { width:9px; height:9px; border-radius:50%; border:1px solid rgb(255 255 255 / .3); }
-.film-options { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:7px; }
+.butterfly-wheel-section { cursor:pointer; outline:none; }
+.butterfly-wheel-band { stroke:rgb(11 14 18 / .78); stroke-width:.75; transition:opacity var(--app-motion-fast), stroke var(--app-motion-fast); }
+.butterfly-wheel-section:hover .butterfly-wheel-band { opacity:.86; }
+.butterfly-wheel-section[data-state="dominant"] .butterfly-wheel-band { stroke:var(--app-text, #f5f7fa); stroke-width:1.5; }
+.butterfly-wheel-section:focus-visible .butterfly-wheel-band { stroke:var(--app-text, #f5f7fa); stroke-width:2; }
+.butterfly-wheel-tick { fill:var(--app-text-muted); opacity:.3; pointer-events:none; }
+.butterfly-wheel-tick[data-active="true"] { fill:var(--app-text); opacity:.95; }
+.film-swatches { display:grid; gap:3px; color:var(--app-text-muted); font-size:10px; }
+.film-swatches span { display:flex; align-items:center; gap:5px; min-width:0; }
+.film-swatches i { width:11px; height:11px; flex:none; border-radius:50%; border:1px solid rgb(255 255 255 / .3); }
+.film-swatches code { margin-left:auto; font:9px/1.4 var(--app-font-mono); color:var(--app-text-faint); }
+.film-lunar-readout { display:flex; justify-content:space-between; gap:8px; color:var(--app-text-muted); font-size:11px; font-variant-numeric:tabular-nums; }
+.film-clock { display:block; width:100%; max-width:150px; height:auto; margin:auto; }
+.film-clock rect { fill:none; stroke:var(--app-line); stroke-width:1; }
+.film-clock circle { fill:var(--app-illumination); filter:drop-shadow(0 0 3px var(--app-illumination)); }
+.film-modes { display:flex; align-items:center; flex-wrap:wrap; gap:6px 12px; }
+.film-modes label { display:inline-flex; align-items:center; gap:5px; color:var(--app-text); }
+.film-optical { padding:5px 8px; border:1px solid var(--app-line); border-radius:8px; background:linear-gradient(110deg,var(--app-surface-base),var(--app-surface-panel)); }
+.film-optical small { color:var(--app-accent-secondary); font-size:9px; text-transform:uppercase; letter-spacing:.08em; }
+.film-reset { justify-self:start; padding:3px 7px; border:0; border-radius:5px; background:transparent; color:var(--app-accent-bright); }
+.film-reset:disabled { opacity:.45; cursor:default; }
 .film-settings input,.film-settings summary,.film-settings button { cursor:pointer; accent-color:var(--app-accent-bright); }
 .film-settings :is(input,select,summary,button):focus-visible { outline:2px solid var(--app-accent-bright); outline-offset:2px; }
 .film-range { display:grid; grid-template-columns:minmax(70px, 84px) 1fr 40px; gap:5px; min-height:25px; align-items:center; }
 .film-range input { width:100%; min-width:0; }
 .film-range output { text-align:right; font-variant-numeric:tabular-nums; color:var(--app-text-muted); }
-.film-options label { display:inline-flex; align-items:center; gap:5px; color:var(--app-text); white-space:nowrap; }
-.film-options button { padding:2px 6px; border:0; background:transparent; color:var(--app-accent-bright); border-radius:5px; }
 .film-note { color:var(--app-text-muted); font-size:11px; }
 
 /* Shared rendered surfaces. Semantic node and language colours are never read or replaced here. */
@@ -95,6 +105,44 @@
 [data-agent-activity="running"][data-film-edge]::after { display:block; animation:app-edge-sweep 7.5s linear infinite; }
 @keyframes app-edge-sweep { to { --app-edge-sweep:360deg; } }
 
+/* Experimental Optical Film: a lower-opacity compositor-friendly profile. */
+[data-optical="on"][data-film-edge="application"] {
+  box-shadow:inset 0 0 100px rgb(0 0 0 / .12), inset 0 0 28px var(--app-illumination-soft);
+}
+[data-optical="on"] [data-film-edge]::before { padding:2px; opacity:.85; }
+[data-optical="on"] .dg-stage::after { filter:saturate(118%) brightness(var(--app-optical-brightness, 1)); }
+[data-optical="on"] [data-material="card"] { opacity:.82; }
+[data-optical="on"] [data-material="navigation"] { backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
+
+@property --app-clock-x { syntax:"<percentage>"; inherits:false; initial-value:50%; }
+@property --app-clock-y { syntax:"<percentage>"; inherits:false; initial-value:0%; }
+.film-perimeter {
+  position:absolute; inset:0; z-index:58; box-sizing:border-box; padding:18px; border-radius:inherit;
+  pointer-events:none; opacity:var(--app-perimeter-opacity, .32);
+  background:
+    radial-gradient(circle at var(--app-clock-x, 50%) var(--app-clock-y, 0%), var(--app-illumination, rgb(182 201 244 / .7)) 0, transparent min(14vw, 150px)),
+    radial-gradient(circle at var(--app-clock-x, 50%) var(--app-clock-y, 0%), var(--app-illumination-soft, rgb(182 201 244 / .18)) 0, transparent min(32vw, 360px));
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite:exclude;
+  transition:--app-clock-x var(--app-clock-duration, 120000ms) linear, --app-clock-y var(--app-clock-duration, 120000ms) linear;
+}
+.film-frost {
+  position:absolute; inset:0; z-index:57; box-sizing:border-box; padding:22px; border-radius:inherit; pointer-events:none;
+  opacity:var(--app-frost-opacity, .04);
+  background-image:
+    radial-gradient(circle, rgb(255 255 255 / .75) 0 1px, transparent 1.4px),
+    radial-gradient(circle, var(--app-frost-color) 0 1.2px, transparent 1.7px),
+    radial-gradient(circle, var(--app-illumination-soft) 0 1.8px, transparent 2.4px);
+  background-position:0 0, 11px 17px, 23px 7px;
+  background-size:37px 41px, 53px 59px, 71px 67px;
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite:exclude;
+}
+
 [data-liquid-film][data-reduce-transparency] {
   --main-material:var(--app-surface-panel) !important; --main-filter:none !important;
   --inspector-material:var(--app-surface-panel) !important; --inspector-filter:none !important;
@@ -109,8 +157,10 @@
     --inspector-material:var(--app-surface-panel) !important; --inspector-filter:none !important;
     --paper-tools:var(--app-surface-panel) !important; --paper-filter:none !important;
   }
+  .film-perimeter, .film-frost { display:none !important; }
 }
 @media (prefers-reduced-motion:reduce) {
-  [data-liquid-film] :is([data-film-instrument], [data-wall-grip], .butterfly-wheel-segment) { transition:none !important; }
+  [data-liquid-film] :is([data-film-instrument], [data-wall-grip], .butterfly-wheel-band) { transition:none !important; }
+  .film-perimeter { transition:none !important; }
   [data-film-edge]::after { display:none !important; animation:none !important; }
 }

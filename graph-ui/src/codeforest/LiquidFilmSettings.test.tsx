@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 // Entity: Application Shell
-// Relationship: Verifies the palette donut, linked opposite pair, host callbacks and shared film optics inside CodeForest Settings.
+// Relationship: Verifies the 29-section, three-band ButterflyWheel, host callbacks, lunar controls and shared optical tokens inside CodeForest Settings.
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LiquidFilmSettings, WorkspaceFilm } from './LiquidFilmSettings';
 import {
   BUTTERFLY_WHEEL, defaultFilm, defaultTheme, filmPreferenceKey, filmTokens, themePreferenceKey,
-  themeTokens, validFilm, validTheme, type Film, type Theme,
+  themeTokens, validFilm, validTheme, wheelSectionCenter, type Film, type MoonObservation, type Theme,
 } from './liquidFilm';
 
 let root: Root | null = null;
@@ -31,10 +31,11 @@ afterEach(() => {
 });
 
 const hosted: Film = { ...defaultFilm, transmission: 66, reflection: 40 };
-const hostedTheme: Theme = { dominant: '#8a5ccf', secondary: '#c9b37a' };
+const hostedTheme: Theme = { mode: 'locked', position: wheelSectionCenter(3) };
+const observation: MoonObservation = { phase: 0.25, illumination: 0.5, daylight: 1, dayProgress: 0.5 };
 
-describe('hosted Liquid Film controls', () => {
-  it('renders the supplied 16-colour donut and links every selection to its mathematical opposite', async () => {
+describe('Liquid Film settings in CodeForest', () => {
+  it('renders exactly 29 accessible, three-band wheel sections and calls the host with the chosen section position', async () => {
     const change = vi.fn();
     const changeTheme = vi.fn();
     await act(async () => root!.render(
@@ -44,22 +45,23 @@ describe('hosted Liquid Film controls', () => {
       </WorkspaceFilm>,
     ));
     expect(host.querySelector('select')).toBeNull();
-    const radios = [...host.querySelectorAll<SVGPathElement>('[role="radio"]')];
-    expect(radios).toHaveLength(16);
-    expect(radios.map(node => node.getAttribute('fill'))).toEqual(BUTTERFLY_WHEEL.map(colour => colour.color));
-    expect(radios.find(node => node.getAttribute('aria-checked') === 'true')?.getAttribute('aria-label'))
-      .toBe('Violet + Sand Gold');
-    expect(radios.find(node => node.getAttribute('data-state') === 'secondary')?.getAttribute('fill'))
-      .toBe('#c9b37a');
-
+    const radios = [...host.querySelectorAll<SVGGElement>('[role="radio"]')];
+    expect(radios).toHaveLength(29);
+    expect(radios.every(radio => radio.querySelectorAll('path').length === 3)).toBe(true);
+    expect(radios.find(radio => radio.getAttribute('aria-checked') === 'true')?.getAttribute('aria-label'))
+      .toBe('Section 4 of 29: Ultraviolet to Orchid');
+    expect(host.querySelectorAll('.butterfly-wheel-tick')).toHaveLength(29);
+    expect(radios[0].querySelectorAll('path')[0].getAttribute('fill')).toBe(BUTTERFLY_WHEEL[0].atmosphere);
+    expect(radios[0].querySelectorAll('path')[1].getAttribute('fill')).toBe(BUTTERFLY_WHEEL[0].film);
+    expect(radios[0].querySelectorAll('path')[2].getAttribute('fill')).toBe(BUTTERFLY_WHEEL[0].illumination);
     actuate(() => radios[2].dispatchEvent(new MouseEvent('click', { bubbles: true })));
-    expect(changeTheme).toHaveBeenLastCalledWith({ dominant: '#4b3fa7', secondary: '#e9c67b' });
-    actuate(() => radios[10].dispatchEvent(new MouseEvent('click', { bubbles: true })));
-    expect(changeTheme).toHaveBeenLastCalledWith({ dominant: '#e9c67b', secondary: '#4b3fa7' });
+    expect(changeTheme).toHaveBeenLastCalledWith({ mode: 'locked', position: BUTTERFLY_WHEEL[2].position });
     expect(change).not.toHaveBeenCalled();
+    actuate(() => radios[2].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })));
+    expect(changeTheme).toHaveBeenLastCalledWith({ mode: 'locked', position: BUTTERFLY_WHEEL[3].position });
   });
 
-  it('keeps host film and theme authoritative and calls both callbacks', async () => {
+  it('keeps host film authoritative, exposes only the necessary sliders and calls the host callbacks', async () => {
     const change = vi.fn();
     const changeTheme = vi.fn();
     await act(async () => root!.render(
@@ -68,21 +70,58 @@ describe('hosted Liquid Film controls', () => {
         <LiquidFilmSettings />
       </WorkspaceFilm>,
     ));
-    const inputs = host.querySelectorAll<HTMLInputElement>('.film-range input');
-    expect(inputs).toHaveLength(4);
+    const inputs = [...host.querySelectorAll<HTMLInputElement>('.film-range input')];
+    expect(inputs.map(input => input.getAttribute('aria-label'))).toEqual([
+      'Transmission', 'Density', 'Blur', 'Reflection', 'Atmosphere intensity', 'Frost intensity', 'Perimeter brightness',
+    ]);
+    expect(inputs).toHaveLength(7);
     actuate(() => {
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(inputs[0], '61');
       inputs[0].dispatchEvent(new Event('input', { bubbles: true }));
     });
     expect(change).toHaveBeenLastCalledWith(expect.objectContaining({ transmission: 61 }));
-    const reset = [...host.querySelectorAll<HTMLButtonElement>('.film-options button')]
-      .find(button => button.textContent === 'Reset')!;
+    actuate(() => [...host.querySelectorAll<HTMLInputElement>('.film-range input')].find(input => input.getAttribute('aria-label') === 'Atmosphere intensity')!
+      .dispatchEvent(new Event('input', { bubbles: true })));
+    const optical = [...host.querySelectorAll<HTMLLabelElement>('.film-optical input')][0];
+    actuate(() => optical.click());
+    expect(change).toHaveBeenLastCalledWith(expect.objectContaining({ optical: true }));
+    const reset = host.querySelector<HTMLButtonElement>('.film-reset')!;
     actuate(() => reset.click());
     expect(change).toHaveBeenLastCalledWith(null);
     expect(changeTheme).toHaveBeenLastCalledWith(null);
   });
 
-  it('keeps reduced transparency a readable, non-blur mode', async () => {
+  it('shows lunar and clock state only from the host observation and locks at the currently displayed position', async () => {
+    const changeTheme = vi.fn();
+    await act(async () => root!.render(
+      <WorkspaceFilm projectId="repo" hostFilm={hosted} hostTheme={{ mode: 'lunar', position: 0 }}
+        observation={observation} onHostThemeChange={changeTheme}>
+        <LiquidFilmSettings />
+      </WorkspaceFilm>,
+    ));
+    expect(host.querySelector('.film-lunar-readout')?.textContent).toContain('Section 8 / 29');
+    expect(host.querySelector('.film-lunar-readout')?.textContent).toContain('waxing');
+    expect(host.querySelector('.film-clock')).not.toBeNull();
+    expect(host.querySelector<HTMLInputElement>('input[type="radio"]:checked')?.parentElement?.textContent).toContain('Lunar');
+    actuate(() => {
+      const locked = [...host.querySelectorAll<HTMLInputElement>('input[type="radio"]')].find(input => input.nextSibling?.textContent === 'Locked')!;
+      locked.click();
+    });
+    expect(changeTheme).toHaveBeenLastCalledWith({ mode: 'locked', position: 0.25 });
+  });
+
+  it('uses local CodeForest state only when standalone and persists a manual section', async () => {
+    await act(async () => root!.render(<WorkspaceFilm projectId="repo"><LiquidFilmSettings /></WorkspaceFilm>));
+    expect(host.querySelector('.film-clock')).toBeNull();
+    expect(localStorage.getItem(themePreferenceKey('repo'))).toBeNull();
+    const radio = host.querySelector<SVGGElement>('[role="radio"]')!;
+    actuate(() => radio.dispatchEvent(new MouseEvent('click', { bubbles: true })));
+    expect(JSON.parse(localStorage.getItem(themePreferenceKey('repo'))!)).toEqual({ mode: 'locked', position: BUTTERFLY_WHEEL[0].position });
+    expect([...host.querySelectorAll<HTMLInputElement>('input[type="radio"]')]).toHaveLength(0);
+    expect((host.firstElementChild as HTMLElement).getAttribute('data-lunar-mode')).toBe('locked');
+  });
+
+  it('keeps reduced transparency readable and renders the shared material and transparent optical profile', async () => {
     const reduced = { ...hosted, reduced: true };
     await act(async () => root!.render(
       <WorkspaceFilm projectId="repo" hostFilm={reduced} onHostFilmChange={() => undefined}>
@@ -92,60 +131,30 @@ describe('hosted Liquid Film controls', () => {
     expect(host.firstElementChild?.getAttribute('data-reduce-transparency')).toBe('true');
     expect(host.querySelector('.film-note')?.textContent).toContain('Optics off');
     expect(host.querySelector('input[aria-label="Transmission"]')).toBeNull();
+    const normal = filmTokens(defaultFilm, hostedTheme) as Record<string, string>;
+    const optical = filmTokens({ ...defaultFilm, optical: true }, hostedTheme) as Record<string, string>;
+    expect(normal['--film-inspector-filter']).toBe('blur(3.00px) saturate(112%)');
+    expect(optical['--film-inspector-filter']).toBe('saturate(112%)');
+    expect(optical['--film-chat-fill']).not.toBe(normal['--film-chat-fill']);
+    const transparent = themeTokens(hostedTheme, undefined, { ...defaultFilm, optical: true }) as Record<string, string>;
+    expect(transparent['--app-surface-base']).toBe('transparent');
+    expect(transparent['--app-graph-paper']).toBe('transparent');
+    expect(transparent['--app-paper-wash']).toBe('none');
+    expect(transparent['--app-workspace-background']).not.toContain('rgb(23 23 31');
+    expect(validFilm({ transmission: 999, optical: true, atmosphereIntensity: 101 })).toMatchObject({ transmission: 90, optical: true, atmosphereIntensity: 100 });
+    expect(validTheme({ mode: 'locked', position: 1.25 })).toEqual({ mode: 'locked', position: 0.25 });
+    expect(validTheme(null)).toEqual(defaultTheme);
   });
 
-  it('uses shared defaults, material categories and a restrained derived atmosphere', () => {
-    const tokens = filmTokens(defaultFilm, defaultTheme) as Record<string, string>;
-    expect(tokens['--film-inspector-filter']).toBe('blur(3.00px) saturate(112%)');
-    expect(tokens['--film-chat-thickness']).toBe('1.35px');
-    expect(tokens['--film-canvas-filter']).toBe('blur(2.10px) saturate(112%)');
-    expect(tokens['--film-navigation-filter']).toBe('blur(2.55px) saturate(112%)');
-    expect(tokens['--film-inspector-fill']).not.toBe(tokens['--film-chat-fill']);
-    expect(tokens['--film-graph-fill']).toMatch(/^rgb\(/);
-    expect(tokens['--film-graph-softness']).toBe('0.22px');
-    const custom = filmTokens(defaultFilm, defaultTheme, { chat: 0.5 }) as Record<string, string>;
-    expect(custom['--film-chat-filter']).toBe('blur(1.50px) saturate(112%)');
-    expect(validFilm({ preset: '__proto__', tint: 'url(https://bad.invalid)', blur: Infinity })).toEqual(defaultFilm);
-    expect(validFilm({ transmission: 999, density: -12, reflection: 900 }))
-      .toMatchObject({ transmission: 90, density: 0, reflection: 100 });
-    const defaultTokens = themeTokens(defaultTheme) as Record<string, string>;
-    const customTokens = themeTokens(hostedTheme) as Record<string, string>;
-    expect(defaultTokens['--app-accent-primary']).toBe(defaultTheme.dominant);
-    expect(defaultTokens['--app-accent-secondary']).toBe(defaultTheme.secondary);
-    expect(defaultTokens['--app-grid-rgb']).toMatch(/^\d+ \d+ \d+$/);
-    expect(customTokens['--app-surface-base']).not.toBe(defaultTokens['--app-surface-base']);
-    expect(validTheme({ primary: '#ABCDEF', secondary: '#123456', background: '#ffffff' }))
-      .toEqual({ dominant: '#abcdef', secondary: '#123456' });
-  });
-
-  it('keeps the initial Sea + Sun pair until the user selects a wheel pair and persists it per Project', async () => {
-    await act(async () => root!.render(
-      <WorkspaceFilm projectId="repo"><LiquidFilmSettings /></WorkspaceFilm>,
-    ));
-    expect(host.querySelector('.butterfly-wheel-readout')?.textContent).toContain('Sea');
-    expect(host.querySelector('.butterfly-wheel-readout')?.textContent).toContain('Sun');
-    const teal = [...host.querySelectorAll<SVGPathElement>('[role="radio"]')]
-      .find(node => node.getAttribute('aria-label') === 'Teal + Hazelnut')!;
-    actuate(() => teal.dispatchEvent(new MouseEvent('click', { bubbles: true })));
-    expect(JSON.parse(localStorage.getItem(themePreferenceKey('repo'))!)).toEqual({
-      dominant: '#2e8b8b', secondary: '#5e4a32',
-    });
-    expect((host.firstElementChild as HTMLElement).style.getPropertyValue('--app-accent-primary')).toBe('#2e8b8b');
-    expect((host.firstElementChild as HTMLElement).style.getPropertyValue('--app-surface-base'))
-      .not.toBe((themeTokens(defaultTheme) as Record<string, string>)['--app-surface-base']);
-  });
-
-  it('stops the ambient edge animation when activity leaves running', async () => {
+  it('gates the existing activity sweep on the host activity attribute', async () => {
     const surface = (activity: 'idle' | 'running') => (
       <WorkspaceFilm projectId="repo" activity={activity}><LiquidFilmSettings /></WorkspaceFilm>
     );
     await act(async () => root!.render(surface('running')));
-    const rootElement = host.firstElementChild as HTMLElement;
-    expect(rootElement.getAttribute('data-agent-activity')).toBe('running');
-    expect(rootElement.hasAttribute('data-film-edge')).toBe(true);
+    expect(host.firstElementChild?.getAttribute('data-agent-activity')).toBe('running');
+    expect(host.firstElementChild?.hasAttribute('data-film-edge')).toBe(true);
     await act(async () => root!.render(surface('idle')));
     expect(host.firstElementChild?.getAttribute('data-agent-activity')).toBe('idle');
-    expect(host.firstElementChild?.getAttribute('data-liquid-film')).toBe('');
   });
 });
 
