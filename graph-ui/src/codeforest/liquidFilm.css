@@ -59,9 +59,7 @@
 [data-liquid-film] {
   --film-glint:linear-gradient(119deg, var(--film-reflection), transparent 21%, transparent 74%, rgb(255 255 255 / .027));
   --film-bevel:linear-gradient(152deg, var(--film-highlight), transparent 8%, transparent 92%, var(--film-edge));
-  /* The chat column floats over the shared canvas atmosphere. Only message
-     bubbles and the composer carry a neutral black film. */
-  --main-material:transparent;
+  --main-material:var(--film-glint), var(--film-chat-fill);
   --main-filter:var(--film-chat-filter);
   --main-edge-light:var(--app-line);
   --main-reflection:none;
@@ -75,12 +73,6 @@
   --paper-edge:1px solid var(--film-edge);
   --paper-filter:var(--film-canvas-filter);
 }
-[data-liquid-film] [data-material="navigation"] {
-  background:var(--app-surface-panel, #131a20) !important;
-  backdrop-filter:none;
-  -webkit-backdrop-filter:none;
-}
-
 /* One-pixel edge illumination. Idle is static and subdued; only the existing
    agent activity attribute starts the single slow highlight. */
 @property --app-edge-sweep {
