@@ -59,10 +59,12 @@
 [data-liquid-film] {
   --film-glint:linear-gradient(119deg, var(--film-reflection), transparent 21%, transparent 74%, rgb(255 255 255 / .027));
   --film-bevel:linear-gradient(152deg, var(--film-highlight), transparent 8%, transparent 92%, var(--film-edge));
-  --main-material:var(--film-glint), var(--film-chat-fill);
+  /* The chat column floats over the shared canvas atmosphere. Only message
+     bubbles and the composer carry a neutral black film. */
+  --main-material:transparent;
   --main-filter:var(--film-chat-filter);
-  --main-edge-light:var(--film-edge);
-  --main-reflection:inset -1px 0 var(--film-reflection), inset 0 var(--film-chat-thickness) var(--film-reflection);
+  --main-edge-light:var(--app-line);
+  --main-reflection:none;
   --inspector-material:var(--film-glint) padding-box, var(--film-inspector-fill) padding-box, var(--film-bevel) border-box;
   --inspector-filter:var(--film-inspector-filter);
   --inspector-reflection:inset 0 var(--film-inspector-thickness) var(--film-edge),
@@ -74,9 +76,9 @@
   --paper-filter:var(--film-canvas-filter);
 }
 [data-liquid-film] [data-material="navigation"] {
-  background:var(--film-navigation-fill) !important;
-  backdrop-filter:var(--film-navigation-filter);
-  -webkit-backdrop-filter:var(--film-navigation-filter);
+  background:var(--app-surface-panel, #131a20) !important;
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
 }
 
 /* One-pixel edge illumination. Idle is static and subdued; only the existing

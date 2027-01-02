@@ -198,7 +198,7 @@ export function LiquidFilmSettings() {
             onChange={event => change({ optical: event.currentTarget.checked })}/> Optical film <small>Experimental</small>
         </label>
       </div>
-      <button type="button" className="film-reset" title="Restore the shared appearance defaults"
+      <button type="button" className="film-reset" title="Restore LiquidAIty Signature defaults"
         disabled={!saved && !themeSaved} onClick={reset}>Restore defaults</button>
       {temporary && <small role="status">Browser storage unavailable. Changes last for this session.</small>}
     </fieldset>
